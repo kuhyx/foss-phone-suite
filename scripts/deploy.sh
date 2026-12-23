@@ -15,7 +15,7 @@ readonly SHARED_KEY="${SHARED_KEY_PROPS:-$HOME/.android/release/key.properties}"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/sdk/foss-android-sdk}"
 
 cd "$REPO"
-[[ $# -gt 0 ]] || set -- camera recorder phone clock calculator files
+[[ $# -gt 0 ]] || set -- camera recorder phone clock calculator files diagnostics
 for app in "$@"; do
     if [[ ! -e $app/android/key.properties ]]; then
         [[ -f $SHARED_KEY ]] || { echo "deploy: no signing key at $SHARED_KEY" >&2; exit 1; }

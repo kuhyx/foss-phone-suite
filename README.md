@@ -11,6 +11,7 @@ licensed under the MIT licence.
 | [clock](clock) | Alarms, timer, stopwatch, world clock |
 | [calculator](calculator) | Calculator with history |
 | [files](files) | Folders and files on the phone |
+| [diagnostics](diagnostics) | Tests every part of the phone: screen, sensors, sound, cameras, battery |
 
 No ads, no accounts, no analytics.
 

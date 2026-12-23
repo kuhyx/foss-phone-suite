@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-[[ $# -gt 0 ]] || set -- packages/suite_kit camera recorder phone clock calculator files
+[[ $# -gt 0 ]] || set -- packages/suite_kit camera recorder phone clock calculator files diagnostics
 
 # The analysis and the tests take most of the time and do not need each other.
 # The analysis gets a cache of its own: the one all projects share grows so big

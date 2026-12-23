@@ -1,9 +1,10 @@
 # CLAUDE.md
 
-foss-phone-suite: six Android apps that replace the ones a phone comes with.
+foss-phone-suite: seven Android apps that replace the ones a phone comes with.
 Each is a Flutter project of its own in a folder at the root: `camera`,
-`recorder`, `phone` (calls, SMS and contacts), `clock`, `calculator`, `files`.
-`packages/suite_kit` holds what `calculator`, `clock`, `files` and `recorder`
+`recorder`, `phone` (calls, SMS and contacts), `clock`, `calculator`, `files`,
+`diagnostics` (tests the phone's hardware).
+`packages/suite_kit` holds what `calculator`, `clock`, `diagnostics`, `files` and `recorder`
 share: theme, About page, permissions, sharing and saving files, formatting.
 
 ## Commands
