@@ -85,7 +85,7 @@ class Notifier(private val context: Context) {
             PROBLEMS,
             threadId.toInt(),
             base(PROBLEMS, threadId)
-                .setContentTitle("Message to $names not sent")
+                .setContentTitle(if (names.isEmpty()) "Message not sent" else "Message to $names not sent")
                 .setContentText(detail)
                 .setStyle(Notification.BigTextStyle().bigText(detail))
                 .build(),

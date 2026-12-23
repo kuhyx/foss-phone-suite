@@ -11,6 +11,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.IBinder
 import android.os.PersistableBundle
+import android.util.Log
 import kotlin.concurrent.thread
 
 /** The buttons of a message notification. */
@@ -36,16 +37,19 @@ class AnswerReceiver : BroadcastReceiver() {
         val prefs = SmsPrefs(context)
         val numbers = Rows(context).numbersOf(threadId)
         try {
+            // The conversation may be deleted while its notification is still there.
+            if (numbers.isEmpty()) throw SmsError("not_found", "This conversation was deleted.")
             if (numbers.size > 1 && !prefs.groupSms) {
                 MmsSender(context).send(threadId, numbers, text, emptyList(), null)
             } else {
                 TextSender(context).send(threadId, numbers, text, null, prefs.deliveryReports)
             }
-            Rows(context).markRead(threadId)
-            Notifier(context).answered(threadId, text)
         } catch (e: Exception) {
-            Notifier(context).notSent(threadId, text)
+            Log.w("PhoneSms", "A reply was not sent", e)
+            return Notifier(context).notSent(threadId, text)
         }
+        Rows(context).markRead(threadId)
+        Notifier(context).answered(threadId, text)
     }
 
     private fun copy(context: Context, code: String) {
