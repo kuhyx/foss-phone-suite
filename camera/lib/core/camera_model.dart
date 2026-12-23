@@ -177,10 +177,21 @@ class CameraModel extends ChangeNotifier {
           CameraProblem.failed => 'The camera stopped. Retry to open it.',
         };
       case Relaunched():
-        launch = event.kind;
-        unawaited(setMode(_modeFor(event.kind)));
+        unawaited(_relaunched(event.kind));
     }
     _notify();
+  }
+
+  Future<void> _relaunched(LaunchKind kind) async {
+    final served = forResult;
+    launch = kind;
+    // The app that asked for this shot no longer waits for it.
+    await retake();
+    await setMode(_modeFor(kind));
+    if (!served || forResult || recording || denied) return;
+    await _refreshLatest();
+    // Codes are only looked for when no other app is served.
+    await _bind();
   }
 
   void _finished(RecordingFinished event) {

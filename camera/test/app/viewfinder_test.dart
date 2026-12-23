@@ -89,6 +89,13 @@ void main() {
     expect(find.text('1×'), findsNothing);
   });
 
+  testWidgets('a screen reader focuses in the middle', (t) async {
+    await t.openCamera(device);
+    t.semantics.tap(find.semantics.byLabel('Focus in the middle'));
+    await t.pump();
+    expect(device.calls, contains('focus 0.50 0.50'));
+  });
+
   testWidgets('lens buttons zoom and the active one shows it', (t) async {
     await t.openCamera(device);
     expect(find.text('0.6×'), findsOneWidget);

@@ -16,12 +16,24 @@ extension CameraTester on WidgetTester {
     FakeDevice device, {
     Size size = upright,
     double textScale = 1,
+    Brightness brightness = Brightness.light,
+    EdgeInsets bars = EdgeInsets.zero,
     bool preview = true,
   }) async {
+    final padding = FakeViewPadding(
+      left: bars.left,
+      top: bars.top,
+      right: bars.right,
+      bottom: bars.bottom,
+    );
     view
       ..physicalSize = size
-      ..devicePixelRatio = 1;
-    platformDispatcher.textScaleFactorTestValue = textScale;
+      ..devicePixelRatio = 1
+      ..padding = padding
+      ..viewPadding = padding;
+    platformDispatcher
+      ..textScaleFactorTestValue = textScale
+      ..platformBrightnessTestValue = brightness;
     addTearDown(() {
       view.reset();
       platformDispatcher.clearAllTestValues();

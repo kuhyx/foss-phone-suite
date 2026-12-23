@@ -240,7 +240,9 @@ void main() {
       expect(videos.calls.last, 'play');
       await t.pressTip('Pause');
       expect(videos.calls.last, 'pause');
-      await t.tapAt(t.getCenter(find.byType(VideoProgressIndicator)));
+      final bar = t.getRect(find.byType(VideoProgressIndicator));
+      expect(bar.height, greaterThanOrEqualTo(48));
+      await t.tapAt(bar.center - const Offset(0, 20));
       await t.settle();
       expect(videos.calls, contains('seek 32'));
       expect(find.text('0:32 / 1:05'), findsOneWidget);

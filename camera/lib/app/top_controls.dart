@@ -38,9 +38,19 @@ class TopControls extends StatelessWidget {
       for (final option in values)
         PopupMenuItem(value: option, child: Text(label(option))),
     ],
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Text(label(value), style: const TextStyle(color: Colors.white)),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            label(value),
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+      ),
     ),
   );
 

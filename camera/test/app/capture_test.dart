@@ -49,6 +49,20 @@ void main() {
       ]);
     });
 
+    testWidgets('opening the camera meanwhile starts afresh', (t) async {
+      device.media = [clip];
+      await t.openCamera(device);
+      await t.pressTip('Take photo');
+      await t.deviceSays(device, const Relaunched(LaunchKind.normal));
+      await t.settle();
+      // Nobody waits for that shot any more.
+      expect(device.calls, contains(startsWith('discard content://IMG_')));
+      expect(find.text('Use'), findsNothing);
+      expect(viewfinder, findsOneWidget);
+      expect(find.byTooltip('Last shot'), findsOneWidget);
+      expect(device.binds.last.scanQr, isTrue);
+    });
+
     testWidgets('a photo that cannot be shown says so', (t) async {
       device.unreadable = true;
       await t.openCamera(device);

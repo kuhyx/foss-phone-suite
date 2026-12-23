@@ -160,7 +160,12 @@ class _VideoState extends State<_Video> {
               ),
             ),
           ),
-          VideoProgressIndicator(_player, allowScrubbing: true),
+          VideoProgressIndicator(
+            _player,
+            allowScrubbing: true,
+            // The bar itself is too thin for a finger.
+            padding: const EdgeInsets.symmetric(vertical: 22),
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -170,7 +175,11 @@ class _VideoState extends State<_Video> {
                 icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
                 onPressed: () => unawaited(_toggle()),
               ),
-              Text('${clock(value.position)} / ${clock(value.duration)}'),
+              Flexible(
+                child: Text(
+                  '${clock(value.position)} / ${clock(value.duration)}',
+                ),
+              ),
             ],
           ),
         ],

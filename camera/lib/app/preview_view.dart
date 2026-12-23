@@ -84,52 +84,59 @@ class _PreviewViewState extends State<PreviewView> {
   Widget _viewfinder(int textureId, PreviewGeometry geometry) => LayoutBuilder(
     builder: (context, constraints) {
       final size = constraints.biggest;
-      return GestureDetector(
-        key: const Key('viewfinder'),
-        onTapUp: (details) => model.tapFocus(
-          Offset(
-            details.localPosition.dx / size.width,
-            details.localPosition.dy / size.height,
+      // A screen reader's tap has no position.
+      return Semantics(
+        label: 'Focus in the middle',
+        button: true,
+        onTap: () => model.tapFocus(const Offset(0.5, 0.5)),
+        child: GestureDetector(
+          key: const Key('viewfinder'),
+          excludeFromSemantics: true,
+          onTapUp: (details) => model.tapFocus(
+            Offset(
+              details.localPosition.dx / size.width,
+              details.localPosition.dy / size.height,
+            ),
           ),
-        ),
-        onScaleStart: (_) => _zoomAtPinch = model.zoom,
-        onScaleUpdate: (details) {
-          if (details.pointerCount > 1) {
-            model.zoomTo(_zoomAtPinch * details.scale);
-          }
-        },
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ClipRect(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox.fromSize(
-                  size: geometry.shownBuffer,
-                  child: Transform.flip(
-                    flipX: geometry.mirror,
-                    child: RotatedBox(
-                      quarterTurns: geometry.quarterTurns,
-                      child: SizedBox.fromSize(
-                        size: geometry.textureSize,
-                        child: Texture(textureId: textureId),
+          onScaleStart: (_) => _zoomAtPinch = model.zoom,
+          onScaleUpdate: (details) {
+            if (details.pointerCount > 1) {
+              model.zoomTo(_zoomAtPinch * details.scale);
+            }
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipRect(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  child: SizedBox.fromSize(
+                    size: geometry.shownBuffer,
+                    child: Transform.flip(
+                      flipX: geometry.mirror,
+                      child: RotatedBox(
+                        quarterTurns: geometry.quarterTurns,
+                        child: SizedBox.fromSize(
+                          size: geometry.textureSize,
+                          child: Texture(textureId: textureId),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (model.focusPoint case final point?)
-              Positioned(
-                left: point.dx * size.width - AppSpacing.lg,
-                top: point.dy * size.height - AppSpacing.lg,
-                child: const Icon(
-                  Icons.center_focus_weak,
-                  color: AppPalette.accent,
-                  size: AppSpacing.lg * 2,
+              if (model.focusPoint case final point?)
+                Positioned(
+                  left: point.dx * size.width - AppSpacing.lg,
+                  top: point.dy * size.height - AppSpacing.lg,
+                  child: const Icon(
+                    Icons.center_focus_weak,
+                    color: AppPalette.accent,
+                    size: AppSpacing.lg * 2,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     },
