@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/features.dart';
 import 'package:suite_phone/app/home_page.dart';
 import 'package:suite_phone/calls/call_log_page.dart';

@@ -39,12 +39,10 @@ class _DialPadPageState extends State<DialPadPage> {
     super.dispose();
   }
 
-  /// Replaces the selection, or appends when the cursor was never placed.
+  /// Replaces the selection, or inserts at the cursor.
   void _type(String text) {
     final value = _number.value;
-    final selection = value.selection.isValid
-        ? value.selection
-        : TextSelection.collapsed(offset: value.text.length);
+    final selection = value.selection;
     _number.value = TextEditingValue(
       text: value.text.replaceRange(selection.start, selection.end, text),
       selection: TextSelection.collapsed(offset: selection.start + text.length),
@@ -53,9 +51,7 @@ class _DialPadPageState extends State<DialPadPage> {
 
   void _erase() {
     final value = _number.value;
-    var selection = value.selection.isValid
-        ? value.selection
-        : TextSelection.collapsed(offset: value.text.length);
+    var selection = value.selection;
     if (selection.isCollapsed) {
       if (selection.start == 0) return;
       selection = TextSelection(

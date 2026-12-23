@@ -97,16 +97,26 @@ void main() {
     expect(field(tester).text, '15');
   });
 
-  testWidgets('still types at the end after the field lost its cursor', (
+  testWidgets('still edits at the cursor after the field lost the focus', (
     tester,
   ) async {
-    await show(tester);
-    field(tester).text = '12'; // Without a selection, like a paste.
-    await type(tester, '3');
-    expect(field(tester).text, '123');
-    field(tester).text = '12';
+    await show(tester, number: '12345');
+    field(tester).selection = const TextSelection.collapsed(offset: 2);
+    tester.testTextInput.closeConnection();
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .state<EditableTextState>(find.byType(EditableText))
+          .widget
+          .focusNode
+          .hasFocus,
+      isFalse,
+    );
+    await type(tester, '9');
+    expect(field(tester).text, '129345');
     await tester.tapOn(erase);
-    expect(field(tester).text, '1');
+    expect(field(tester).text, '12345');
   });
 
   testWidgets('drops what is not part of a number from a paste', (
