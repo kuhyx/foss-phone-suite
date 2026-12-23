@@ -9,6 +9,7 @@ import android.graphics.Rect
 import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import android.hardware.biometrics.BiometricPrompt
 import android.os.CancellationSignal
+import android.view.View
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -57,6 +58,13 @@ class MainActivity : FlutterActivity() {
         camera.close()
         workers.shutdown()
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    // While fingers are used Android focuses nothing, and an unfocused Flutter
+    // view never hears the volume buttons: they change the volume instead.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) findViewById<View>(FLUTTER_VIEW_ID)?.requestFocus()
     }
 
     private fun forgetScreen() {
