@@ -1,9 +1,23 @@
 package com.kuhy.phone.sms
 
+import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.provider.Telephony.Mms
 import androidx.core.content.FileProvider
 import java.io.File
+import java.io.FileNotFoundException
+import java.io.InputStream
+
+/** Opens [uri]. Android keeps a text part of an MMS in its message store and has no file for it. */
+fun ContentResolver.openAny(uri: Uri): InputStream? = try {
+    openInputStream(uri)
+} catch (missing: FileNotFoundException) {
+    if (uri.authority != Mms.CONTENT_URI.authority) throw missing
+    val text = query(uri, arrayOf(Mms.Part.TEXT), null, null, null)
+        ?.use { if (it.moveToFirst()) it.getString(0) else null }
+    text?.byteInputStream() ?: throw missing
+}
 
 /** Lends files of this app to Android's MMS service and to other apps. */
 class SmsFileProvider : FileProvider()

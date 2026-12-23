@@ -333,13 +333,23 @@ class MessageStore {
         return '${rows.firstOrNull?['address'] ?? ''}';
       }();
 
+  /// Whether a text part is a file somebody attached and not what they wrote.
+  /// This app calls attached files `file0.txt`, `file1.txt`... on their way
+  /// (MmsSender.kt); others can say it with a disposition and a file name.
+  /// When in doubt it is text: words must never hide in a file. Unread.kt
+  /// follows the same rule.
+  static bool _isTextFile(Map<String, Object?> row) =>
+      RegExp(r'^file\d+(\.|$)').hasMatch('${row['cl'] ?? ''}') ||
+      '${row['cd']}'.toLowerCase() == 'attachment' &&
+          '${row['fn'] ?? ''}'.isNotEmpty;
+
   /// Text and files of each of these MMS.
   Future<Map<String, (String, List<Attachment>)>> _parts(
     List<String> ids,
   ) async {
     final rows = await _android.query(
       partUri,
-      projection: const ['_id', 'mid', 'ct', 'text', 'name', 'cl', 'fn'],
+      projection: const ['_id', 'mid', 'ct', 'text', 'name', 'cl', 'cd', 'fn'],
       selection: 'mid IN (${ids.join(', ')})',
       sort: 'mid, seq, _id',
     );
@@ -349,7 +359,7 @@ class MessageStore {
       if (type == 'application/smil') continue; // Only the layout.
       final key = '${row['mid']}';
       final (text, files) = found[key] ?? ('', const <Attachment>[]);
-      if (type == 'text/plain') {
+      if (type == 'text/plain' && !_isTextFile(row)) {
         final more = '${row['text'] ?? ''}';
         found[key] = (text.isEmpty ? more : '$text\n$more', files);
         continue;

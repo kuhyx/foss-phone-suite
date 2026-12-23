@@ -183,6 +183,33 @@ void main() {
     expect(phone.queries.where((query) => query.contains('/addr')), isEmpty);
   });
 
+  test('keeps a text file apart from the words of an MMS', () async {
+    void name(Map<String, Object?> columns) => phone.parts.last.addAll(columns);
+    phone.addMms(1, [('text/plain', 'Look')]);
+    name({'name': 'text.txt', 'cl': 'text.txt', 'cd': 'attachment'});
+    final id = phone.mms.last['_id'];
+    // As this app sends it, and as others may mark it.
+    for (final columns in [
+      {'name': 'list.txt', 'cl': 'file0.txt'},
+      {'name': 'notes.txt', 'cl': 'x', 'cd': 'attachment', 'fn': 'notes.txt'},
+    ]) {
+      phone.parts.add({
+        '_id': 900 + phone.parts.length,
+        'mid': id,
+        'ct': 'text/plain',
+        'text': 'milk',
+        ...columns,
+      });
+    }
+    final message = (await store.messages(1, limit: 5)).single;
+    expect(message.text, 'Look');
+    expect(message.attachments.map((file) => file.name), [
+      'list.txt',
+      'notes.txt',
+    ]);
+    expect(message.attachments.first.type, 'text/plain');
+  });
+
   test('knows how far each MMS got', () async {
     void add(int minute, int box) => phone.addMms(
       1,

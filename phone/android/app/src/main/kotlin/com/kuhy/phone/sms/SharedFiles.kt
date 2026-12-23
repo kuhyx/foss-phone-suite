@@ -20,7 +20,7 @@ class SharedFiles(private val context: Context) {
     private val resolver = context.contentResolver
 
     private fun open(uri: Uri): InputStream = try {
-        resolver.openInputStream(uri)
+        resolver.openAny(uri)
     } catch (_: FileNotFoundException) {
         null
     } catch (_: SecurityException) {
@@ -96,7 +96,8 @@ class SharedFiles(private val context: Context) {
     }
 
     fun viewIntent(uri: Uri, type: String, name: String): Intent = Intent(Intent.ACTION_VIEW)
-        .setDataAndType(copy(uri, name), type)
+        // Others write text/x-vCard, and Android compares types letter by letter.
+        .setDataAndTypeAndNormalize(copy(uri, name), type)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
     companion object {

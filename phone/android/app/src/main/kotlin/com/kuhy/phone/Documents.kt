@@ -7,6 +7,7 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import com.kuhy.phone.sms.openAny
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 
@@ -31,7 +32,7 @@ class Documents(private val activity: Activity) {
     }
 
     fun read(uri: Uri): ByteArray =
-        (resolver.openInputStream(uri) ?: error("The file is empty.")).use { it.readBytes() }
+        (resolver.openAny(uri) ?: error("The file is empty.")).use { it.readBytes() }
 
     fun readIfThere(uri: Uri): ByteArray? = try {
         read(uri)

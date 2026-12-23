@@ -47,14 +47,31 @@ class Unread(private val context: Context) {
     private fun mmsText(id: Long): String {
         val parts = rows.all(
             Uri.withAppendedPath(Mms.CONTENT_URI, "$id/part"),
-            listOf(Mms.Part.CONTENT_TYPE, Mms.Part.TEXT),
-        ) { it.getString(0).orEmpty() to it.getString(1).orEmpty() }
-        val text = parts.filter { it.first == "text/plain" }.joinToString("\n") { it.second }
+            listOf(
+                Mms.Part.CONTENT_TYPE,
+                Mms.Part.TEXT,
+                Mms.Part.CONTENT_LOCATION,
+                Mms.Part.CONTENT_DISPOSITION,
+                Mms.Part.FILENAME,
+            ),
+        ) {
+            val type = it.getString(0).orEmpty()
+            val isText = type == "text/plain" &&
+                !isTextFile(it.getString(2).orEmpty(), it.getString(3).orEmpty(), it.getString(4).orEmpty())
+            type to if (isText) it.getString(1).orEmpty() else ""
+        }
+        val text = parts.map { it.second }.filter { it.isNotEmpty() }.joinToString("\n")
         return text.ifBlank { if (parts.any { it.first.startsWith("image/") }) "Picture" else "File" }
     }
 
+    /** The rule of `_isTextFile` in message_store.dart. */
+    private fun isTextFile(location: String, disposition: String, fileName: String) =
+        OWN_FILE.containsMatchIn(location) ||
+            disposition.equals("attachment", ignoreCase = true) && fileName.isNotEmpty()
+
     private companion object {
         const val MOST = 8
+        val OWN_FILE = Regex("^file\\d+(\\.|$)")
     }
 }
 
