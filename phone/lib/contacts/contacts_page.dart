@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/access.dart';
 import 'package:suite_phone/app/services.dart';
@@ -95,7 +94,15 @@ class _ContactsPageState extends State<ContactsPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Contacts'),
+      // In the bar, so a keyboard in landscape leaves room for the results.
+      title: TextField(
+        decoration: const InputDecoration(
+          isDense: true,
+          prefixIcon: Icon(Icons.search),
+          hintText: 'Search name or number',
+        ),
+        onChanged: (text) => setState(() => _query = text),
+      ),
       actions: [
         PopupMenuButton<String>(
           tooltip: 'More',
@@ -125,30 +132,9 @@ class _ContactsPageState extends State<ContactsPage> {
       title: 'Your contacts',
       reason: 'To show and edit them, Phone needs access to your contacts.',
       onGranted: () => unawaited(_services.directory.reload()),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              0,
-              AppSpacing.md,
-              AppSpacing.sm,
-            ),
-            child: TextField(
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Search name or number',
-              ),
-              onChanged: (text) => setState(() => _query = text),
-            ),
-          ),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: _services.directory,
-              builder: (context, _) => _list(),
-            ),
-          ),
-        ],
+      child: ListenableBuilder(
+        listenable: _services.directory,
+        builder: (context, _) => _list(),
       ),
     ),
   );

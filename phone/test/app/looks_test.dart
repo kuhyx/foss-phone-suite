@@ -110,7 +110,15 @@ void main() {
         await reach(tester, find.byType(TextField));
         await tester.enterText(find.byType(TextField), 'nowak');
         await tester.pumpAndSettle();
-        expect(find.text('Anna Nowak').hitTestable(), findsOneWidget);
+        final row = find.ancestor(
+          of: find.text('Anna Nowak').hitTestable(),
+          matching: find.byType(ListTile),
+        );
+        // The whole row, and with it the finger's target, is free.
+        expect(
+          tester.getRect(row).bottom,
+          lessThanOrEqualTo(look.size.height - keyboard),
+        );
       });
 
       testWidgets('dial pad', (tester) async {
