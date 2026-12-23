@@ -26,9 +26,11 @@ class FakeVideos extends VideoPlayerPlatform {
   Future<int?> createWithOptions(VideoCreationOptions options) async {
     sources.add(options.dataSource);
     final id = sources.length;
-    final events = _events[id] = StreamController<VideoEvent>();
+    // The player waits for this cancel. Without the callback the answer comes
+    // from outside the test's fake time and never arrives.
+    final events = _events[id] = StreamController(onCancel: () async {});
     if (broken) {
-      events.addError(PlatformException(code: 'gone'));
+      events.addError(PlatformException(code: 'gone', message: 'gone'));
     } else {
       events.add(
         VideoEvent(

@@ -47,6 +47,21 @@ class _PhotoState extends State<_Photo> {
     4096,
   );
   final _transform = TransformationController();
+  bool _zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Not at the end of the gesture: a quick pinch glides on after it.
+    _transform.addListener(_tellZoomed);
+  }
+
+  void _tellZoomed() {
+    final zoomed = _transform.value.getMaxScaleOnAxis() > 1.01;
+    if (zoomed == _zoomed) return;
+    _zoomed = zoomed;
+    widget.onZoomed?.call(zoomed);
+  }
 
   @override
   void dispose() {
@@ -72,8 +87,6 @@ class _PhotoState extends State<_Photo> {
       return InteractiveViewer(
         transformationController: _transform,
         maxScale: 8,
-        onInteractionEnd: (_) =>
-            widget.onZoomed?.call(_transform.value.getMaxScaleOnAxis() > 1.01),
         child: Center(
           child: Image.memory(bytes, semanticLabel: widget.item.name),
         ),

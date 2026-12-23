@@ -55,6 +55,9 @@ class FakeDevice implements CameraDevice {
   Object? shotError;
   Object? recordError;
   Completer<void>? shotGate;
+
+  /// Holds the answer of [listMedia] back.
+  Completer<void>? listGate;
   int free = 1 << 40;
   List<MediaItem> media = [];
   MediaDetails? mediaDetails = MediaDetails(
@@ -168,6 +171,7 @@ class FakeDevice implements CameraDevice {
   @override
   Future<List<MediaItem>> listMedia() async {
     calls.add('list');
+    await listGate?.future;
     return List.of(media);
   }
 

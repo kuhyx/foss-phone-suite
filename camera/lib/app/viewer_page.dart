@@ -22,12 +22,21 @@ class _ViewerPageState extends State<ViewerPage> {
   int _index = 0;
   bool _zoomed = false;
 
+  /// Two fingers are a pinch, which the page would take for a swipe.
+  int _fingers = 0;
+
   CameraModel get model => widget.model;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+  }
+
+  void _touch(int change) {
+    final pinching = _fingers > 1;
+    _fingers += change;
+    if (pinching != _fingers > 1) setState(() {});
   }
 
   Future<void> _load() async {
@@ -121,15 +130,22 @@ class _ViewerPageState extends State<ViewerPage> {
         message: 'Take a photo or a video and it shows here.',
       );
     }
-    return PageView.builder(
-      itemCount: items.length,
-      physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
-      onPageChanged: (index) => setState(() => _index = index),
-      itemBuilder: (context, index) => MediaView(
-        key: ValueKey(items[index].uri),
-        device: model.device,
-        item: items[index],
-        onZoomed: (zoomed) => setState(() => _zoomed = zoomed),
+    return Listener(
+      onPointerDown: (_) => _touch(1),
+      onPointerUp: (_) => _touch(-1),
+      onPointerCancel: (_) => _touch(-1),
+      child: PageView.builder(
+        itemCount: items.length,
+        physics: _zoomed || _fingers > 1
+            ? const NeverScrollableScrollPhysics()
+            : null,
+        onPageChanged: (index) => setState(() => _index = index),
+        itemBuilder: (context, index) => MediaView(
+          key: ValueKey(items[index].uri),
+          device: model.device,
+          item: items[index],
+          onZoomed: (zoomed) => setState(() => _zoomed = zoomed),
+        ),
       ),
     );
   }

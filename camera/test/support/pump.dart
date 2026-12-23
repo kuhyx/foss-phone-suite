@@ -72,6 +72,7 @@ extension CameraTester on WidgetTester {
     const half = Offset(40, 0);
     final left = await startGesture(centre - half);
     final right = await startGesture(centre + half);
+    await pump();
     // The first move only settles that this is a pinch.
     for (final step in [1.5, factor]) {
       await left.moveTo(centre - half * step);
