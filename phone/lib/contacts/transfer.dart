@@ -1,0 +1,94 @@
+import 'package:design_system/design_system.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/app/access.dart';
+import 'package:suite_phone/app/attempt.dart';
+import 'package:suite_phone/app/services.dart';
+import 'package:suite_phone/contacts/contact.dart';
+import 'package:suite_phone/contacts/directory.dart';
+import 'package:suite_phone/contacts/vcard.dart';
+
+const _reason = 'To do this, Phone needs access to your contacts.';
+
+/// Asks where new contacts go; null when the user backs out.
+Future<Account?> chooseAccount(
+  BuildContext context,
+  List<Account> accounts,
+) async {
+  if (accounts.length == 1) return accounts.single;
+  return await showDialog<Account>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: const Text('Save to'),
+      children: [
+        for (final account in accounts)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, account),
+            child: Text(account.label),
+          ),
+      ],
+    ),
+  );
+}
+
+/// Adds the contacts of a `.vcf` file, picked or handed over in [uri].
+Future<void> importContacts(
+  BuildContext context,
+  Services services, {
+  String? uri,
+}) async {
+  final android = services.android;
+  if (!await ensurePermissions(context, android, [
+    readContacts,
+    writeContacts,
+  ], _reason)) {
+    return;
+  }
+  if (!context.mounted) return;
+  await attempt(context, 'import the file', () async {
+    final bytes = uri == null
+        ? await android.openDocument([
+            'text/x-vcard',
+            'text/vcard',
+            'text/directory',
+          ])
+        : await android.readBytes(uri);
+    if (bytes == null || !context.mounted) return;
+    final found = parseVcards(bytes);
+    if (found.isEmpty) {
+      showError(context, 'No contacts in that file. Pick a .vcf file.');
+      return;
+    }
+    final accounts = await services.contacts.accounts();
+    if (!context.mounted) return;
+    final account = await chooseAccount(context, accounts);
+    if (account == null) return;
+    await services.contacts.createAll(found, account);
+    await services.directory.reload();
+    if (context.mounted) {
+      showToast(context, 'Imported ${found.length} contact(s).');
+    }
+  });
+}
+
+/// Writes every contact into one `.vcf` file of the user's choosing.
+Future<void> exportContacts(BuildContext context, Services services) async {
+  await services.directory.reload();
+  final contacts = services.directory.contacts;
+  if (!context.mounted) return;
+  if (contacts.isEmpty) {
+    showToast(context, 'There are no contacts to export.');
+    return;
+  }
+  await attempt(context, 'export the contacts', () async {
+    final bytes = await services.android.readBytes(
+      services.contacts.multiVcardUri(contacts.map((c) => c.lookupKey)),
+    );
+    if (bytes == null) return;
+    final saved = await services.android.saveDocument(
+      'contacts.vcf',
+      'text/x-vcard',
+      bytes,
+    );
+    if (saved && context.mounted) showToast(context, 'Contacts exported.');
+  });
+}

@@ -1,4 +1,4 @@
-package com.kuhy.suite_phone
+package com.kuhy.phone
 
 import io.flutter.embedding.android.FlutterActivity
 
