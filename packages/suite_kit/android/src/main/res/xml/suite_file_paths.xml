@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="files" path="." />
+    <cache-path name="cache" path="." />
+    <external-path name="shared" path="." />
+    <!-- SD cards and USB drives sit outside external-path. -->
+    <root-path name="root" path="storage" />
+</paths>
