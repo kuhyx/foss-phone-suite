@@ -6,7 +6,9 @@ import 'package:suite_phone/sms/sms_access.dart';
 import '../support/pump.dart';
 import 'support/bench.dart';
 
-const _announce = 'requestPermissions android.permission.POST_NOTIFICATIONS';
+const _notifications = 'android.permission.POST_NOTIFICATIONS';
+const _ownNumber = 'android.permission.READ_PHONE_NUMBERS';
+const _announce = 'requestPermissions $_notifications,$_ownNumber';
 
 void main() {
   Bench withAnna({required bool canRead}) {

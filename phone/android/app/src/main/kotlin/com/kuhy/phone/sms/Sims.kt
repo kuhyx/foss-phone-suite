@@ -60,8 +60,14 @@ object Sims {
         return if (size > 0) size else 300 * 1024
     }
 
-    /** This phone's own number, which many SIM cards do not know. */
-    fun ownNumber(context: Context, subId: Int): String? = runCatching {
-        context.getSystemService(SubscriptionManager::class.java).getPhoneNumber(subId)
-    }.getOrNull()?.takeIf { it.isNotBlank() }
+    /**
+     * This phone's own number, which many SIM cards do not know. The first way also asks the
+     * carrier but needs a permission; the second is open to every SMS app.
+     */
+    fun ownNumber(context: Context, subId: Int): String? {
+        val known = runCatching {
+            context.getSystemService(SubscriptionManager::class.java).getPhoneNumber(subId)
+        }.getOrDefault("")
+        return known.ifBlank { active(context).find { it.subscriptionId == subId }?.number }?.ifBlank { null }
+    }
 }
