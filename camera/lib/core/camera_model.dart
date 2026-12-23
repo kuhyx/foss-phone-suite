@@ -265,12 +265,11 @@ class CameraModel extends ChangeNotifier {
 
   Future<void> _takePhoto() async {
     try {
-      final item = await device.takePhoto(
-        _name('IMG', 'jpg'),
-        review: forResult,
-      );
+      final saved = device.takePhoto(_name('IMG', 'jpg'), review: forResult);
+      // The blink marks the shot; saving can take a second longer.
       shots++;
-      _keep(item);
+      _notify();
+      _keep(await saved);
     } on Object {
       _tell('The photo was not saved. Try again.', error: true);
     }

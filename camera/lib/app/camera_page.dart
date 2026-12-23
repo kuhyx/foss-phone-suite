@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_camera/app/preview_view.dart';
 import 'package:suite_camera/app/review_view.dart';
@@ -55,14 +56,22 @@ class _CameraPageState extends State<CameraPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Theme(
-    // A viewfinder is dark whatever the phone's theme is.
-    data: buildDarkTheme(),
-    child: Scaffold(
-      backgroundColor: Colors.black,
-      body: ListenableBuilder(
-        listenable: _model,
-        builder: (context, _) => SafeArea(child: _body(context)),
+  Widget build(BuildContext context) => AnnotatedRegion(
+    // Light icons on the black behind the system bars, in both themes.
+    value: SystemUiOverlayStyle.light.copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+    ),
+    child: Theme(
+      // A viewfinder is dark whatever the phone's theme is.
+      data: buildDarkTheme(),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: ListenableBuilder(
+          listenable: _model,
+          builder: (context, _) => SafeArea(child: _body(context)),
+        ),
       ),
     ),
   );
