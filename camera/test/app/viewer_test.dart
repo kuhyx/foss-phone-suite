@@ -123,6 +123,19 @@ void main() {
       expect(find.text('2 of 2'), findsOneWidget);
     });
 
+    testWidgets('fingers Android takes away do not lock swiping', (t) async {
+      await openViewer(t);
+      final centre = t.getCenter(find.byType(InteractiveViewer));
+      final left = await t.startGesture(centre - const Offset(50, 0));
+      final right = await t.startGesture(centre + const Offset(50, 0));
+      await t.pump();
+      await left.cancel();
+      await right.cancel();
+      await t.pump();
+      await swipe(t);
+      expect(find.text('2 of 2'), findsOneWidget);
+    });
+
     testWidgets('the volume keys take photos again afterwards', (t) async {
       await openViewer(t);
       expect(device.calls, contains('keys false'));
@@ -149,7 +162,7 @@ void main() {
       expect(find.bySemanticsLabel('IMG_3.jpg'), findsOneWidget);
     });
 
-    testWidgets('refusing in Android\'s dialog keeps the file', (t) async {
+    testWidgets("refusing in Android's dialog keeps the file", (t) async {
       device.deletes = false;
       await openViewer(t);
       await t.pressTip('Delete');

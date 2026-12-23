@@ -9,7 +9,7 @@ import '../support/fake_device.dart';
 import '../support/fake_videos.dart';
 import '../support/pump.dart';
 
-const _screens = {
+const Map<String, Size> _screens = {
   'upright': upright,
   'sideways': Size(914, 411),
   'small': Size(320, 568),

@@ -57,8 +57,7 @@ class _PreviewViewState extends State<PreviewView> {
           fit: StackFit.expand,
           children: [
             _viewfinder(info.textureId, geometry),
-            if (model.settings.grid)
-              const IgnorePointer(child: CustomPaint(painter: _Grid())),
+            if (model.settings.grid) const IgnorePointer(child: _Grid()),
             if (model.shots > 0) _Blink(key: ValueKey(model.shots)),
             if (model.countdown != null)
               IgnorePointer(
@@ -198,11 +197,9 @@ class _PreviewViewState extends State<PreviewView> {
 
   Widget _zoomButtons() {
     final steps = model.zoomSteps;
-    // The button at or below the current zoom shows the live figure.
-    final active = steps.lastWhere(
-      (step) => model.zoom >= step - 0.001,
-      orElse: () => steps.first,
-    );
+    // The button at or below the current zoom shows the live figure. The first
+    // one is the smallest zoom there is, so one always matches.
+    final active = steps.lastWhere((step) => model.zoom >= step - 0.001);
     String text(double ratio) =>
         '${ratio.toStringAsFixed(1).replaceAll('.0', '')}×';
     return Padding(
@@ -308,23 +305,27 @@ class _Blink extends StatelessWidget {
   );
 }
 
-class _Grid extends CustomPainter {
+/// Lines that split the picture in thirds.
+class _Grid extends StatelessWidget {
   const new();
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white54
-      ..strokeWidth = 1;
-    for (var third = 1; third < 3; third++) {
-      final x = size.width * third / 3;
-      final y = size.height * third / 3;
-      canvas
-        ..drawLine(Offset(x, 0), Offset(x, size.height), paint)
-        ..drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Grid oldDelegate) => false;
+  Widget build(BuildContext context) => Stack(
+    children: [
+      for (final at in const [-1 / 3, 1 / 3]) ...[
+        Align(
+          alignment: Alignment(at, 0),
+          child: const VerticalDivider(
+            width: 1,
+            thickness: 1,
+            color: Colors.white54,
+          ),
+        ),
+        Align(
+          alignment: Alignment(0, at),
+          child: const Divider(height: 1, thickness: 1, color: Colors.white54),
+        ),
+      ],
+    ],
+  );
 }

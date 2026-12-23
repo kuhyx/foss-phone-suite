@@ -121,21 +121,21 @@ void main() {
   testWidgets('the grid splits the picture in thirds', (t) async {
     await t.openCamera(device);
     await t.pressTip('Grid: off');
-    final grid = find
-        .descendant(
-          of: find.byType(AspectRatio),
-          matching: find.byType(CustomPaint),
-        )
-        .first;
-    final box = t.getSize(viewfinder);
-    expect(
-      grid,
-      paints
-        ..line(p1: Offset(box.width / 3, 0))
-        ..line(p1: Offset(0, box.height / 3))
-        ..line(p1: Offset(box.width * 2 / 3, 0))
-        ..line(p1: Offset(0, box.height * 2 / 3)),
-    );
+    final box = t.getRect(viewfinder);
+    for (final (at, third) in [1 / 3, 2 / 3].indexed) {
+      Rect line(Type divider) => t.getRect(
+        find.descendant(
+          of: find.byType(divider).at(at),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      final down = line(VerticalDivider);
+      final across = line(Divider);
+      expect(down.center.dx, closeTo(box.left + box.width * third, 1));
+      expect(down.height, box.height);
+      expect(across.center.dy, closeTo(box.top + box.height * third, 1));
+      expect(across.width, box.width);
+    }
     // It does not get in the way of focusing.
     await t.tap(viewfinder);
     expect(device.calls, contains('focus 0.50 0.50'));
