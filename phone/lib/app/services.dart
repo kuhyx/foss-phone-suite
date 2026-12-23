@@ -26,6 +26,6 @@ class Services {
   Future<void> message(BuildContext context, String number) => attempt(
     context,
     'write a message',
-    () => messaging.write(context, android, number),
+    () => messaging.write(context, this, number),
   );
 }

@@ -1,0 +1,90 @@
+import 'dart:async';
+
+import 'package:design_system/design_system.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/sms/access_notes.dart';
+import 'package:suite_phone/sms/sms.dart';
+import 'package:suite_phone/sms/text_dialog.dart';
+
+class SmsSettingsPage extends StatelessWidget {
+  const new({required this.sms, super.key});
+
+  final Sms sms;
+
+  Future<void> _edit(BuildContext context, int? index) async {
+    final answers = [...sms.prefs.answers];
+    final text = await askForText(
+      context,
+      title: 'Quick answer',
+      action: 'Save',
+      text: index == null ? '' : answers[index],
+    );
+    if (text == null) return;
+    index == null ? answers.add(text) : answers[index] = text;
+    await sms.prefs.setAnswers(answers);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Message settings')),
+    body: ListenableBuilder(
+      listenable: Listenable.merge([sms.prefs, sms.access]),
+      builder: (context, _) {
+        final prefs = sms.prefs;
+        final answers = prefs.answers;
+        return ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
+          ),
+          children: [
+            if (!sms.access.isDefault) RoleNote(sms: sms),
+            SwitchListTile(
+              title: const Text('Delivery reports'),
+              subtitle: const Text(
+                'Shows when a text reached the phone. Some operators charge '
+                'for it.',
+              ),
+              value: prefs.deliveryReports,
+              onChanged: (on) => prefs.setDeliveryReports(on: on),
+            ),
+            SwitchListTile(
+              title: const Text('Groups by separate SMS'),
+              subtitle: const Text(
+                'Everyone gets the text alone and answers only you. Turned '
+                'off, a group gets one MMS and everyone sees all answers.',
+              ),
+              value: prefs.groupAsSms,
+              onChanged: (on) => prefs.setGroupAsSms(on: on),
+            ),
+            ListTile(
+              title: const Text('Notifications'),
+              subtitle: const Text('Sound and look, in the system settings'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: sms.services.android.openAppSettings,
+            ),
+            SectionHeader(
+              'Quick answers to a call',
+              padding: SectionHeader.defaultPadding,
+              action: IconButton(
+                tooltip: 'Add an answer',
+                onPressed: () => _edit(context, null),
+                icon: const Icon(Icons.add),
+              ),
+            ),
+            for (final (i, answer) in answers.indexed)
+              ListTile(
+                title: Text(answer),
+                onTap: () => _edit(context, i),
+                trailing: IconButton(
+                  tooltip: 'Remove "$answer"',
+                  onPressed: () =>
+                      unawaited(prefs.setAnswers([...answers]..removeAt(i))),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}

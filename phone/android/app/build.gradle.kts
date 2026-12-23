@@ -65,6 +65,13 @@ android {
     }
 }
 
+dependencies {
+    // Reads and writes MMS messages. Its own way of sending, which needs okhttp, is not used.
+    implementation("com.klinkerapps:android-smsmms:5.2.6") {
+        exclude(group = "com.squareup.okhttp")
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

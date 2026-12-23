@@ -2,6 +2,7 @@ package com.kuhy.phone
 
 import android.content.Context
 import android.content.Intent
+import com.kuhy.phone.sms.SmsPlugin
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -14,6 +15,7 @@ class CallActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         bridge = Bridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        flutterEngine.plugins.add(SmsPlugin())
         answerIfAsked(intent)
     }
 

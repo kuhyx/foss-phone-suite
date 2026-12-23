@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/android.dart';
 import 'package:suite_phone/app/features.dart';
 import 'package:suite_phone/calls/call_screen.dart';
@@ -52,17 +53,24 @@ void main() {
 
     testWidgets('is declined with a text', (tester) async {
       final texts = <String>[];
+      late VoidCallback pick;
       await show(
         tester,
         const CallsState(calls: [ringing]),
         messaging: Messaging(
           write: writeInSystemSmsApp,
-          declineWithText: (number) async => texts.add(number),
+          declineWithText: (_, _, number, {required decline}) async {
+            texts.add(number);
+            pick = decline;
+          },
         ),
       );
       await tester.tapText('Decline with a text');
-      expect(android.log, ['callAction decline r']);
       expect(texts, ['600']);
+      expect(android.log, isEmpty, reason: 'No answer is picked yet.');
+      pick();
+      await tester.pump();
+      expect(android.log, ['callAction decline r']);
     });
 
     testWidgets('from a hidden number cannot get a text', (tester) async {
@@ -73,7 +81,7 @@ void main() {
         ),
         messaging: Messaging(
           write: writeInSystemSmsApp,
-          declineWithText: (_) async {},
+          declineWithText: (_, _, _, {required decline}) async {},
         ),
       );
       expect(find.text('Hidden number'), findsOneWidget);

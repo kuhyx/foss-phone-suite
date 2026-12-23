@@ -111,11 +111,28 @@ void main() {
       tester,
       messaging: Messaging(
         write: writeInSystemSmsApp,
-        tab: (_) => const Text('All messages'),
+        tab: (_, _) => const Text('All messages'),
       ),
     );
     expect(find.text('All messages'), findsNothing);
     await tester.tapText('Messages');
+    expect(find.text('All messages'), findsOneWidget);
+  });
+
+  testWidgets('messages can bring their tab to the front', (tester) async {
+    late VoidCallback showMessages;
+    await show(
+      tester,
+      messaging: Messaging(
+        write: writeInSystemSmsApp,
+        tab: (_, show) {
+          showMessages = show;
+          return const Text('All messages');
+        },
+      ),
+    );
+    showMessages();
+    await tester.pump();
     expect(find.text('All messages'), findsOneWidget);
   });
 

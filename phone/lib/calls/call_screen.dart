@@ -133,10 +133,14 @@ class _CallScreenState extends State<CallScreen> {
           onReply:
               _services.messaging.declineWithText == null || call.number.isEmpty
               ? null
-              : () {
-                  _act('decline', {'id': call.id});
-                  unawaited(_services.messaging.declineWithText!(call.number));
-                },
+              : () => unawaited(
+                  _services.messaging.declineWithText!(
+                    context,
+                    _services,
+                    call.number,
+                    decline: () => _act('decline', {'id': call.id}),
+                  ),
+                ),
         );
       case CallStatus.selectSim:
         return Column(

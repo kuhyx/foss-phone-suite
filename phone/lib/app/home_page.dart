@@ -12,6 +12,9 @@ import 'package:suite_phone/contacts/transfer.dart';
 const _dismissed = 'default_dialer_dismissed';
 const _notifications = 'android.permission.POST_NOTIFICATIONS';
 
+/// Behind Calls and Contacts.
+const _messagesTab = 2;
+
 /// The tabs, and the offer to become the default phone app.
 class HomePage extends StatefulWidget {
   const new({required this.services, super.key});
@@ -152,7 +155,8 @@ class _HomePageState extends State<HomePage> {
     final pages = <Widget>[
       CallLogPage(services: _services),
       ContactsPage(services: _services),
-      if (messages != null) Builder(builder: messages),
+      if (messages != null)
+        messages(_services, () => setState(() => _tab = _messagesTab)),
     ];
     return Scaffold(
       // Needs the context inside: this Scaffold already made room for the

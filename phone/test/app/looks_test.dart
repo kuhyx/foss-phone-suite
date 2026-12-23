@@ -44,7 +44,7 @@ void main() {
           look: look,
           messaging: Messaging(
             write: writeInSystemSmsApp,
-            declineWithText: (_) async {},
+            declineWithText: (_, _, _, {required decline}) async {},
           ),
         );
       }
