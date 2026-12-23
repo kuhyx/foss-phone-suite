@@ -164,7 +164,11 @@ open class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun openLink(link: String): Boolean = try {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link).normalizeScheme()))
+        // In a task of its own: otherwise the camera's icon brings up the browser.
+        startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(link).normalizeScheme())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
         true
     } catch (_: ActivityNotFoundException) {
         false

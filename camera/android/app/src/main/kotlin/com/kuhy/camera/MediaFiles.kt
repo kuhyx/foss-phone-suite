@@ -165,9 +165,10 @@ class MediaFiles(private val activity: Activity) {
                 answer.setDataAndType(saved, mime(true))
                 answer.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             } else {
-                // The contract without EXTRA_OUTPUT is a thumbnail in "data".
+                // The contract without EXTRA_OUTPUT is a thumbnail in "data". It
+                // travels inside the answer, which Android limits to about 500 KB.
                 answer.action = "inline-data"
-                answer.putExtra("data", decode(ImageDecoder.createSource(file), 512))
+                answer.putExtra("data", decode(ImageDecoder.createSource(file), 256))
             }
         }
         activity.setResult(

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/app/android.dart';
 import 'package:suite_phone/calls/dial_pad_page.dart';
 import 'package:suite_phone/calls/dialer.dart';
 
@@ -158,5 +161,75 @@ void main() {
     expect(find.byType(BackButton), findsOneWidget);
     await type(tester, '2662');
     expect(find.text('Anna Nowak'), findsOneWidget);
+  });
+
+  testWidgets('empties after it placed a call', (tester) async {
+    await show(tester);
+    await type(tester, '600');
+    await tester.tapTip('Call');
+    expect(android.log.last, 'placeCall 600');
+    expect(field(tester).text, isEmpty);
+  });
+
+  testWidgets('empties after a call to a suggested contact', (tester) async {
+    await show(tester);
+    await type(tester, '2662');
+    await tester.tapText('Anna Nowak');
+    expect(field(tester).text, isEmpty);
+  });
+
+  testWidgets('empties after it placed an emergency call', (tester) async {
+    android.isDialer = true;
+    await show(tester, number: '112');
+    await tester.tapTip('Call');
+    expect(field(tester).text, isEmpty);
+  });
+
+  testWidgets('keeps the number when the SIM choice is cancelled', (
+    tester,
+  ) async {
+    android.simList = const [Sim('a', 'One'), Sim('b', 'Two')];
+    await show(tester, number: '600');
+    await tester.tapTip('Call');
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Call with'), findsNothing);
+    expect(field(tester).text, '600');
+  });
+
+  testWidgets('keeps the number when only the other phone app opened', (
+    tester,
+  ) async {
+    android.failing.add('placeCall');
+    await show(tester, number: '600');
+    await tester.tapTip('Call');
+    expect(android.log.last, 'systemDial 600');
+    expect(field(tester).text, '600');
+  });
+
+  testWidgets('keeps an emergency number the other phone app got', (
+    tester,
+  ) async {
+    await show(tester, number: '112');
+    await tester.tapTip('Call');
+    expect(android.log.last, 'systemDial 112');
+    expect(field(tester).text, '112');
+  });
+
+  testWidgets('keeps a code that is not a call', (tester) async {
+    await show(tester, number: '*#*#4636#*#*');
+    await tester.tapTip('Call');
+    expect(field(tester).text, '*#*#4636#*#*');
+  });
+
+  testWidgets('a call that outlives the page does no harm', (tester) async {
+    final answer = Completer<void>();
+    android.waitFor['placeCall'] = answer.future;
+    await show(tester, number: '600');
+    await tester.tapTip('Call');
+    await tester.pumpWidget(const SizedBox());
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

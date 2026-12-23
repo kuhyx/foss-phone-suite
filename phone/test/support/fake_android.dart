@@ -120,8 +120,10 @@ class FakeAndroid implements Android {
   }
 
   @override
-  Future<void> placeCall(String number, {String? simId}) async =>
-      _note('placeCall', simId == null ? number : '$number on $simId');
+  Future<void> placeCall(String number, {String? simId}) async {
+    _note('placeCall', simId == null ? number : '$number on $simId');
+    await waitFor['placeCall'];
+  }
 
   @override
   Future<void> callVoicemail() async => _note('callVoicemail');

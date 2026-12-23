@@ -13,33 +13,39 @@ const _reason = 'To place calls, Phone needs your permission to call.';
 ///
 /// An emergency number never waits for a dialog or a permission: when this
 /// app cannot place it, the phone app that came with Android gets it at once.
-Future<void> dial(BuildContext context, Android android, String number) async {
-  if (number.trim().isEmpty) return;
+///
+/// Returns whether this app placed the call.
+Future<bool> dial(BuildContext context, Android android, String number) async {
+  if (number.trim().isEmpty) return false;
   // The page may close before Android answers. The call goes on without it.
-  Future<void> handOver() async {
+  Future<bool> handOver() async {
     try {
       await android.systemDial(number);
     } on PlatformException catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) return false;
       showError(
         context,
         'Could not place the call. ${e.message ?? 'Try again.'}',
       );
     }
+    return false;
   }
 
   if (await _isEmergency(android, number)) {
-    if (!await _callForHelp(android, number) && context.mounted) {
+    final placed = await _callForHelp(android, number);
+    if (placed == null && context.mounted) {
       showError(
         context,
         'Phone could not call $number. '
         'Use the emergency call button on the lock screen.',
       );
     }
-    return;
+    return placed ?? false;
   }
-  if (!context.mounted || await _secretCode(context, android, number)) return;
-  if (!context.mounted) return;
+  if (!context.mounted || await _secretCode(context, android, number)) {
+    return false;
+  }
+  if (!context.mounted) return false;
   if (!await ensurePermissions(context, android, [
     callPhone,
     readPhoneState,
@@ -49,13 +55,14 @@ Future<void> dial(BuildContext context, Android android, String number) async {
       return await handOver();
     }
   }
-  if (!context.mounted) return;
+  if (!context.mounted) return false;
   final (cancelled, sim) = await _chooseSim(context, android);
-  if (cancelled) return;
+  if (cancelled) return false;
   try {
     await android.placeCall(number, simId: sim);
+    return true;
   } on PlatformException {
-    await handOver();
+    return await handOver();
   }
 }
 
@@ -68,8 +75,9 @@ Future<bool> _isEmergency(Android android, String number) async {
   }
 }
 
-/// Tries every way there is; returns whether one of them worked.
-Future<bool> _callForHelp(Android android, String number) async {
+/// Tries every way there is. True: the call was placed. False: only the other
+/// phone app opened. Null: nothing worked.
+Future<bool?> _callForHelp(Android android, String number) async {
   Future<bool> works(Future<void> Function() action) async {
     try {
       await action();
@@ -85,9 +93,11 @@ Future<bool> _callForHelp(Android android, String number) async {
         await android.isDefaultDialer() &&
         await android.hasPermissions([callPhone]);
   });
-  return mayCall && await works(() => android.placeCall(number)) ||
-      await works(() => android.systemDial(number)) ||
-      await works(() => android.placeCall(number));
+  Future<bool> place() => works(() => android.placeCall(number));
+
+  if (mayCall && await place()) return true;
+  if (await works(() => android.systemDial(number))) return false;
+  return await place() ? true : null;
 }
 
 Future<(bool, String?)> _chooseSim(

@@ -65,8 +65,10 @@ class _DialPadPageState extends State<DialPadPage> {
     );
   }
 
-  Future<void> _call(String number) =>
-      dial(context, widget.services.android, number);
+  Future<void> _call(String number) async {
+    final placed = await dial(context, widget.services.android, number);
+    if (placed && mounted) _number.clear();
+  }
 
   List<(ContactSummary, String)> _suggestions() {
     final typed = _number.text;
