@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:suite_phone/app/android.dart';
@@ -21,7 +19,7 @@ void main() {
     android = ChannelAndroid();
     messenger.setMockMethodCallHandler(const MethodChannel(_name), (call) {
       asked.add(call);
-      return Future.value(answer);
+      return Future.syncValue(answer);
     });
   });
 

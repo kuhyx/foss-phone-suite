@@ -14,7 +14,7 @@ enum Look {
   largeLandscape(Size(914, 411), scale: 1.6),
   dark(Size(411, 914), brightness: Brightness.dark);
 
-  const new(this.size, {this.scale = 1, this.brightness = Brightness.light});
+  new(this.size, {this.scale = 1, this.brightness = Brightness.light});
 
   final Size size;
   final double scale;
@@ -79,29 +79,33 @@ extension Pump on WidgetTester {
     look: look,
   );
 
-  Future<void> tapAt(Finder finder) async {
+  Future<void> press(Finder finder) async {
     await ensureVisible(finder);
     await pumpAndSettle();
     await tap(finder);
     await pumpAndSettle();
   }
 
-  Future<void> tapText(String text) => tapAt(find.text(text));
+  Future<void> tapText(String text) => press(find.text(text));
 
-  Future<void> tapTip(String tooltip) => tapAt(find.byTooltip(tooltip));
+  Future<void> tapTip(String tooltip) => press(find.byTooltip(tooltip));
+
+  /// Closes a sheet or a dialog by tapping next to it.
+  Future<void> tapOutside() async {
+    await tapAt(const Offset(60, 60));
+    await pumpAndSettle();
+  }
 
   /// The user switches to another app and comes back.
   Future<void> leaveAndReturn() async {
-    for (final state in [
+    [
       AppLifecycleState.inactive,
       AppLifecycleState.hidden,
       AppLifecycleState.paused,
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
-    ]) {
-      binding.handleAppLifecycleStateChanged(state);
-    }
+    ].forEach(binding.handleAppLifecycleStateChanged);
     await pumpAndSettle();
   }
 }
