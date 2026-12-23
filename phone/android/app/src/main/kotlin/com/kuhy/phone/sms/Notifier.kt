@@ -54,14 +54,17 @@ class Notifier(private val context: Context) {
     }
 
     /**
-     * Adds what the user answered in the notification. Android 15 and newer keep an answered
-     * notification whatever the app does, until it is posted again; only then can [clear] remove it.
+     * Adds what the user answered in the notification, or nothing when it could not be sent.
+     * Android shows the answer as on its way until the notification is posted again. Android 15
+     * and newer also keep it until then whatever the app does; only then can [clear] remove it.
      */
-    fun answered(threadId: Long, text: String) {
+    fun answered(threadId: Long, text: String?) {
         val shown = manager.activeNotifications.find { it.tag == MESSAGES && it.id == threadId.toInt() } ?: return
         val builder = Notification.Builder.recoverBuilder(context, shown.notification)
-        (builder.style as? Notification.MessagingStyle)
-            ?.addMessage(text, System.currentTimeMillis(), null as Person?)
+        if (text != null) {
+            (builder.style as? Notification.MessagingStyle)
+                ?.addMessage(text, System.currentTimeMillis(), null as Person?)
+        }
         manager.notify(MESSAGES, threadId.toInt(), builder.setOnlyAlertOnce(true).build())
     }
 

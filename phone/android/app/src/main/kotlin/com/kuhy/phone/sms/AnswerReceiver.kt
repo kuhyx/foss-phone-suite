@@ -46,7 +46,9 @@ class AnswerReceiver : BroadcastReceiver() {
             }
         } catch (e: Exception) {
             Log.w("PhoneSms", "A reply was not sent", e)
-            return Notifier(context).notSent(threadId, text)
+            Notifier(context).answered(threadId, null)
+            Notifier(context).notSent(threadId, text)
+            return
         }
         Rows(context).markRead(threadId)
         Notifier(context).answered(threadId, text)
