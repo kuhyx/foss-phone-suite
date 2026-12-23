@@ -60,10 +60,18 @@ void main() {
 
   test('sends a transaction with every kind of step', () async {
     answer = ['content://x/7', null, null];
-    final results = await android.batch('contacts', const [
-      Op.insert('content://x', {'a': 1}, backRefs: {'raw': 0}),
-      Op.update('content://x', {'a': 2}, selection: '_id = ?', args: ['7']),
-      Op.delete('content://x/7'),
+    // Not const: a constructor that only runs in the compiler is counted as
+    // covered in some runs and not in others.
+    String uri(String path) => 'content://x$path';
+    final results = await android.batch('contacts', [
+      Op.insert(uri(''), const {'a': 1}, backRefs: const {'raw': 0}),
+      Op.update(
+        uri(''),
+        const {'a': 2},
+        selection: '_id = ?',
+        args: const ['7'],
+      ),
+      Op.delete(uri('/7')),
     ]);
     expect(results, ['content://x/7', null, null]);
     final sent = asked.single.arguments as Map<Object?, Object?>;
