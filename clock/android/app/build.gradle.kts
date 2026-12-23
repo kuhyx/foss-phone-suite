@@ -49,6 +49,23 @@ android {
     }
 }
 
+val logicTestRuntime: Configuration by configurations.creating
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    logicTestRuntime("junit:junit:4.13.2")
+    logicTestRuntime("org.jetbrains.kotlin:kotlin-stdlib:2.4.20")
+}
+
+// The alarm maths needs no Android. testDebugUnitTest does, and the free SDK's
+// android.jar breaks the step that prepares it, so these tests run on plain Java.
+tasks.register<Test>("logicTest") {
+    dependsOn("compileDebugKotlin", "compileDebugUnitTestKotlin")
+    val classes = layout.buildDirectory.dir("tmp/kotlin-classes")
+    testClassesDirs = files(classes.map { it.dir("debugUnitTest") })
+    classpath = files(classes.map { it.dir("debug") }, testClassesDirs, logicTestRuntime)
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

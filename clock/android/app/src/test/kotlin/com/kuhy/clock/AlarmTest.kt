@@ -1,0 +1,82 @@
+package com.kuhy.clock
+
+import java.time.LocalDateTime
+import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AlarmTest {
+    private val zone = ZoneId.of("Europe/Warsaw")
+
+    private fun at(text: String) = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
+
+    private fun next(alarm: Alarm, now: String) = alarm.planned(at(now), zone).nextAt
+
+    @Test
+    fun `rings once today or tomorrow`() {
+        val alarm = Alarm(1, 7, 30)
+        assertEquals(at("2026-12-23T07:30"), next(alarm, "2026-12-23T07:29"))
+        assertEquals(at("2026-12-24T07:30"), next(alarm, "2026-12-23T07:30"))
+        assertEquals(0, next(alarm.copy(enabled = false), "2026-12-23T07:00"))
+    }
+
+    @Test
+    fun `repeats on the chosen weekdays`() {
+        val workdays = Alarm(1, 7, 0, days = 0b0011111)
+        // 2026-12-25 is a Friday.
+        assertEquals(at("2026-12-28T07:00"), next(workdays, "2026-12-25T07:00"))
+        val friday = Alarm(1, 7, 0, days = 0b0010000)
+        assertEquals(at("2027-01-01T07:00"), next(friday, "2026-12-25T08:00"))
+        assertEquals(at("2026-12-25T07:00"), next(friday, "2026-12-25T06:00"))
+    }
+
+    @Test
+    fun `keeps to the wall clock when the clocks change`() {
+        val daily = Alarm(1, 7, 0, days = 0b1111111)
+        assertEquals(at("2026-03-29T07:00"), next(daily, "2026-03-28T08:00"))
+        assertEquals(at("2026-10-25T07:00"), next(daily, "2026-10-24T08:00"))
+        // 02:30 does not exist on 2026-03-29.
+        assertEquals(at("2026-03-29T03:30"), next(Alarm(1, 2, 30), "2026-03-29T01:00"))
+    }
+
+    @Test
+    fun `snoozes, rings again and then repeats`() {
+        val now = at("2026-12-23T07:00")
+        val alarm = Alarm(1, 7, 0, days = 0b1111111, snoozeMinutes = 5)
+        val snoozed = alarm.rung(now, zone).snoozed(now)
+        assertEquals(at("2026-12-23T07:05"), snoozed.nextAt)
+        assertEquals(snoozed, snoozed.planned(now, zone))
+        assertEquals(at("2026-12-24T07:00"), snoozed.rung(at("2026-12-23T07:05"), zone).nextAt)
+    }
+
+    @Test
+    fun `one that rings once is off afterwards, unless snoozed`() {
+        val now = at("2026-12-23T07:00")
+        val rung = Alarm(1, 7, 0).planned(now - 1, zone).rung(now, zone)
+        assertFalse(rung.enabled)
+        assertEquals(0, rung.nextAt)
+        assertTrue(rung.snoozed(now).enabled)
+        assertEquals(0, rung.snoozed(now).switched(false, now, zone).snoozedUntil)
+    }
+
+    @Test
+    fun `skips one ring`() {
+        val now = at("2026-12-23T06:00")
+        val daily = Alarm(1, 7, 0, days = 0b1111111).planned(now, zone)
+        val skipped = daily.skipped(now, zone)
+        assertEquals(at("2026-12-24T07:00"), skipped.nextAt)
+        assertEquals(skipped, skipped.planned(now, zone))
+        assertEquals(daily, skipped.switched(true, now, zone))
+        assertFalse(Alarm(1, 7, 0).planned(now, zone).skipped(now, zone).enabled)
+    }
+
+    @Test
+    fun `knows what was missed while the phone was off`() {
+        val alarm = Alarm(1, 7, 0).planned(at("2026-12-23T06:00"), zone)
+        assertFalse(alarm.missed(at("2026-12-23T07:09")))
+        assertTrue(alarm.missed(at("2026-12-23T07:11")))
+        assertFalse(alarm.copy(nextAt = 0).missed(at("2026-12-23T07:11")))
+    }
+}
