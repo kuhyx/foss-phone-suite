@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_clock/main.dart' as app;
@@ -105,6 +107,14 @@ void testClock(String name, Future<void> Function(WidgetTester tester) body) => 
 });
 
 extension Acts on WidgetTester {
+  /// How far the text of a button stands out from it, from 1 (not at all) to 21.
+  double contrast(String label) {
+    final text = renderObject<RenderParagraph>(find.text(label)).text.style!.color!.computeLuminance();
+    final material = find.ancestor(of: find.text(label), matching: find.byType(Material)).first;
+    final back = widget<Material>(material).color!.computeLuminance();
+    return (max(text, back) + 0.05) / (min(text, back) + 0.05);
+  }
+
   /// Time never stops in a clock, so it never settles: this is long enough for any animation.
   Future<void> settle() async {
     for (var i = 0; i < 10; i++) {
