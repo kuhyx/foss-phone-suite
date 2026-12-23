@@ -66,6 +66,13 @@ class FakeDevice implements CameraDevice {
   bool deletes = true;
   bool opens = true;
 
+  /// Image files cannot be decoded.
+  bool unreadable = false;
+
+  void _failWith(Object? error) {
+    if (error != null) Error.throwWithStackTrace(error, StackTrace.current);
+  }
+
   void send(DeviceEvent event) => _events.add(event);
 
   @override
@@ -97,9 +104,7 @@ class FakeDevice implements CameraDevice {
 
   @override
   Future<CameraInfo> bind(BindConfig config) async {
-    // The tests choose what is thrown, so the type is not known here.
-    // ignore_for_file: only_throw_errors
-    if (bindError != null) throw bindError!;
+    _failWith(bindError);
     binds.add(config);
     return info;
   }
@@ -136,7 +141,7 @@ class FakeDevice implements CameraDevice {
   @override
   Future<MediaItem> takePhoto(String name, {required bool review}) async {
     await shotGate?.future;
-    if (shotError != null) throw shotError!;
+    _failWith(shotError);
     calls.add('photo $name review=$review');
     return MediaItem(uri: 'content://$name', name: name, isVideo: false);
   }
@@ -147,7 +152,7 @@ class FakeDevice implements CameraDevice {
     required bool review,
     required bool audio,
   }) async {
-    if (recordError != null) throw recordError!;
+    _failWith(recordError);
     calls.add('record $name review=$review audio=$audio');
   }
 
@@ -167,7 +172,8 @@ class FakeDevice implements CameraDevice {
   }
 
   @override
-  Future<Uint8List?> loadImage(String uri, int maxSide) async => pixel;
+  Future<Uint8List?> loadImage(String uri, int maxSide) async =>
+      unreadable ? null : pixel;
 
   @override
   Future<MediaDetails?> details(String uri) async => mediaDetails;
