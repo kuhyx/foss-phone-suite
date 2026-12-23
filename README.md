@@ -1,3 +1,25 @@
 # foss-phone-suite
 
-New repo(s)
+Free replacements for the apps a phone comes with, written in Flutter and
+licensed under the MIT licence.
+
+| App | What it is for |
+| --- | --- |
+| [camera](camera) | Photos and videos |
+| [recorder](recorder) | Voice recordings |
+| [phone](phone) | Calls, SMS and contacts in one app |
+| [clock](clock) | Alarms, timer, stopwatch, world clock |
+| [calculator](calculator) | Calculator with history |
+| [files](files) | Folders and files on the phone |
+
+No ads, no accounts, no analytics.
+
+## Build one
+
+```sh
+cd calculator
+flutter build apk --release
+```
+
+`tool/check.sh calculator` runs the format check, the analyzer and the tests,
+and fails below 100 % line coverage of the Dart code.
