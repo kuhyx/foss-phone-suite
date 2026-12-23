@@ -101,6 +101,25 @@ void main() {
     }
   }
 
+  for (final size in [upright, const Size(914, 411)]) {
+    testWidgets('the shutter stays in place at ${size.width.round()} wide', (
+      t,
+    ) async {
+      device
+        ..media = []
+        ..allowed.add(AppPermission.microphone);
+      await t.openCamera(device, size: size);
+      final place = t.getCenter(find.byTooltip('Take photo'));
+      if (size == upright) expect(place.dx, size.width / 2);
+      await t.pressTip('Take photo');
+      expect(find.byTooltip('Last shot'), findsOneWidget);
+      expect(t.getCenter(find.byTooltip('Take photo')), place);
+      await t.pressText('Video');
+      await t.pressTip('Start recording');
+      expect(t.getCenter(find.byTooltip('Stop recording')), place);
+    });
+  }
+
   testWidgets('nothing hides behind the system bars', (t) async {
     const bars = EdgeInsets.only(top: 50, bottom: 48);
     await t.openCamera(device, bars: bars);

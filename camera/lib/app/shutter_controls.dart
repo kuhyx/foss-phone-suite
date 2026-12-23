@@ -19,6 +19,11 @@ class ShutterControls extends StatelessWidget {
   final bool vertical;
   final VoidCallback onOpenViewer;
 
+  /// Both neighbours of the shutter take the same room whatever they show, so
+  /// it stays in the middle and does not move under the thumb.
+  Widget _side(Widget button) =>
+      SizedBox.square(dimension: 64, child: Center(child: button));
+
   Widget _mode(CaptureMode mode, String label) => TextButton(
     onPressed: model.recording ? null : () => unawaited(model.setMode(mode)),
     style: TextButton.styleFrom(
@@ -46,7 +51,7 @@ class ShutterControls extends StatelessWidget {
         onPressed: () => unawaited(model.cancelCapture()),
       );
     }
-    if (latest == null) return const SizedBox.square(dimension: 56);
+    if (latest == null) return const SizedBox();
     return IconButton(
       tooltip: 'Last shot',
       onPressed: onOpenViewer,
@@ -96,7 +101,7 @@ class ShutterControls extends StatelessWidget {
                 ? null
                 : () => unawaited(model.switchFacing()),
           )
-        : const SizedBox.square(dimension: 56);
+        : const SizedBox();
     final modes = [
       _mode(CaptureMode.photo, 'Photo'),
       _mode(CaptureMode.video, 'Video'),
@@ -108,11 +113,10 @@ class ShutterControls extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              spacing: AppSpacing.sm,
               children: [
-                switcher,
+                _side(switcher),
                 _shutter(),
-                _thumbnail(),
+                _side(_thumbnail()),
                 for (final mode in modes)
                   FittedBox(fit: BoxFit.scaleDown, child: mode),
               ],
@@ -128,7 +132,7 @@ class ShutterControls extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [_thumbnail(), _shutter(), switcher],
+            children: [_side(_thumbnail()), _shutter(), _side(switcher)],
           ),
         ),
       ],

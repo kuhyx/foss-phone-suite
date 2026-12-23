@@ -47,6 +47,8 @@ class VideoRecorder(
         }
         if (audio) pending = pending.withAudioEnabled()
         sound.play(MediaActionSound.START_VIDEO_RECORDING)
+        // A last Status event can follow Pause, so only Resume ends a pause.
+        var paused = false
         recording = pending.start(main) { event ->
             when (event) {
                 is VideoRecordEvent.Finalize -> {
@@ -69,13 +71,17 @@ class VideoRecorder(
                         ),
                     )
                 }
-                else -> send(
-                    mapOf(
-                        "type" to "recording",
-                        "millis" to event.recordingStats.recordedDurationNanos / 1_000_000,
-                        "paused" to (event is VideoRecordEvent.Pause),
-                    ),
-                )
+                else -> {
+                    if (event is VideoRecordEvent.Pause) paused = true
+                    if (event is VideoRecordEvent.Resume) paused = false
+                    send(
+                        mapOf(
+                            "type" to "recording",
+                            "millis" to event.recordingStats.recordedDurationNanos / 1_000_000,
+                            "paused" to paused,
+                        ),
+                    )
+                }
             }
         }
         result.success(null)
