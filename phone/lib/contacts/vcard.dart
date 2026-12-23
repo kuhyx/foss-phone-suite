@@ -89,10 +89,12 @@ class _Line {
   }) {
     var text = part;
     if (quoted) {
-      text = text.replaceAllMapped(
-        RegExp('=([0-9A-Fa-f]{2})'),
-        (m) => String.fromCharCode(int.parse(m[1]!, radix: 16)),
-      );
+      text = text
+          .replaceAllMapped(
+            RegExp('=([0-9A-Fa-f]{2})'),
+            (m) => String.fromCharCode(int.parse(m[1]!, radix: 16)),
+          )
+          .replaceAll('\r\n', '\n');
     }
     if (!latin) {
       text = utf8.decode(latin1.encode(text), allowMalformed: true);

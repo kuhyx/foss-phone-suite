@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/attempt.dart';
 import 'package:suite_phone/app/services.dart';
+import 'package:suite_phone/contacts/empty.dart';
 
 class BlockedPage extends StatefulWidget {
   const new({required this.services, super.key});
@@ -59,6 +60,11 @@ class _BlockedPageState extends State<BlockedPage> {
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
+        // Else the keyboard of a phone held sideways hides what is typed.
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.sm,
+        ),
         title: const Text('Block a number'),
         content: TextField(
           autofocus: true,
@@ -108,20 +114,24 @@ class _BlockedPageState extends State<BlockedPage> {
       );
     }
     if (_error != null) {
-      return EmptyState(
+      return Empty(
         icon: Icons.error_outline,
         title: 'The list could not be read',
         message: '$_error Go back and try again.',
       );
     }
     if (_numbers.isEmpty) {
-      return const EmptyState(
+      return const Empty(
         icon: Icons.block,
         title: 'Nothing blocked',
         message: 'Add a number with +.',
       );
     }
     return ListView(
+      // Room for the last row above the + button.
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + 88,
+      ),
       children: [
         for (final MapEntry(:key, :value) in _numbers.entries)
           ListTile(

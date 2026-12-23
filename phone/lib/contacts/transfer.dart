@@ -52,7 +52,13 @@ Future<void> importContacts(
             'text/directory',
           ])
         : await android.readBytes(uri);
-    if (bytes == null || !context.mounted) return;
+    if (!context.mounted) return;
+    if (bytes == null) {
+      if (uri != null) {
+        showError(context, 'That file is no longer there. Open it again.');
+      }
+      return;
+    }
     final found = parseVcards(bytes);
     if (found.isEmpty) {
       showError(context, 'No contacts in that file. Pick a .vcf file.');
@@ -72,18 +78,28 @@ Future<void> importContacts(
 
 /// Writes every contact into one `.vcf` file of the user's choosing.
 Future<void> exportContacts(BuildContext context, Services services) async {
-  await services.directory.reload();
-  final contacts = services.directory.contacts;
-  if (!context.mounted) return;
-  if (contacts.isEmpty) {
-    showToast(context, 'There are no contacts to export.');
+  if (!await ensurePermissions(context, services.android, [
+    readContacts,
+  ], _reason)) {
     return;
   }
+  if (!context.mounted) return;
   await attempt(context, 'export the contacts', () async {
+    final contacts = await services.contacts.all();
+    if (!context.mounted) return;
+    if (contacts.isEmpty) {
+      showToast(context, 'There are no contacts to export.');
+      return;
+    }
     final bytes = await services.android.readBytes(
       services.contacts.multiVcardUri(contacts.map((c) => c.lookupKey)),
     );
-    if (bytes == null) return;
+    if (bytes == null) {
+      if (context.mounted) {
+        showError(context, 'Android gave no contacts file. Try again.');
+      }
+      return;
+    }
     final saved = await services.android.saveDocument(
       'contacts.vcf',
       'text/x-vcard',

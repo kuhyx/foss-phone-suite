@@ -10,6 +10,7 @@ import 'package:suite_phone/contacts/contact.dart';
 import 'package:suite_phone/contacts/contact_page.dart';
 import 'package:suite_phone/contacts/directory.dart';
 import 'package:suite_phone/contacts/edit_page.dart';
+import 'package:suite_phone/contacts/empty.dart';
 import 'package:suite_phone/contacts/fold.dart';
 import 'package:suite_phone/contacts/letter_list.dart';
 import 'package:suite_phone/contacts/transfer.dart';
@@ -37,6 +38,7 @@ class _ContactsPageState extends State<ContactsPage> {
       android: _services.android,
       name: contact.name,
       photoUri: contact.photoUri,
+      version: contact,
     ),
     title: Text(
       contact.name.isEmpty ? '(No name)' : contact.name,
@@ -52,7 +54,7 @@ class _ContactsPageState extends State<ContactsPage> {
   Widget _list() {
     final directory = _services.directory;
     if (directory.error != null) {
-      return EmptyState(
+      return Empty(
         icon: Icons.error_outline,
         title: 'Contacts could not be read',
         message: '${directory.error} Open the app again to retry.',
@@ -66,12 +68,12 @@ class _ContactsPageState extends State<ContactsPage> {
         .toList();
     if (found.isEmpty) {
       return _query.isEmpty
-          ? const EmptyState(
+          ? const Empty(
               icon: Icons.people_outline,
               title: 'No contacts yet',
               message: 'Add one with +, or import a .vcf file from the menu.',
             )
-          : const EmptyState(
+          : const Empty(
               icon: Icons.search_off,
               title: 'Nothing found',
               message: 'Try part of a name or number.',

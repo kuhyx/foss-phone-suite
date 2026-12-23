@@ -124,21 +124,22 @@ class _EditPageState extends State<EditPage> {
       showError(context, 'Type a name or a number first.');
       return;
     }
-    if (!await ensurePermissions(context, _services.android, [
+    // From here on, so that a second tap does not add the contact twice.
+    setState(() => _saving = true);
+    final allowed = await ensurePermissions(context, _services.android, [
       readContacts,
       writeContacts,
-    ], 'To save, Phone needs access to your contacts.')) {
-      return;
-    }
+    ], 'To save, Phone needs access to your contacts.');
     if (!mounted) return;
-    setState(() => _saving = true);
-    final saved = await attempt(
-      context,
-      'save the contact',
-      () => _isNew
-          ? _services.contacts.create(after, _account)
-          : _services.contacts.update(_before, after),
-    );
+    final saved =
+        allowed &&
+        await attempt(
+          context,
+          'save the contact',
+          () => _isNew
+              ? _services.contacts.create(after, _account)
+              : _services.contacts.update(_before, after),
+        );
     if (saved) await _services.directory.reload();
     if (!mounted) return;
     setState(() => _saving = false);
@@ -156,10 +157,13 @@ class _EditPageState extends State<EditPage> {
 
   Future<void> _pickBirthday() async {
     final now = DateTime.now();
+    final first = DateTime(1900);
+    final typed = DateTime.tryParse(_birthday.text);
+    final fits = typed != null && !typed.isBefore(first) && !typed.isAfter(now);
     final day = await showDatePicker(
       context: context,
-      initialDate: DateTime.tryParse(_birthday.text) ?? DateTime(1990),
-      firstDate: DateTime(1900),
+      initialDate: fits ? typed : DateTime(1990),
+      firstDate: first,
       lastDate: now,
     );
     if (day == null || !mounted) return;
@@ -235,7 +239,9 @@ class _EditPageState extends State<EditPage> {
                   onPressed: _pickPhoto,
                   child: const Text('Choose photo'),
                 ),
-                if (_photo != null)
+                // Another app's photo cannot be removed, only covered.
+                if (_photo != null &&
+                    (_photo != _before.photo || _before.photoId != null))
                   TextButton(
                     onPressed: () => setState(() {
                       _photo = null;

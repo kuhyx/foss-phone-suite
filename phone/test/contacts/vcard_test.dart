@@ -74,4 +74,16 @@ void main() {
     expect(contacts[1].photo, isNull);
     expect(contacts[2].photo, isNull);
   });
+
+  test('reads line breaks of a quoted-printable note as plain ones', () {
+    final contact = parse(
+      'BEGIN:VCARD\r\n'
+      'VERSION:2.1\r\n'
+      'N:Doe;Jan;;;\r\n'
+      'NOTE;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:gate 12=0D=0Aring =\r\n'
+      'twice=0D=0A=C5=81\r\n'
+      'END:VCARD\r\n',
+    ).single;
+    expect(contact.note, 'gate 12\nring twice\nŁ');
+  });
 }

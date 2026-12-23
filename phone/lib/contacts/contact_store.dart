@@ -68,7 +68,13 @@ class ContactStore {
   Future<Contact?> read(int id) async {
     final found = await _android.query(
       contactsUri,
-      projection: ['_id', 'lookup', 'display_name', 'starred'],
+      projection: [
+        '_id',
+        'lookup',
+        'display_name',
+        'starred',
+        'name_raw_contact_id',
+      ],
       selection: '_id = ?',
       args: ['$id'],
     );
@@ -110,7 +116,11 @@ class ContactStore {
           ),
     ];
 
-    final name = single(nameType);
+    // Joined contacts have several names; the form edits the one shown.
+    final shown = _int(found.first['name_raw_contact_id']);
+    final name =
+        single(nameType, where: (r) => _int(r['raw_contact_id']) == shown) ??
+        single(nameType);
     final birthday = single(
       eventType,
       where: (row) => _int(row['data2']) == _birthday,
@@ -229,7 +239,8 @@ class ContactStore {
       row(
         before.nameId,
         nameType,
-        _nameValues(after),
+        // Otherwise a longer name joined to this contact stays the shown one.
+        {..._nameValues(after), if (!empty) 'is_super_primary': 1},
         empty: empty && before.nameId == null,
       );
     }
@@ -262,9 +273,10 @@ class ContactStore {
       }, empty: after.birthday.isEmpty);
     }
     if (before.company != after.company) {
+      // Kept even when emptied: the row also holds the job title.
       row(before.companyId, companyType, {
         'data1': after.company,
-      }, empty: after.company.isEmpty);
+      }, empty: after.company.isEmpty && before.companyId == null);
     }
     if (before.note != after.note) {
       row(before.noteId, noteType, {

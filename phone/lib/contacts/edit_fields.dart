@@ -67,22 +67,29 @@ class FieldEditor extends StatelessWidget {
         ),
         Align(
           alignment: Alignment.centerLeft,
-          child: DropdownButton<int>(
-            value: input.type,
-            items: [
-              for (final MapEntry(:key, :value) in kind.types.entries)
-                DropdownMenuItem(value: key, child: Text(value)),
-              // A custom or unusual label stays selectable.
-              if (!kind.types.containsKey(input.type))
-                DropdownMenuItem(
-                  value: input.type,
-                  child: Text(input.original.typeName(kind)),
-                ),
-            ],
-            onChanged: (type) {
-              input.type = type!;
-              onChanged();
-            },
+          // As wide as the label, but never wider than the screen.
+          child: IntrinsicWidth(
+            child: DropdownButton<int>(
+              value: input.type,
+              isExpanded: true,
+              items: [
+                for (final MapEntry(:key, :value) in kind.types.entries)
+                  DropdownMenuItem(value: key, child: Text(value)),
+                // A custom or unusual label stays selectable.
+                if (!kind.types.containsKey(input.original.type))
+                  DropdownMenuItem(
+                    value: input.original.type,
+                    child: Text(
+                      input.original.typeName(kind),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (type) {
+                input.type = type!;
+                onChanged();
+              },
+            ),
           ),
         ),
       ],

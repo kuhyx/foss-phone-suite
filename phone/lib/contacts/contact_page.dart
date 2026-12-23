@@ -9,6 +9,8 @@ import 'package:suite_phone/calls/dialer.dart';
 import 'package:suite_phone/contacts/block.dart';
 import 'package:suite_phone/contacts/contact.dart';
 import 'package:suite_phone/contacts/edit_page.dart';
+import 'package:suite_phone/contacts/empty.dart';
+import 'package:suite_phone/contacts/fold.dart';
 
 class ContactPage extends StatefulWidget {
   const new({required this.services, required this.id, super.key});
@@ -74,11 +76,13 @@ class _ContactPageState extends State<ContactPage> {
   }
 
   Future<void> _delete(Contact contact) async {
+    final name = contact.displayName;
     final sure = await confirmDestructive(
       context,
       title: 'Delete contact?',
       message:
-          '${contact.displayName} is removed from the phone and its account.',
+          '${name.isEmpty ? 'This contact' : name} is removed from the phone '
+          'and its account.',
     );
     if (!sure || !mounted) return;
     if (await attempt(
@@ -116,14 +120,20 @@ class _ContactPageState extends State<ContactPage> {
         onTap: uri == null ? null : () => _open(uri),
       );
 
-  /// The same number synced by two apps is shown once.
-  List<Field> _distinct(List<Field> fields) {
-    final seen = <String>{};
-    return [
-      for (final field in fields)
-        if (seen.add(field.value.replaceAll(RegExp(r'[\s\-()]'), ''))) field,
-    ];
+  /// What two apps synced for the same contact is shown once.
+  List<Field> _distinct(
+    List<Field> fields, [
+    bool Function(String, String) same = _sameText,
+  ]) {
+    final kept = <Field>[];
+    for (final field in fields) {
+      if (!kept.any((k) => same(k.value, field.value))) kept.add(field);
+    }
+    return kept;
   }
+
+  static bool _sameText(String a, String b) =>
+      a.trim().toLowerCase() == b.trim().toLowerCase();
 
   Widget _body(Contact contact) => ListView(
     padding: EdgeInsets.only(
@@ -143,14 +153,14 @@ class _ContactPageState extends State<ContactPage> {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              contact.displayName,
+              contact.displayName.isEmpty ? '(No name)' : contact.displayName,
               style: Theme.of(context).textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
           ],
         ),
       ),
-      for (final phone in _distinct(contact.phones)) _phone(phone),
+      for (final phone in _distinct(contact.phones, sameNumber)) _phone(phone),
       for (final email in _distinct(contact.emails))
         _info(
           Icons.email,
@@ -217,10 +227,12 @@ class _ContactPageState extends State<ContactPage> {
           ? _body(contact)
           : _loading
           ? const Center(child: CircularProgressIndicator())
-          : EmptyState(
+          : Empty(
               icon: Icons.person_off,
               title: 'Contact not available',
-              message: _error ?? 'It was deleted. Go back to the list.',
+              message: _error == null
+                  ? 'It was deleted. Go back to the list.'
+                  : '$_error Go back and try again.',
             ),
     );
   }

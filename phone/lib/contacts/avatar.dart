@@ -10,6 +10,7 @@ class Avatar extends StatefulWidget {
     required this.android,
     required this.name,
     this.photoUri,
+    this.version,
     this.radius = 20,
     super.key,
   });
@@ -17,6 +18,9 @@ class Avatar extends StatefulWidget {
   final Android android;
   final String name;
   final String? photoUri;
+
+  /// Reads the photo again when this changes: a new photo keeps its address.
+  final Object? version;
   final double radius;
 
   @override
@@ -35,7 +39,9 @@ class _AvatarState extends State<Avatar> {
   @override
   void didUpdateWidget(Avatar old) {
     super.didUpdateWidget(old);
-    if (old.photoUri != widget.photoUri) unawaited(_load());
+    final other = old.photoUri != widget.photoUri;
+    if (other) _photo = null; // Never the face of the row's last contact.
+    if (other || old.version != widget.version) unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -48,7 +54,7 @@ class _AvatarState extends State<Avatar> {
         photo = null; // The letter stands in.
       }
     }
-    if (mounted) setState(() => _photo = photo);
+    if (mounted && uri == widget.photoUri) setState(() => _photo = photo);
   }
 
   @override
