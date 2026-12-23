@@ -153,19 +153,21 @@ class _HomePageState extends State<HomePage> {
       if (messages != null) Builder(builder: messages),
     ];
     return Scaffold(
-      // The dial pad and editors manage the keyboard themselves.
-      resizeToAvoidBottomInset: false,
-      body: Column(
-        children: [
-          if (_offer) SafeArea(bottom: false, child: _banner()),
-          Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: _offer,
-              child: IndexedStack(index: _tab, children: pages),
+      // Needs the context inside: this Scaffold already made room for the
+      // keyboard and the system bar, so the pages must not do it again.
+      body: Builder(
+        builder: (context) => Column(
+          children: [
+            if (_offer) SafeArea(bottom: false, child: _banner()),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: _offer,
+                child: IndexedStack(index: _tab, children: pages),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,

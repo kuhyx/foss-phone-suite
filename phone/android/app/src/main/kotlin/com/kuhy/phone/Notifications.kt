@@ -19,6 +19,8 @@ object Notifications {
     private const val MISSED = "missed"
     private const val CALL_ID = 1
     private const val MISSED_ID = 2
+    /** Its own, because an update of the running call's notification alerts nobody. */
+    private const val RINGING_ID = 3
     private const val FIXED = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
     private fun manager(context: Context): NotificationManager {
@@ -46,19 +48,18 @@ object Notifications {
 
     fun showCalls(context: Context) {
         val live = Calls.all().filter { Calls.status(it.value) != "ending" && it.value.parent == null }
-        val ringing = live.entries.firstOrNull { Calls.status(it.value) == "ringing" }
-        val current = ringing
-            ?: live.entries.firstOrNull { Calls.status(it.value) != "holding" }
-            ?: live.entries.firstOrNull()
-        val manager = manager(context)
-        when {
-            current == null -> manager.cancel(CALL_ID)
-            // The call screen in front already has the buttons.
-            ringing != null && !CallActivity.isShown ->
-                manager.notify(CALL_ID, incoming(context, ringing.key, ringing.value))
-            else -> manager.notify(CALL_ID, ongoing(context, current.key, current.value))
-        }
+        val (ringing, running) = live.entries.partition { Calls.status(it.value) == "ringing" }
+        // The call screen in front already has the buttons.
+        val alert = ringing.firstOrNull().takeUnless { CallActivity.isShown }
+        val quiet = running.firstOrNull { Calls.status(it.value) != "holding" }
+            ?: running.firstOrNull()
+            ?: ringing.firstOrNull().takeIf { alert == null }
+        show(context, RINGING_ID, alert?.let { incoming(context, it.key, it.value) })
+        show(context, CALL_ID, quiet?.let { ongoing(context, it.key, it.value) })
     }
+
+    private fun show(context: Context, id: Int, notification: Notification?) =
+        manager(context).run { if (notification == null) cancel(id) else notify(id, notification) }
 
     private fun name(call: Call): String = call.details.contactDisplayName
         ?: call.details.callerDisplayName?.takeIf { it.isNotBlank() }
@@ -126,15 +127,15 @@ object Notifications {
 
     fun showMissed(context: Context, count: Int, number: String?, name: String?, onDismiss: PendingIntent?) {
         val log = Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_CALL_LOG)
+        val caller = name ?: number?.takeIf { it.isNotBlank() } ?: "Hidden number"
         val builder = Notification.Builder(context, MISSED)
             .setSmallIcon(R.drawable.ic_missed)
             .setCategory(Notification.CATEGORY_MISSED_CALL)
             .setContentTitle(if (count == 1) "Missed call" else "$count missed calls")
-            .setContentText(name ?: number?.takeIf { it.isNotBlank() } ?: "Hidden number")
+            .setContentText(if (count == 1) caller else "Last: $caller")
             .setContentIntent(PendingIntent.getActivity(context, 2, log, FIXED))
             .setDeleteIntent(onDismiss)
             .setAutoCancel(true)
-        if (count > 1) builder.setContentText("Last: ${name ?: number ?: "Hidden number"}")
         if (count == 1 && !number.isNullOrBlank()) {
             val call = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))
                 .setClass(context, MainActivity::class.java)

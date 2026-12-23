@@ -15,6 +15,19 @@ const _reason = 'To place calls, Phone needs your permission to call.';
 /// app cannot place it, the phone app that came with Android gets it at once.
 Future<void> dial(BuildContext context, Android android, String number) async {
   if (number.trim().isEmpty) return;
+  // The page may close before Android answers. The call goes on without it.
+  Future<void> handOver() async {
+    try {
+      await android.systemDial(number);
+    } on PlatformException catch (e) {
+      if (!context.mounted) return;
+      showError(
+        context,
+        'Could not place the call. ${e.message ?? 'Try again.'}',
+      );
+    }
+  }
+
   if (await _isEmergency(android, number)) {
     if (!await _callForHelp(android, number) && context.mounted) {
       showError(
@@ -33,8 +46,7 @@ Future<void> dial(BuildContext context, Android android, String number) async {
   ], _reason)) {
     // Calling may be allowed even though the SIM list is not.
     if (!await android.hasPermissions([callPhone])) {
-      if (context.mounted) await _handOver(context, android, number);
-      return;
+      return await handOver();
     }
   }
   if (!context.mounted) return;
@@ -43,13 +55,9 @@ Future<void> dial(BuildContext context, Android android, String number) async {
   try {
     await android.placeCall(number, simId: sim);
   } on PlatformException {
-    if (context.mounted) await _handOver(context, android, number);
+    await handOver();
   }
 }
-
-/// Lets the phone app that came with Android place the call.
-Future<void> _handOver(BuildContext context, Android android, String number) =>
-    attempt(context, 'place the call', () => android.systemDial(number));
 
 Future<bool> _isEmergency(Android android, String number) async {
   try {

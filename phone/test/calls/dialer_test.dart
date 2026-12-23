@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:suite_phone/app/android.dart';
 import 'package:suite_phone/calls/dialer.dart';
@@ -6,6 +9,17 @@ import '../support/fake_android.dart';
 import '../support/pump.dart';
 
 const _twoSims = [Sim('a', 'Home'), Sim('b', 'Work')];
+
+/// Android takes its time to say whether it places the call.
+class _SlowAndroid extends FakeAndroid {
+  final placing = Completer<void>();
+
+  @override
+  Future<void> placeCall(String number, {String? simId}) async {
+    await placing.future;
+    await super.placeCall(number, simId: simId);
+  }
+}
 
 void main() {
   late FakeAndroid android;
@@ -138,6 +152,17 @@ void main() {
       allowCalls();
       android.failing.add('placeCall');
       await call(tester, '600');
+      expect(done(), ['placeCall 600', 'systemDial 600']);
+    });
+
+    testWidgets('is handed over even after its page closed', (tester) async {
+      final slow = _SlowAndroid()..failing.add('placeCall');
+      android = slow;
+      allowCalls();
+      await call(tester, '600');
+      await tester.pumpWidget(const SizedBox());
+      slow.placing.complete();
+      await tester.pumpAndSettle();
       expect(done(), ['placeCall 600', 'systemDial 600']);
     });
 

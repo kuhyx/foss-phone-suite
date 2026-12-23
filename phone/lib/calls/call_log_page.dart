@@ -12,6 +12,7 @@ import 'package:suite_phone/calls/dial_pad_page.dart';
 import 'package:suite_phone/calls/dialer.dart';
 import 'package:suite_phone/calls/history_page.dart';
 import 'package:suite_phone/contacts/avatar.dart';
+import 'package:suite_phone/contacts/empty.dart';
 
 const readCallLog = 'android.permission.READ_CALL_LOG';
 const writeCallLog = 'android.permission.WRITE_CALL_LOG';
@@ -160,7 +161,7 @@ class _CallLogPageState extends State<CallLogPage> {
 
   Widget _list() {
     if (_error != null) {
-      return EmptyState(
+      return Empty(
         icon: Icons.error_outline,
         title: 'The call log could not be read',
         message: '$_error Open the app again to retry.',
@@ -169,7 +170,7 @@ class _CallLogPageState extends State<CallLogPage> {
     final calls = _calls;
     if (calls == null) return const Center(child: CircularProgressIndicator());
     if (calls.isEmpty) {
-      return const EmptyState(
+      return const Empty(
         icon: Icons.history,
         title: 'No calls yet',
         message: 'Open the dial pad to make one.',

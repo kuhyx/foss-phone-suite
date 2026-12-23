@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/features.dart';
 import 'package:suite_phone/app/home_page.dart';
 import 'package:suite_phone/calls/call_log_page.dart';
@@ -7,6 +8,7 @@ import 'package:suite_phone/calls/call_screen.dart';
 import 'package:suite_phone/calls/call_state.dart';
 import 'package:suite_phone/calls/dial_pad_page.dart';
 import 'package:suite_phone/calls/history_page.dart';
+import 'package:suite_phone/contacts/letter_list.dart';
 
 import '../support/fake_android.dart';
 import '../support/pump.dart';
@@ -69,6 +71,46 @@ void main() {
         );
         await reach(tester, find.byTooltip('Dial pad'));
         await reach(tester, find.byTooltip('Call 600'));
+      });
+
+      testWidgets('home without a call log to show', (tester) async {
+        android
+          ..isDialer = true
+          ..granted.addAll([readCallLog, writeCallLog])
+          ..tables.clear();
+        await tester.open(
+          android,
+          (services) => HomePage(services: services),
+          look: look,
+        );
+        await reach(tester, find.text('Open the dial pad to make one.'));
+        android.failing.add('query');
+        await tester.leaveAndReturn();
+        await reach(tester, find.textContaining('Open the app again'));
+      });
+
+      testWidgets('contacts while the keyboard is open', (tester) async {
+        android
+          ..isDialer = true
+          ..granted.add('android.permission.WRITE_CONTACTS');
+        await tester.open(
+          android,
+          (services) => HomePage(services: services),
+          look: look,
+        );
+        await tester.tapText('Contacts');
+        final keyboard = look.size.height > 500 ? 300.0 : 200.0;
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await tester.pumpAndSettle();
+        // The list ends at the keyboard, not further up.
+        expect(
+          tester.getRect(find.byType(LetterList)).bottom,
+          look.size.height - keyboard,
+        );
+        await reach(tester, find.byType(TextField));
+        await tester.enterText(find.byType(TextField), 'nowak');
+        await tester.pumpAndSettle();
+        expect(find.text('Anna Nowak').hitTestable(), findsOneWidget);
       });
 
       testWidgets('dial pad', (tester) async {
