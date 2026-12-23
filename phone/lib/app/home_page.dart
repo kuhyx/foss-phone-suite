@@ -78,6 +78,13 @@ class _HomePageState extends State<HomePage> {
     if (mounted) setState(() => _offer = false);
   }
 
+  /// Any app can send a link, so a broken one must not throw, as
+  /// [Uri.decodeComponent] does.
+  static String _decode(String text) => text.replaceAllMapped(
+    RegExp('%([0-9A-Fa-f]{2})'),
+    (code) => String.fromCharCode(int.parse(code[1]!, radix: 16)),
+  );
+
   /// A `tel:` link, a `.vcf` file or the missed-call notification.
   void _handle(Launch launch) {
     final data = launch.data;
@@ -90,9 +97,7 @@ class _HomePageState extends State<HomePage> {
       Navigator.popUntil(context, (route) => route.isFirst);
       setState(() => _tab = 0);
     } else if (isDial) {
-      final number = data.startsWith('tel:')
-          ? Uri.decodeComponent(data.substring(4))
-          : '';
+      final number = data.startsWith('tel:') ? _decode(data.substring(4)) : '';
       Navigator.push(
         context,
         MaterialPageRoute<void>(
