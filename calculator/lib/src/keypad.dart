@@ -118,7 +118,7 @@ class _KeyButton extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final (background, foreground) = switch (calcKey._look) {
       _Look.digit => (colors.surfaceContainerHighest, colors.onSurface),
-      _Look.operator => (colors.secondaryContainer, colors.onSecondaryContainer),
+      _Look.operator => (colors.secondaryContainer, colors.onSurface),
       _Look.action => (colors.primary, colors.onPrimary),
       _Look.function => (colors.surface, colors.onSurface),
     };

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_calculator/main.dart' as app;
@@ -17,6 +19,18 @@ void main() {
     await app.main();
     await tester.pumpAndSettle();
   }
+
+  testWidgets('every key stands out from its background', (tester) async {
+    await open(tester);
+    for (final label in ['7', '÷', '( )', '%', 'AC', '=']) {
+      final text = tester.widget<Text>(find.text(label)).style!.color!.computeLuminance();
+      final back = tester
+          .widget<Material>(find.ancestor(of: find.text(label), matching: find.byType(Material)).first)
+          .color!
+          .computeLuminance();
+      expect((max(text, back) + 0.05) / (min(text, back) + 0.05), greaterThan(4.5), reason: label);
+    }
+  });
 
   testWidgets('works out a sum, copies the preview and shows errors', (tester) async {
     final copied = <Object?>[];
