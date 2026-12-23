@@ -25,6 +25,12 @@ Messages work the same way: the "Messages" tab asks to become the SMS app before
 
 Emergency numbers are never blocked, changed or held back.
 
+## What it cannot do
+
+RCS chats, the ones in Google Messages with typing indicators and read receipts, do not reach this
+app: Android gives other apps only SMS and MMS. Turn RCS off in Google Messages before you make this
+your SMS app, so that people's messages come as SMS.
+
 ## How it is built
 
 Kotlin passes Android's calls, contacts and call log through one channel (`suite_phone/android`) and
