@@ -53,6 +53,23 @@ void main() {
       expect(offer, findsNothing);
     });
 
+    testWidgets('makes room while the keyboard is open', (tester) async {
+      await show(tester);
+      await tester.tapText('Contacts');
+      await tester.showKeyboard(find.byType(TextField));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      expect(offer, findsNothing);
+      tester.testTextInput.enterText('Ann');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'Ann'), findsOneWidget);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(offer, findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Ann'), findsOneWidget);
+    });
+
     testWidgets('stays when the user picks another app', (tester) async {
       android.acceptsRole = false;
       await show(tester);

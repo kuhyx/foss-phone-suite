@@ -147,6 +147,8 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final messages = _services.messaging.tab;
+    // Sideways, the banner and the keyboard would leave no room for the page.
+    final offer = _offer && MediaQuery.viewInsetsOf(context).bottom == 0;
     final pages = <Widget>[
       CallLogPage(services: _services),
       ContactsPage(services: _services),
@@ -158,11 +160,11 @@ class _HomePageState extends State<HomePage> {
       body: Builder(
         builder: (context) => Column(
           children: [
-            if (_offer) SafeArea(bottom: false, child: _banner()),
+            if (offer) SafeArea(bottom: false, child: _banner()),
             Expanded(
               child: MediaQuery.removePadding(
                 context: context,
-                removeTop: _offer,
+                removeTop: offer,
                 child: IndexedStack(index: _tab, children: pages),
               ),
             ),
