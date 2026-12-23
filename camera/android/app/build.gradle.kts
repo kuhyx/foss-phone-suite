@@ -17,7 +17,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.kuhy.suite_camera"
+    namespace = "com.kuhy.camera"
     // The same for every app of the suite.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -28,10 +28,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.kuhy.suite_camera"
+        applicationId = "com.kuhy.camera"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // MediaStore.createDeleteRequest needs 30.
+        minSdk = 30
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -68,6 +69,16 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    val camerax = "1.7.0"
+    implementation("androidx.camera:camera-camera2:$camerax")
+    implementation("androidx.camera:camera-extensions:$camerax")
+    implementation("androidx.camera:camera-lifecycle:$camerax")
+    implementation("androidx.camera:camera-video:$camerax")
+    // Reads QR codes without Play services.
+    implementation("com.google.zxing:core:3.6.0")
 }
 
 flutter {

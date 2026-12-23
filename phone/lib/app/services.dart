@@ -1,0 +1,31 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/app/android.dart';
+import 'package:suite_phone/app/attempt.dart';
+import 'package:suite_phone/app/features.dart' as features;
+import 'package:suite_phone/app/features.dart' show Messaging;
+import 'package:suite_phone/calls/call_log_store.dart';
+import 'package:suite_phone/contacts/blocked_store.dart';
+import 'package:suite_phone/contacts/contact_store.dart';
+import 'package:suite_phone/contacts/directory.dart';
+
+/// What the screens work with.
+class Services {
+  new(this.android, {this.messaging = features.messaging})
+    : contacts = ContactStore(android),
+      log = CallLogStore(android),
+      blocked = BlockedStore(android),
+      directory = ContactDirectory(android);
+
+  final Android android;
+  final Messaging messaging;
+  final ContactStore contacts;
+  final CallLogStore log;
+  final BlockedStore blocked;
+  final ContactDirectory directory;
+
+  Future<void> message(BuildContext context, String number) => attempt(
+    context,
+    'write a message',
+    () => messaging.write(context, android, number),
+  );
+}

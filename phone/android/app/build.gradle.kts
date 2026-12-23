@@ -17,7 +17,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.kuhy.suite_phone"
+    namespace = "com.kuhy.phone"
     // The same for every app of the suite.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -28,10 +28,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.kuhy.suite_phone"
+        applicationId = "com.kuhy.phone"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Android 12: the call notification style and the call API it uses.
+        minSdk = 31
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
