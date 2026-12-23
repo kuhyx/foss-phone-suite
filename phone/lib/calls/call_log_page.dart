@@ -64,8 +64,6 @@ class _CallLogPageState extends State<CallLogPage> {
     try {
       if (!await android.hasPermissions([readCallLog])) return;
       calls = await _services.log.all();
-      // Seeing the list is seeing the missed calls.
-      if (await android.isDefaultDialer()) await android.clearMissedCalls();
     } on PlatformException catch (e) {
       error = e.message ?? e.code;
     }
@@ -74,6 +72,17 @@ class _CallLogPageState extends State<CallLogPage> {
         _calls = calls;
         _error = error;
       });
+    }
+    if (error == null) await _clearNotice();
+  }
+
+  /// Seeing the list is seeing the missed calls.
+  Future<void> _clearNotice() async {
+    final android = _services.android;
+    try {
+      if (await android.isDefaultDialer()) await android.clearMissedCalls();
+    } on PlatformException {
+      // The list is what counts; the notice goes the next time.
     }
   }
 

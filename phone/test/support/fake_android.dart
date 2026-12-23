@@ -22,6 +22,9 @@ class FakeAndroid implements Android {
   List<Sim> simList = const [Sim('a', 'First')];
   final emergencyNumbers = <String>{'112'};
   final failing = <String>{};
+
+  /// Lets a method answer only once its future is done.
+  final waitFor = <String, Future<void>>{};
   final files = <String, Uint8List>{};
   Uint8List? document;
   Uint8List? image;
@@ -53,6 +56,7 @@ class FakeAndroid implements Android {
     String? sort,
   }) async {
     _note('query', uri);
+    await waitFor['query'];
     return filter?.call(uri, selection, args) ?? tables[uri] ?? [];
   }
 

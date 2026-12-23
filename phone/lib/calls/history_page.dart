@@ -58,7 +58,13 @@ class _HistoryPageState extends State<HistoryPage> {
       );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // "Add contact" leads back here with a name to show.
+    listenable: _services.directory,
+    builder: (context, _) => _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final latest = widget.group.latest;
     final number = latest.number;
     final contact = _services.directory.byNumber(number);

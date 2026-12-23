@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:suite_phone/calls/call_log_store.dart';
 import 'package:suite_phone/contacts/contact.dart';
 import 'package:suite_phone/contacts/contact_store.dart';
 
@@ -14,6 +15,36 @@ final pixel = Uint8List.fromList(const [
 ]);
 
 extension SampleData on FakeAndroid {
+  /// Today a call to 600 and a hidden one; yesterday two from Anna, the last
+  /// one missed, and one from a number only the network has a name for.
+  void sampleCalls() {
+    final now = DateTime.now();
+    int at(int daysAgo, int minute) => DateTime(
+      now.year,
+      now.month,
+      now.day - daysAgo,
+      0,
+      minute,
+    ).millisecondsSinceEpoch;
+    tables[callsUri] = [
+      for (final (id, number, type, date, name) in [
+        (5, '600', 2, at(0, 2), null),
+        (4, '', 1, at(0, 1), null),
+        (3, '600100200', 3, at(1, 3), null),
+        (2, '600 100 200', 1, at(1, 2), null),
+        (1, '700', 5, at(1, 1), 'Pizza'),
+      ])
+        {
+          '_id': id,
+          'number': number,
+          'type': type,
+          'date': date,
+          'duration': 60,
+          'name': name,
+        },
+    ];
+  }
+
   /// Anna (starred, every field, two accounts) and Łukasz.
   void sampleContacts() {
     tables[contactsUri] = [

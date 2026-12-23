@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/android.dart';
+import 'package:suite_phone/app/attempt.dart';
 import 'package:suite_phone/app/features.dart' as features;
 import 'package:suite_phone/app/features.dart' show Messaging;
 import 'package:suite_phone/calls/call_log_store.dart';
@@ -22,6 +23,9 @@ class Services {
   final BlockedStore blocked;
   final ContactDirectory directory;
 
-  Future<void> message(BuildContext context, String number) =>
-      messaging.write(context, android, number);
+  Future<void> message(BuildContext context, String number) => attempt(
+    context,
+    'write a message',
+    () => messaging.write(context, android, number),
+  );
 }

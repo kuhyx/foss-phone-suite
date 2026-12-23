@@ -137,9 +137,11 @@ class _OngoingControlsState extends State<OngoingControls> {
 
   /// Speaker on and off; with a headset or Bluetooth, a list to pick from.
   Future<void> _audio() async {
-    var route = _state.route == AudioRoute.speaker
-        ? AudioRoute.earpiece
-        : AudioRoute.speaker;
+    // A plugged-in headset replaces the earpiece.
+    final ear = _state.routes.contains(AudioRoute.wired)
+        ? AudioRoute.wired
+        : AudioRoute.earpiece;
+    var route = _state.route == AudioRoute.speaker ? ear : AudioRoute.speaker;
     if (_state.routes.length > 2) {
       final chosen = await showModalBottomSheet<AudioRoute>(
         context: context,
@@ -164,7 +166,8 @@ class _OngoingControlsState extends State<OngoingControls> {
     widget.onAction('route', {'route': route.name});
   }
 
-  void _tone(String key) {
+  void _tone(String typed) {
+    final key = typed == '+' ? '0' : typed; // There is no tone for a held 0.
     setState(() => _typed += key);
     widget.onAction('dtmf', {'id': _call.id, 'key': key});
   }

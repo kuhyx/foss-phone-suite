@@ -21,6 +21,9 @@ enum Look {
   final Brightness brightness;
 }
 
+Future<void> pushPage(BuildContext context, Widget page) =>
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+
 extension Pump on WidgetTester {
   /// A Pixel 6a sized screen with the system bars drawn over the app.
   void look(Look look) {
@@ -79,16 +82,16 @@ extension Pump on WidgetTester {
     look: look,
   );
 
-  Future<void> press(Finder finder) async {
+  Future<void> tapOn(Finder finder) async {
     await ensureVisible(finder);
     await pumpAndSettle();
     await tap(finder);
     await pumpAndSettle();
   }
 
-  Future<void> tapText(String text) => press(find.text(text));
+  Future<void> tapText(String text) => tapOn(find.text(text));
 
-  Future<void> tapTip(String tooltip) => press(find.byTooltip(tooltip));
+  Future<void> tapTip(String tooltip) => tapOn(find.byTooltip(tooltip));
 
   /// Closes a sheet or a dialog by tapping next to it.
   Future<void> tapOutside() async {
