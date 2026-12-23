@@ -15,6 +15,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: 1.14.0
+  path: 1.9.1
   shared_preferences: 2.5.6
   suite_kit:
     path: ../packages/suite_kit
