@@ -223,9 +223,12 @@ class _WriterState extends State<_Writer> {
               onChosen: (id) => _sms.prefs.setSim(_threadId, id),
             ),
           if (!_draft.isEmpty)
-            MessageCost(
-              text: _draft.field.text,
-              isMms: _sms.outgoing.isMms(widget.of.numbers, _draft.files),
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: MessageCost(
+                text: _draft.field.text,
+                isMms: _sms.outgoing.isMms(widget.of.numbers, _draft.files),
+              ),
             ),
         ],
       ),

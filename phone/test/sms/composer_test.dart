@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -196,6 +197,10 @@ void main() {
       expect(find.text('MMS'), findsNothing);
       await write(tester, 'a' * 150);
       expect(find.text('MMS'), findsOneWidget);
+      // As far from the edge as the messages above it.
+      final page = tester.getRect(find.byType(Scaffold));
+      final label = tester.getRect(find.text('MMS'));
+      expect(page.right - label.right, AppSpacing.md);
       await sms.prefs.setGroupAsSms(on: true);
       await tester.pumpAndSettle();
       expect(find.text('MMS'), findsNothing);
