@@ -84,3 +84,6 @@ dependencies {
 flutter {
     source = "../.."
 }
+
+// The Dart compile runs beside Kotlin, R8 and packaging: 10-15 s off a release build.
+apply(from = rootProject.file("../../tool/flutter_worker.gradle"))
