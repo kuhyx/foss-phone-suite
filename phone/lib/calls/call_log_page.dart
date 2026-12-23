@@ -187,7 +187,10 @@ class _CallLogPageState extends State<CallLogPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (i == 0 || dayOf(groups[i - 1].latest.at) != day)
-              SectionHeader(dayName(day, now)),
+              SectionHeader(
+                dayName(day, now),
+                padding: SectionHeader.defaultPadding,
+              ),
             _row(groups[i], now),
           ],
         );

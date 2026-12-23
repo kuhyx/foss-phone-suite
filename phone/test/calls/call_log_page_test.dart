@@ -77,6 +77,16 @@ void main() {
     expect(find.text('No calls yet'), findsOneWidget);
   });
 
+  testWidgets('keeps the day heading in line with the rows', (tester) async {
+    allow();
+    android.sampleCalls();
+    await show(tester);
+    expect(
+      tester.getTopLeft(find.text('Today')).dx,
+      tester.getTopLeft(find.byType(CircleAvatar).first).dx,
+    );
+  });
+
   testWidgets('groups the calls by day and caller', (tester) async {
     allow();
     android
