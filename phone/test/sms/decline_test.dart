@@ -90,6 +90,19 @@ void main() {
     expect(events(), isNot(contains('declined')));
   });
 
+  testWidgets('the last row stays clear of the navigation bar', (tester) async {
+    await ask(tester);
+    // The bar with three buttons is twice as high as the one for gestures.
+    tester.view.padding = const FakeViewPadding(top: 32, bottom: 48);
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: find.text('Write your own'),
+      matching: find.byType(ListTile),
+    );
+    final bar = tester.view.physicalSize.height - 48;
+    expect(tester.getRect(row).bottom, lessThanOrEqualTo(bar));
+  });
+
   testWidgets('another messages app gets the text to send', (tester) async {
     await ask(tester, isDefault: false);
     expect(

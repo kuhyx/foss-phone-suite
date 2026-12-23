@@ -1,4 +1,3 @@
-import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/sms/open.dart';
@@ -23,28 +22,30 @@ Future<void> declineWithText(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (context) => SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Column(
-        children: [
-          if (!sms.access.isDefault)
-            const ListTile(
-              title: Text(
-                'Your messages app opens with the text. Send it there.',
+    builder: (context) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!sms.access.isDefault)
+              const ListTile(
+                title: Text(
+                  'Your messages app opens with the text. Send it there.',
+                ),
               ),
-            ),
-          for (final answer in sms.prefs.answers)
+            for (final answer in sms.prefs.answers)
+              ListTile(
+                leading: const Icon(Icons.reply),
+                title: Text(answer),
+                onTap: () => Navigator.pop(context, answer),
+              ),
             ListTile(
-              leading: const Icon(Icons.reply),
-              title: Text(answer),
-              onTap: () => Navigator.pop(context, answer),
+              leading: const Icon(Icons.edit),
+              title: const Text('Write your own'),
+              onTap: () => Navigator.pop(context, ''),
             ),
-          ListTile(
-            leading: const Icon(Icons.edit),
-            title: const Text('Write your own'),
-            onTap: () => Navigator.pop(context, ''),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );
