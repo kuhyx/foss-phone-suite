@@ -156,6 +156,9 @@ void main() {
     expect(find.text('Alarm'), findsOneWidget);
     expect(find.text('Work'), findsOneWidget);
     expect(find.text('09:30'), findsOneWidget);
+    for (final label in ['Snooze 10 min', 'Stop']) {
+      expect(tester.contrast(label), greaterThan(4.5), reason: '$label has to be readable half asleep');
+    }
     await tester.click(find.text('Snooze 10 min'));
     expect(phone.calls.last, 'later');
     await tester.click(find.text('Stop'));

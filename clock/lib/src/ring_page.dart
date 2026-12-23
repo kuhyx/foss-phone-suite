@@ -57,7 +57,9 @@ class RingPage extends StatelessWidget {
               Text(ring.label, style: text.titleMedium, textAlign: TextAlign.center, maxLines: 4),
               const Spacer(),
               FilledButton.tonal(
-                style: button,
+                style: button.copyWith(
+                  foregroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.onSurface),
+                ),
                 onPressed: channel.later,
                 child: Text(ring.isTimer ? '+1 minute' : 'Snooze ${ring.snoozeMinutes} min'),
               ),
