@@ -1,16 +1,16 @@
+import 'package:kuhy_calculator/src/calculator.dart';
+import 'package:kuhy_calculator/src/calculator_page.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:suite_kit/suite_kit.dart';
 
-void main() {
-  runApp(const MainApp());
-}
-
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final calculator = Calculator(await SharedPreferences.getInstance());
+  runApp(
+    SuiteApp(
+      title: 'Calculator',
+      home: CalculatorPage(calculator: calculator),
+    ),
+  );
 }
