@@ -68,10 +68,17 @@ Future<void> importContacts(
     if (!context.mounted) return;
     final account = await chooseAccount(context, accounts);
     if (account == null) return;
-    await services.contacts.createAll(found, account);
+    final added = await services.contacts.createAll(found, account);
     await services.directory.reload();
-    if (context.mounted) {
-      showToast(context, 'Imported ${found.length} contact(s).');
+    if (!context.mounted) return;
+    if (added == found.length) {
+      showToast(context, 'Imported $added contact(s).');
+    } else {
+      showError(
+        context,
+        'Added $added of ${found.length} contacts, Android refused the rest. '
+        'Importing again would add the same ones twice.',
+      );
     }
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:suite_phone/app/android.dart';
 import 'package:suite_phone/contacts/contact_store.dart';
 import 'package:suite_phone/contacts/directory.dart';
 import 'package:suite_phone/contacts/transfer.dart';
@@ -8,6 +9,16 @@ import 'package:suite_phone/contacts/transfer.dart';
 import '../support/fake_android.dart';
 import '../support/pump.dart';
 import '../support/sample.dart';
+
+/// Refuses to save Jan, as Android does with a card whose photo is too big.
+class NoJan extends FakeAndroid {
+  @override
+  Future<List<String?>> batch(String authority, List<Op> ops) {
+    final jan = ops.any((op) => op.values.containsValue('Jan'));
+    jan ? failing.add('batch') : failing.remove('batch');
+    return super.batch(authority, ops);
+  }
+}
 
 void main() {
   late FakeAndroid android;
@@ -96,6 +107,21 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Imported 2 contact(s).'), findsNothing);
+    });
+
+    testWidgets('one refused card does not stop the others', (tester) async {
+      android = NoJan()
+        ..document = file
+        ..granted.addAll([readContacts, writeContacts]);
+      await go(tester);
+      expect(android.ops.map((op) => op.values['data2']), contains('Ola'));
+      expect(
+        find.text(
+          'Added 1 of 2 contacts, Android refused the rest. '
+          'Importing again would add the same ones twice.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('needs the permission', (tester) async {

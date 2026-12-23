@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:suite_phone/app/android.dart';
 import 'package:suite_phone/contacts/contact.dart';
 
@@ -168,11 +167,21 @@ class ContactStore {
   Future<void> create(Contact contact, Account account) =>
       _android.batch(contactsAuthority, _createOps(contact, account, 0));
 
-  Future<void> createAll(List<Contact> contacts, Account account) async {
+  /// Adds every contact it can and returns how many; fails if that is none.
+  Future<int> createAll(List<Contact> contacts, Account account) async {
+    var added = 0;
+    PlatformException? refusal;
     // One transaction per contact keeps each call below Android's size limit.
     for (final contact in contacts) {
-      await create(contact, account);
+      try {
+        await create(contact, account);
+        added++;
+      } on PlatformException catch (e) {
+        refusal = e;
+      }
     }
+    if (added == 0 && refusal != null) throw refusal;
+    return added;
   }
 
   List<Op> _createOps(Contact contact, Account account, int rawIndex) {
