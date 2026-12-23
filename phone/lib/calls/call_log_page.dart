@@ -37,6 +37,7 @@ class CallLogPage extends StatefulWidget {
 class _CallLogPageState extends State<CallLogPage> {
   List<LoggedCall>? _calls;
   String? _error;
+  var _inFront = false;
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<void>? _changes;
 
@@ -47,7 +48,14 @@ class _CallLogPageState extends State<CallLogPage> {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(_load()));
     _changes = _services.android.changes.listen((_) => _load());
-    unawaited(_load());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final inFront = Visibility.of(context);
+    if (inFront && !_inFront) unawaited(_load());
+    _inFront = inFront;
   }
 
   @override
@@ -76,8 +84,11 @@ class _CallLogPageState extends State<CallLogPage> {
     if (error == null) await _clearNotice();
   }
 
-  /// Seeing the list is seeing the missed calls.
+  /// Seeing the list is seeing the missed calls. It is also loaded behind
+  /// another tab or app, and then the notice has to stay.
   Future<void> _clearNotice() async {
+    final app = WidgetsBinding.instance.lifecycleState;
+    if (!_inFront || (app ?? .resumed) != .resumed) return;
     final android = _services.android;
     try {
       if (await android.isDefaultDialer()) await android.clearMissedCalls();
