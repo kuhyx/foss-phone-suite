@@ -22,6 +22,7 @@ class Call {
     this.conference = false,
     this.canHold = true,
     this.canMerge = false,
+    this.postDial = '',
   });
 
   factory fromMap(Map<Object?, Object?> map) {
@@ -38,6 +39,7 @@ class Call {
       conference: map['conference'] == true,
       canHold: map['canHold'] == true,
       canMerge: map['canMerge'] == true,
+      postDial: map['postDial'] as String? ?? '',
     );
   }
 
@@ -54,6 +56,9 @@ class Call {
   final bool conference;
   final bool canHold;
   final bool canMerge;
+
+  /// Digits after a `;` in the dialled number, held back until the user agrees.
+  final String postDial;
 }
 
 /// All calls and where their sound goes.

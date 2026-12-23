@@ -159,6 +159,8 @@ class _CallScreenState extends State<CallScreen> {
           CallStatus.holding ||
           CallStatus.ending:
         return OngoingControls(
+          // The keypad and its digits belong to one call.
+          key: ValueKey(call.id),
           state: state,
           call: call,
           onAction: _act,

@@ -177,6 +177,30 @@ class _OngoingControlsState extends State<OngoingControls> {
     ],
   );
 
+  Widget _postDial() => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        children: [
+          Text('Send ${_call.postDial} now?'),
+          Wrap(
+            children: [
+              for (final (label, send) in [
+                ('Do not send', false),
+                ('Send', true),
+              ])
+                TextButton(
+                  onPressed: () =>
+                      widget.onAction('postDial', {'id': _call.id, 'on': send}),
+                  child: Text(label),
+                ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final held = _call.status == CallStatus.holding;
@@ -185,6 +209,7 @@ class _OngoingControlsState extends State<OngoingControls> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (_call.postDial.isNotEmpty) _postDial(),
         if (_keypad)
           _pad()
         else

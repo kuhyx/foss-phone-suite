@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/access.dart';
@@ -15,7 +16,13 @@ const _reason = 'To place calls, Phone needs your permission to call.';
 Future<void> dial(BuildContext context, Android android, String number) async {
   if (number.trim().isEmpty) return;
   if (await _isEmergency(android, number)) {
-    await _callForHelp(android, number);
+    if (!await _callForHelp(android, number) && context.mounted) {
+      showError(
+        context,
+        'Phone could not call $number. '
+        'Use the emergency call button on the lock screen.',
+      );
+    }
     return;
   }
   if (!context.mounted || await _secretCode(context, android, number)) return;
@@ -26,7 +33,7 @@ Future<void> dial(BuildContext context, Android android, String number) async {
   ], _reason)) {
     // Calling may be allowed even though the SIM list is not.
     if (!await android.hasPermissions([callPhone])) {
-      await android.systemDial(number);
+      if (context.mounted) await _handOver(context, android, number);
       return;
     }
   }
@@ -36,9 +43,13 @@ Future<void> dial(BuildContext context, Android android, String number) async {
   try {
     await android.placeCall(number, simId: sim);
   } on PlatformException {
-    await android.systemDial(number);
+    if (context.mounted) await _handOver(context, android, number);
   }
 }
+
+/// Lets the phone app that came with Android place the call.
+Future<void> _handOver(BuildContext context, Android android, String number) =>
+    attempt(context, 'place the call', () => android.systemDial(number));
 
 Future<bool> _isEmergency(Android android, String number) async {
   try {
@@ -49,21 +60,26 @@ Future<bool> _isEmergency(Android android, String number) async {
   }
 }
 
-Future<void> _callForHelp(Android android, String number) async {
-  try {
-    if (await android.isDefaultDialer() &&
-        await android.hasPermissions([callPhone])) {
-      await android.placeCall(number);
-      return;
+/// Tries every way there is; returns whether one of them worked.
+Future<bool> _callForHelp(Android android, String number) async {
+  Future<bool> works(Future<void> Function() action) async {
+    try {
+      await action();
+      return true;
+    } on PlatformException {
+      return false;
     }
-  } on PlatformException {
-    // The phone app that came with Android is the next try.
   }
-  try {
-    await android.systemDial(number);
-  } on PlatformException {
-    await android.placeCall(number);
-  }
+
+  var mayCall = false;
+  await works(() async {
+    mayCall =
+        await android.isDefaultDialer() &&
+        await android.hasPermissions([callPhone]);
+  });
+  return mayCall && await works(() => android.placeCall(number)) ||
+      await works(() => android.systemDial(number)) ||
+      await works(() => android.placeCall(number));
 }
 
 Future<(bool, String?)> _chooseSim(
