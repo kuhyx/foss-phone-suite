@@ -40,29 +40,31 @@ class RingPage extends StatelessWidget {
     final button = FilledButton.styleFrom(minimumSize: const Size.fromHeight(72), textStyle: text.titleLarge);
     return Scaffold(
       body: SafeArea(
-        minimum: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            const Spacer(),
-            Icon(ring.isTimer ? Icons.hourglass_bottom : Icons.alarm, size: AppSpacing.xxl),
-            const SizedBox(height: AppSpacing.md),
-            Text(ring.isTimer ? 'Time is up' : 'Alarm', style: text.titleLarge),
-            Ticking(
-              builder: (_, now) => Text(
-                ring.isTimer ? '+${formatDuration(now.difference(ring.at))}' : formatTime(now),
-                style: text.displayLarge,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            children: [
+              const Spacer(),
+              Icon(ring.isTimer ? Icons.hourglass_bottom : Icons.alarm, size: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.md),
+              Text(ring.isTimer ? 'Time is up' : 'Alarm', style: text.titleLarge),
+              Ticking(
+                builder: (_, now) => Text(
+                  ring.isTimer ? '+${formatDuration(now.difference(ring.at))}' : formatTime(now),
+                  style: text.displayLarge,
+                ),
               ),
-            ),
-            Text(ring.label, style: text.titleMedium, textAlign: TextAlign.center, maxLines: 4),
-            const Spacer(),
-            FilledButton.tonal(
-              style: button,
-              onPressed: channel.later,
-              child: Text(ring.isTimer ? '+1 minute' : 'Snooze ${ring.snoozeMinutes} min'),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton(style: button, onPressed: channel.stop, child: const Text('Stop')),
-          ],
+              Text(ring.label, style: text.titleMedium, textAlign: TextAlign.center, maxLines: 4),
+              const Spacer(),
+              FilledButton.tonal(
+                style: button,
+                onPressed: channel.later,
+                child: Text(ring.isTimer ? '+1 minute' : 'Snooze ${ring.snoozeMinutes} min'),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              FilledButton(style: button, onPressed: channel.stop, child: const Text('Stop')),
+            ],
+          ),
         ),
       ),
     );
