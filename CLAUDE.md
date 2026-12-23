@@ -6,14 +6,14 @@ Each is a Flutter project of its own in a folder at the root: `camera`,
 
 ## Commands
 
-`<app>` is one of the folders above.
+`calculator` stands for any of the folders above.
 
-- run: `cd <app> && flutter run`
-- test: `cd <app> && flutter test --reporter=failures-only`
+- run: `cd calculator && flutter run`
+- test: `cd calculator && flutter test --reporter=failures-only`
 - test-changed: `scripts/test_changed.sh`
-- lint: `cd <app> && flutter analyze`
-- coverage: `tool/check.sh <app>` (what CI runs: format, lint, tests, 100 % coverage)
-- coverage-gaps: `coverage-gaps <app>/coverage/lcov.info`
+- lint: `cd calculator && flutter analyze`
+- coverage: `tool/check.sh calculator` (what CI runs: format, lint, tests, 100 % coverage)
+- coverage-gaps: `coverage-gaps calculator/coverage/lcov.info`
 - deploy: `git -C ~/src/foss-phone-suite pull --ff-only && bash ~/src/foss-phone-suite/scripts/deploy.sh` (puts every app on the app store; add names to do only those)
 
 ## Rules
@@ -25,5 +25,4 @@ Each is a Flutter project of its own in a folder at the root: `camera`,
 - Tests never touch a real device: put plugins and channels behind an interface.
 - Material widgets come from `package:material_ui`, not `flutter/material.dart`;
   colours, spacing and dialogs from `design_system`.
-- Icons: edit `icons/<app>.svg`, then `tool/icons.sh <app>`.
 - No Google Play services, no analytics, no network permission without a need.

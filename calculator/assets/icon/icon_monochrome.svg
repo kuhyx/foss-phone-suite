@@ -1,1 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g fill="none" stroke="#FFFFFF" stroke-width="102.399" stroke-linecap="round" stroke-linejoin="round" transform="translate(151.996,151.496) scale(0.703133)">
 <path d="M 296 152 L 728 152 A 72 72 0 0 1 800 224 L 800 800 A 72 72 0 0 1 728 872 L 296 872 A 72 72 0 0 1 224 800 L 224 224 A 72 72 0 0 1 296 152 Z"/><path d="M 372 320 L 652 320"/><path d="M 380 520 L 380 520 M 512 520 L 512 520 M 644 520 L 644 520 M 380 696 L 380 696 M 512 696 L 512 696 M 644 696 L 644 696"/>
+
+  </g>
+</svg>
