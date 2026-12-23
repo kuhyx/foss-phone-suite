@@ -6,16 +6,20 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// The release key stays out of the repo (android/key.properties is gitignored).
-// Without it a release build falls back to the debug key.
+// Release signing key, kept out of the repo. CI writes key.properties from
+// repository secrets; locally the file is absent and the build falls back to
+// the debug key so `flutter run --release` still works. Every release APK is
+// signed with the one shared key, so updates install over each other instead
+// of forcing an uninstall.
 val keystoreProperties = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
-    namespace = "com.kuhy.camera"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.kuhy.suite_camera"
+    // The same for every app of the suite.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -24,16 +28,26 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.kuhy.camera"
-        minSdk = 31
+        applicationId = "com.kuhy.suite_camera"
+        // You can update the following values to match your application needs.
+        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
+        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
+        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
+        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
+        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     signingConfigs {
+        // Only declared when key.properties exists; otherwise the release
+        // build falls back to the debug key below.
         if (keystoreProperties.getProperty("storeFile") != null) {
             create("release") {
+                // Absolute path: key.properties is read from android/, but
+                // Gradle's file() resolves against android/app/.
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
@@ -44,7 +58,8 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }

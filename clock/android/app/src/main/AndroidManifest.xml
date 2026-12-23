@@ -11,6 +11,7 @@
 
     <application
         android:label="Clock"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

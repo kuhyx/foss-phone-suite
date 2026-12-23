@@ -1,7 +1,7 @@
-name: kuhy_phone
-description: "Calls, SMS and contacts in one app."
+name: suite_phone
+description: "Phone: part of foss-phone-suite."
 publish_to: 'none'
-version: 1.0.0+1
+version: 0.1.0+1
 
 environment:
   sdk: ^3.14.3
@@ -14,10 +14,8 @@ dependencies:
       path: design_system
   flutter:
     sdk: flutter
+  # Flutter 3.50 deprecates package:flutter/material.dart; Material lives here.
   material_ui: 1.14.0
-  shared_preferences: 2.5.6
-  suite_kit:
-    path: ../packages/suite_kit
 
 dev_dependencies:
   flutter_launcher_icons: 0.14.4
@@ -35,4 +33,4 @@ flutter_launcher_icons:
   adaptive_icon_background: "#211D1B"
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
   adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
-  min_sdk_android: 31
+  min_sdk_android: 24

@@ -6,3 +6,7 @@ __pycache__/
 coverage/
 .env
 *.zip
+.dart_tool/
+.idea/
+*.iml
+.flutter-plugins-dependencies

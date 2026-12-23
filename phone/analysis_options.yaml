@@ -7,8 +7,5 @@ analyzer:
 
 linter:
   rules:
+    # An app, not a package: names carry the meaning, comments the reasons.
     public_member_api_docs: false
-    lines_longer_than_80_chars: false
-
-formatter:
-  page_width: 110
