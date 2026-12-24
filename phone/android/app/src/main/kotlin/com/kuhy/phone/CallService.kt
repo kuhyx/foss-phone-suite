@@ -1,5 +1,6 @@
 package com.kuhy.phone
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -24,11 +25,15 @@ class CallService : InCallService() {
         Calls.add(call)
         call.registerCallback(callback)
         Calls.changed()
-        // A ringing phone shows its full-screen notification instead.
-        if (Calls.status(call) != "ringing" || !Notifications.canRing(this)) {
+        // A ringing phone shows its full-screen notification instead, except
+        // while an app holds the screen: Android then shows no notification.
+        if (Calls.status(call) != "ringing" || !Notifications.canRing(this) || isScreenHeld()) {
             startActivity(CallActivity.intent(this))
         }
     }
+
+    private fun isScreenHeld(): Boolean =
+        getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(callback)

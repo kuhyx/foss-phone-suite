@@ -16,7 +16,14 @@ class RequestActivity : Activity() {
             else -> "alarms"
         }
         if (page != null) {
-            startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.PAGE, page))
+            startActivity(
+                // An app that holds the screen asks for the alarms when one rings: it hides the notification.
+                if (RingService.ringing.isNotEmpty()) {
+                    Intent(this, RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                } else {
+                    Intent(this, MainActivity::class.java).putExtra(MainActivity.PAGE, page)
+                },
+            )
         }
         finish()
     }
