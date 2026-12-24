@@ -105,8 +105,30 @@ void main() {
     expectJudged(
       judgeBattery(battery(charge: 1500, cycles: null)),
       Outcome.failed,
-      'Worn: under 80 % of what it held when new. Holds about 3000 of 4400 mAh (68 %), 34\u00a0°C',
+      'Worn out: well under 80 % of what it held when new. Holds about 3000 of 4400 mAh (68 %), 34\u00a0°C',
     );
+  });
+
+  test('a battery near the line is worn, not broken', () {
+    // One battery on one day: the emptier it is, the more it seems to hold.
+    for (final (level, charge, share) in [
+      (23, 888.0, 88),
+      (45, 1657.0, 83),
+      (80, 2810.0, 80),
+      (77, 2700.0, 80),
+    ]) {
+      final result = judgeBattery(battery(level: level, charge: charge, capacity: 4410));
+      expect(result.outcome, Outcome.passed);
+      expect(result.note, contains('($share %)'));
+    }
+    expectJudged(
+      judgeBattery(battery(charge: 1716, cycles: 807)),
+      Outcome.passed,
+      'Worn: about 80 % of what it held when new. Holds about 3432 of 4400 mAh (78 %), charged 807 times, 34\u00a0°C',
+    );
+    expect(judgeBattery(battery(charge: 1716, health: 'dead')).outcome, Outcome.failed);
+    expect(judgeBattery(battery(charge: 1650)).outcome, Outcome.passed);
+    expect(judgeBattery(battery(charge: 1649)).outcome, Outcome.failed);
   });
 
   test('battery wear is not guessed from too little', () {

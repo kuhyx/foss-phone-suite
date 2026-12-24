@@ -72,12 +72,17 @@ double _spread(List<List<double>> readings) {
 /// Under this share of its first capacity a battery counts as worn; Android draws the same line.
 const _worn = 0.8;
 
+/// Under this share the battery fails. The share is an estimate: on one battery it read 88 % when
+/// nearly empty and 80 % when nearly full, so just under [_worn] proves nothing.
+const _wornOut = 0.75;
+
 /// Under this level a small error in the percentage makes a big one in the capacity.
 const _enoughLevel = 20;
 
 Result judgeBattery(Battery battery) {
   final Battery(:charge, :capacity, :cycles) = battery;
   final facts = <String>[];
+  var wear = '';
   var problem = switch (battery.health) {
     'good' || 'unknown' || 'cold' => '',
     final health => 'Android says: $health. ',
@@ -86,12 +91,17 @@ Result judgeBattery(Battery battery) {
     final full = charge * 100 / battery.level;
     final share = full / capacity;
     facts.add('Holds about ${full.round()} of ${capacity.round()} mAh (${(share * 100).round()} %)');
-    if (share < _worn) problem = 'Worn: under ${(_worn * 100).round()} % of what it held when new. $problem';
+    final line = '${(_worn * 100).round()} % of what it held when new. ';
+    if (share < _wornOut) {
+      problem = 'Worn out: well under $line$problem';
+    } else if (share < _worn) {
+      wear = 'Worn: about $line';
+    }
   }
   if (cycles != null) facts.add(cycles == 1 ? 'charged once' : 'charged $cycles times');
   facts.add('${battery.temperature.round()}\u00a0°C');
   final note = facts.join(', ');
-  final text = '$problem${note[0].toUpperCase()}${note.substring(1)}';
+  final text = '$problem$wear${note[0].toUpperCase()}${note.substring(1)}';
   return problem.isEmpty ? Result.passed(text) : Result.failed(text);
 }
 
