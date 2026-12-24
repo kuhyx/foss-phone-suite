@@ -9,11 +9,9 @@ root=$PWD
 
 # The analysis and the tests take most of the time and do not need each other.
 # The analysis gets a cache of its own: the one all projects share grows so big
-# that reading it takes longer than the work it saves. On GitHub the shared one
-# comes prepared with the setup and holds just the packages.
+# that reading it takes longer than the work it saves.
 check() {
     local part=$1 analysis failed=0 folder sources=() cache=(--cache="$PWD/build/analysis")
-    [[ -z ${GITHUB_ACTIONS:-} ]] || cache=()
     for folder in lib site test; do [[ ! -d $folder ]] || sources+=("$folder"); done
     # Without --offline it asks for newer versions of every package first.
     flutter pub get --offline >/dev/null 2>&1 || flutter pub get >/dev/null

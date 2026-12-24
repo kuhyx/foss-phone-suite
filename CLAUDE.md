@@ -16,9 +16,10 @@ is the part they share. Logic goes to `APP/lib/src/site/`, where tests reach it;
 
 - run: `cd calculator && flutter run`
 - test: `cd calculator && flutter test --reporter=failures-only`
+- nightly: `tool/check.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: `cd calculator && flutter analyze`
-- coverage: `tool/check.sh calculator` (what CI runs: format, lint, tests, 100 % coverage)
+- coverage: `tool/check.sh calculator` (format, lint, tests, 100 % coverage)
 - alarm maths (Kotlin, JUnit): `cd clock && flutter build apk --config-only && cd android && ./gradlew :app:logicTest`
 - coverage-gaps: `coverage-gaps calculator/coverage/lcov.info`
 - browser-build: `SITE_NAME=calculator scripts/build_site_app.sh` (into `build/site/calculator`)
