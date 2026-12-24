@@ -24,7 +24,7 @@ void main() {
       }
       await finger.up();
       await tester.pumpAndSettle();
-      expectResult(tester, Check.touch, Outcome.passed, 'All 600 spots answer');
+      await expectResult(tester, Check.touch, Outcome.passed, 'All 600 spots answer');
       expect(phone.named('ownEdges').map((call) => (call.arguments as Map)['on']), [true, false]);
     });
 
@@ -33,7 +33,7 @@ void main() {
       await tester.tapAt(const Offset(20, 20));
       await tester.pump();
       await tap(tester, 'The rest does not answer');
-      expectResult(tester, Check.touch, Outcome.failed, '599 spots do not answer');
+      await expectResult(tester, Check.touch, Outcome.failed, '599 spots do not answer');
     });
 
     testWidgets('five fingers at once', (tester) async {
@@ -48,14 +48,14 @@ void main() {
       for (final finger in [...fingers, last]) {
         await finger.up();
       }
-      expectResult(tester, Check.fingers, Outcome.passed, 'Tells five fingers apart');
+      await expectResult(tester, Check.fingers, Outcome.passed, 'Tells five fingers apart');
     });
 
     testWidgets('a glass that sees one finger fails', (tester) async {
       await start(tester, Check.fingers);
       await tester.tapAt(const Offset(200, 1000));
       await tap(tester, 'It does not see more');
-      expectResult(tester, Check.fingers, Outcome.failed, 'Tells only 1 fingers apart');
+      await expectResult(tester, Check.fingers, Outcome.failed, 'Tells only 1 fingers apart');
     });
 
     testWidgets('colours one by one, then the question', (tester) async {
@@ -71,11 +71,11 @@ void main() {
       await showAll('Start');
       await showAll('Show them again');
       await tap(tester, 'Yes');
-      expectResult(tester, Check.display, Outcome.passed, '');
-      await tap(tester, Check.display.title);
+      await expectResult(tester, Check.display, Outcome.passed, '');
+      await again(tester, Check.display);
       await showAll('Start');
       await tap(tester, 'No');
-      expectResult(tester, Check.display, Outcome.failed, 'Dots, lines or stains');
+      await expectResult(tester, Check.display, Outcome.failed, 'Dots, lines or stains');
     });
   });
 
@@ -90,7 +90,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeDown);
       await screenOff(tester);
       await tester.pumpAndSettle();
-      expectResult(tester, Check.buttons, Outcome.passed, 'Volume up, volume down and power');
+      await expectResult(tester, Check.buttons, Outcome.passed, 'Volume up, volume down and power');
     });
 
     testWidgets('the ones that never came are named', (tester) async {
@@ -98,7 +98,7 @@ void main() {
       await screenOff(tester);
       await tester.pumpAndSettle();
       await tap(tester, 'It does not work');
-      expectResult(tester, Check.buttons, Outcome.failed, 'Not seen: volume up, volume down');
+      await expectResult(tester, Check.buttons, Outcome.failed, 'Not seen: volume up, volume down');
     });
   });
 }

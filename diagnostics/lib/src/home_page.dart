@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:kuhy_diagnostics/src/automatic.dart';
 import 'package:kuhy_diagnostics/src/check.dart';
+import 'package:kuhy_diagnostics/src/check_list.dart';
 import 'package:kuhy_diagnostics/src/device.dart';
 import 'package:kuhy_diagnostics/src/pages/buttons_page.dart';
 import 'package:kuhy_diagnostics/src/pages/camera_page.dart';
@@ -16,6 +18,7 @@ import 'package:kuhy_diagnostics/src/pages/fingers_page.dart';
 import 'package:kuhy_diagnostics/src/pages/light_page.dart';
 import 'package:kuhy_diagnostics/src/pages/microphone_page.dart';
 import 'package:kuhy_diagnostics/src/pages/touch_page.dart';
+import 'package:kuhy_diagnostics/src/plan.dart';
 import 'package:kuhy_diagnostics/src/report.dart';
 import 'package:kuhy_diagnostics/src/results.dart';
 import 'package:kuhy_diagnostics/src/sound.dart';
@@ -26,12 +29,14 @@ import 'package:suite_kit/suite_kit.dart';
 class HomePage extends StatefulWidget {
   const new({
     required this.results,
+    required this.plan,
     this.device = const Device(),
     this.system = const SuiteSystem(),
     super.key,
   });
 
   final Results results;
+  final Plan plan;
   final Device device;
   final SuiteSystem system;
 
@@ -40,6 +45,9 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  /// A lower window, as in a split screen, scrolls: the rows would get too thin to hit.
+  static const _leastHeight = 480.0;
+
   /// The check that runs now.
   Check? _current;
 
@@ -47,6 +55,7 @@ class _HomePageState extends State<HomePage> {
   bool _stopping = false;
 
   Results get _results => widget.results;
+  Plan get _plan => widget.plan;
   Device get _device => widget.device;
 
   Future<void> _run(List<Check> checks) async {
@@ -60,6 +69,21 @@ class _HomePageState extends State<HomePage> {
       if (_stopping) break;
     }
     setState(() => _current = null);
+  }
+
+  /// A tap on a row: a tested check first tells how it went, any other runs and then tells.
+  Future<void> _tapped(Check check) async {
+    var run = _results[check].outcome == Outcome.untested;
+    while (mounted) {
+      if (run) {
+        final before = _results[check];
+        await _run([check]);
+        final result = _results[check];
+        if (!mounted || result == before || result == Result.skipped || result.note.isEmpty) return;
+      }
+      run = await showResult(context, check, _results[check]);
+      if (!run) return;
+    }
   }
 
   Future<Result> _automatic(Check check) async {
@@ -124,7 +148,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _results,
+    listenable: Listenable.merge([_results, _plan]),
     builder: (context, _) => Scaffold(
       appBar: AppBar(
         title: const Text('Diagnostics'),
@@ -136,78 +160,87 @@ class _HomePageState extends State<HomePage> {
           const AboutButton(appName: 'Diagnostics'),
         ],
       ),
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: _current == null ? _start() : _progress(_current!),
-          ),
-          for (final handsOn in [false, true]) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
-              child: SectionHeader(handsOn ? 'With your help' : 'By itself'),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            child: SizedBox(
+              height: max(box.maxHeight, _leastHeight),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _padded(Text(_status)),
+                  _choice('Include loud tests', _plan.loud, (include) => _plan.loud = include),
+                  _choice(
+                    'Include tests that need your help',
+                    _plan.handsOn,
+                    (include) => _plan.handsOn = include,
+                  ),
+                  _padded(Row(spacing: AppSpacing.sm, children: _buttons())),
+                  const SizedBox(height: AppSpacing.md),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                      child: CheckList(results: _results, plan: _plan, current: _current, onTap: _tapped),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            for (final check in Check.values)
-              if (check.handsOn == handsOn) _row(context, check),
-          ],
-        ],
+          ),
+        ),
       ),
     ),
   );
 
-  Widget _start() {
-    final left = _results.left;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
-      children: [
-        Text(
-          _results.isEmpty
-              ? 'Lay the phone on a table and start. The first checks run by themselves.'
-              : [
-                  for (final outcome in Outcome.values)
-                    if (_results.count(outcome) case final count when count > 0)
-                      '$count ${outcome.label.toLowerCase()}',
-                ].join(', '),
-        ),
-        if (!_results.isEmpty && left.isNotEmpty)
-          FilledButton(onPressed: () => _run(left), child: Text('Test what is left (${left.length})')),
-        if (_results.isEmpty)
-          FilledButton(onPressed: () => _run(Check.values), child: const Text('Test everything'))
-        else
-          FilledButton.tonal(onPressed: () => _run(Check.values), child: const Text('Test everything again')),
-      ],
-    );
-  }
-
-  Widget _progress(Check check) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: AppSpacing.sm,
-    children: [
-      Text('Testing: ${check.title}. Let the phone lie still.'),
-      FilledButton.tonal(onPressed: () => _stopping = true, child: const Text('Stop')),
-    ],
+  Widget _padded(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+    child: child,
   );
 
-  Widget _row(BuildContext context, Check check) {
-    final Result(:outcome, :note) = _results[check];
-    final colors = context.statusColors;
-    return ListTile(
-      leading: Icon(check.icon),
-      title: Text(check.title),
-      subtitle: note.isEmpty ? null : Text(note),
-      trailing: check == _current
-          ? const SizedBox.square(dimension: AppSpacing.lg, child: CircularProgressIndicator(strokeWidth: 2))
-          : Icon(
-              outcome.icon,
-              semanticLabel: outcome.label,
-              color: switch (outcome) {
-                Outcome.passed => colors.success,
-                Outcome.failed => colors.danger,
-                _ => Theme.of(context).disabledColor,
-              },
+  String get _status {
+    if (_current case final check?) return 'Testing: ${check.title}. Let the phone lie still.';
+    if (_results.isEmpty) return 'Lay the phone on a table, then start.';
+    return [
+      for (final outcome in Outcome.values)
+        if (_results.count(outcome) case final count when count > 0) '$count ${outcome.label.toLowerCase()}',
+    ].join(', ');
+  }
+
+  Widget _choice(String title, bool value, ValueChanged<bool> onChanged) => CheckboxListTile(
+    title: Text(title),
+    value: value,
+    onChanged: _current == null ? (include) => onChanged(include!) : null,
+    controlAffinity: ListTileControlAffinity.leading,
+    contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+    horizontalTitleGap: AppSpacing.sm,
+    visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
+  );
+
+  /// Side by side, so the list below stays where it is.
+  List<Widget> _buttons() {
+    if (_current != null) {
+      return [
+        Expanded(
+          child: FilledButton.tonal(onPressed: () => _stopping = true, child: const Text('Stop')),
+        ),
+      ];
+    }
+    final all = Check.values.where(_plan.includes).toList();
+    final left = _results.left.where(_plan.includes).toList();
+    return [
+      if (left.isNotEmpty)
+        Expanded(
+          child: FilledButton(
+            onPressed: () => _run(left),
+            child: Text(
+              left.length == all.length ? 'Start ${all.length} tests' : 'Test the rest (${left.length})',
             ),
-      onTap: _current == null ? () => _run([check]) : null,
-    );
+          ),
+        ),
+      if (left.length < all.length)
+        Expanded(
+          child: FilledButton.tonal(onPressed: () => _run(all), child: Text('Test again (${all.length})')),
+        ),
+    ];
   }
 }

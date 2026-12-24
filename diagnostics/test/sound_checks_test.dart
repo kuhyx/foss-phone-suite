@@ -22,7 +22,7 @@ void main() {
       final beeps = (arguments['sound'] as Uint8List).length ~/ (2 * 12000 * 4);
       expect(beeps, inInclusiveRange(2, 4));
       await tap(tester, '$beeps');
-      expectResult(tester, Check.earpiece, Outcome.passed, 'Counted all $beeps');
+      await expectResult(tester, Check.earpiece, Outcome.passed, 'Counted all $beeps');
     });
 
     testWidgets('flashes; the wrong count fails', (tester) async {
@@ -35,14 +35,14 @@ void main() {
       final flashes = phone.named('torch').where((call) => (call.arguments as Map)['on'] as bool).length;
       expect(phone.named('torch'), hasLength(2 * flashes));
       await tap(tester, '0');
-      expectResult(tester, Check.flash, Outcome.failed, 'Counted 0 of $flashes');
+      await expectResult(tester, Check.flash, Outcome.failed, 'Counted 0 of $flashes');
     });
 
     testWidgets('a phone without a flash', (tester) async {
       phone.broken['torch'] = PlatformException(code: 'absent');
       await start(tester, Check.flash);
       await tap(tester, 'Start');
-      expectResult(tester, Check.flash, Outcome.absent, absent);
+      await expectResult(tester, Check.flash, Outcome.absent, absent);
     });
   });
 
@@ -64,7 +64,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       await tap(tester, 'Yes');
-      expectResult(tester, Check.microphone, Outcome.passed, '');
+      await expectResult(tester, Check.microphone, Outcome.passed, '');
       expect((phone.named('play').single.arguments as Map)['sound'], Uint8List.sublistView(talk));
     });
 
@@ -73,12 +73,12 @@ void main() {
       await start(tester, Check.microphone);
       await record(tester);
       await tester.pumpAndSettle();
-      expectResult(tester, Check.microphone, Outcome.failed, 'Both microphones record only silence');
+      await expectResult(tester, Check.microphone, Outcome.failed, 'Both microphones record only silence');
       phone.recording = tones([(300, 0)], const Duration(seconds: 1));
-      await tap(tester, Check.microphone.title);
+      await again(tester, Check.microphone);
       await record(tester);
       await tester.pumpAndSettle();
-      expectResult(
+      await expectResult(
         tester,
         Check.microphone,
         Outcome.failed,
@@ -90,18 +90,18 @@ void main() {
       phone.granted.clear();
       await start(tester, Check.microphone);
       await tap(tester, 'Start');
-      expectResult(tester, Check.microphone, Outcome.untested, 'Needs the microphone permission');
+      await expectResult(tester, Check.microphone, Outcome.untested, 'Needs the microphone permission');
 
       phone.granted.add(SuitePermission.microphone);
       await tap(tester, Check.microphone.title);
       await record(tester);
       await tap(tester, 'Skip');
-      expectResult(tester, Check.microphone, Outcome.untested, 'Skipped');
+      await expectResult(tester, Check.microphone, Outcome.untested, '');
 
       phone.broken['record'] = PlatformException(code: 'failed', message: 'The microphone stopped: -3');
       await tap(tester, Check.microphone.title);
       await tap(tester, 'Start');
-      expectResult(tester, Check.microphone, Outcome.failed, 'The microphone stopped: -3');
+      await expectResult(tester, Check.microphone, Outcome.failed, 'The microphone stopped: -3');
     });
 
     testWidgets('leaving while it records throws the recording away', (tester) async {
@@ -111,7 +111,7 @@ void main() {
       await tap(tester, 'Skip');
       await tester.pump(const Duration(seconds: 3));
       expect(phone.named('play'), isEmpty);
-      expectResult(tester, Check.microphone, Outcome.untested, 'Skipped');
+      await expectResult(tester, Check.microphone, Outcome.untested, '');
     });
   });
 }

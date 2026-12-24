@@ -23,12 +23,7 @@ class CheckPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(check.title),
-      actions: [
-        TextButton(
-          onPressed: () => context.leave(const Result.untested('Skipped')),
-          child: const Text('Skip'),
-        ),
-      ],
+      actions: [TextButton(onPressed: () => context.leave(Result.skipped), child: const Text('Skip'))],
     ),
     body: SafeArea(
       child: Padding(

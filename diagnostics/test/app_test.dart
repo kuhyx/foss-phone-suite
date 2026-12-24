@@ -11,31 +11,88 @@ void main() {
   useFakePhone();
 
   group('list', () {
+    for (final (size, letters) in [
+      (const Size(411, 914), 1.0),
+      (const Size(411, 914), 1.5),
+      (const Size(360, 640), 1.0),
+    ]) {
+      testWidgets('everything is on the screen at once: $size, letters x $letters', (tester) async {
+        await open(tester);
+        tester.view.physicalSize = size;
+        // The bars of the system.
+        tester.view.padding = const FakeViewPadding(top: 50, bottom: 24);
+        tester.platformDispatcher.textScaleFactorTestValue = letters;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        Future<void> expectAll() async {
+          await tester.pumpAndSettle();
+          for (final check in Check.values) {
+            expect(row(check).hitTestable(), findsOne, reason: check.title);
+          }
+          expect(tester.state<ScrollableState>(find.byType(Scrollable).first).position.maxScrollExtent, 0);
+        }
+
+        await expectAll();
+        await tap(tester, 'Include tests that need your help');
+        await tap(tester, 'Start 13 tests');
+        await tap(tester, 'Include tests that need your help');
+        expect(find.text('Test again (25)'), findsOne);
+        await expectAll();
+      });
+    }
+
+    testWidgets('a window too low for all rows scrolls', (tester) async {
+      await open(tester);
+      tester.view.physicalSize = const Size(411, 400);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(row(Check.mobile), 50, scrollable: find.byType(Scrollable).first);
+      expect(row(Check.mobile).hitTestable(), findsOne);
+    });
+
+    testWidgets('leaves out loud checks and those that need the user, also after a restart', (tester) async {
+      await open(tester);
+      await tap(tester, 'Include loud tests');
+      expect(find.text('Start 23 tests'), findsOne);
+      await tap(tester, 'Include tests that need your help');
+      await tester.pumpWidget(const SizedBox());
+      await open(tester);
+      await tap(tester, 'Start 12 tests');
+      expect(find.text('13 untested, 12 passed'), findsOne);
+      expect(phone.named('play'), isEmpty);
+      expect(find.text('Test again (12)'), findsOne);
+      expect(find.textContaining('Test the rest'), findsNothing);
+
+      // A check that is left out still runs when it is tapped.
+      await tap(tester, Check.speakers.title);
+      await expectResult(tester, Check.speakers, Outcome.passed, 'The microphone hears both');
+      await tap(tester, 'Include loud tests');
+      expect(find.text('Test again (13)'), findsOne);
+    });
+
     testWidgets('runs what needs no hands, then opens the first page; back ends the run', (tester) async {
       await open(tester);
       expect(find.textContaining('Lay the phone on a table'), findsOne);
       expect(find.byTooltip('Share report'), findsNothing);
-      await tap(tester, 'Test everything');
+      await tap(tester, 'Start 25 tests');
       expect(find.text(Check.touch.hint!), findsOne);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('12 untested, 13 passed'), findsOne);
-      expectResult(
+      await expectResult(
         tester,
         Check.battery,
         Outcome.passed,
         'Holds about 4200 of 4400 mAh (95 %), charged 120 times, 30 °C',
       );
-      expectResult(tester, Check.vibration, Outcome.passed, 'The motion sensor feels it');
-      expectResult(tester, Check.speakers, Outcome.passed, 'The microphone hears both');
-      expectResult(tester, Check.mobile, Outcome.passed, 'The SIM card answers');
-      expectResult(tester, Check.touch, Outcome.untested, '');
+      await expectResult(tester, Check.vibration, Outcome.passed, 'The motion sensor feels it');
+      await expectResult(tester, Check.speakers, Outcome.passed, 'The microphone hears both');
+      await expectResult(tester, Check.mobile, Outcome.passed, 'The SIM card answers');
+      await expectResult(tester, Check.touch, Outcome.untested, '');
       expect(phone.volume, 0.2);
-      expect(find.text('Test everything again'), findsOne);
+      expect(find.text('Test again (25)'), findsOne);
 
       // Only what is left runs, and a skipped page moves on to the next.
       phone.calls.clear();
-      await tap(tester, 'Test what is left (12)');
+      await tap(tester, 'Test the rest (12)');
       await tap(tester, 'The rest does not answer');
       await tap(tester, 'Skip');
       expect(find.text(Check.display.hint!), findsOne);
@@ -44,28 +101,28 @@ void main() {
 
     testWidgets('stop ends the run after the check that runs', (tester) async {
       await open(tester);
-      await tester.tap(find.text('Test everything'));
+      await tester.tap(find.text('Start 25 tests'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Testing: Motion sensor. Let the phone lie still.'), findsOne);
       await tap(tester, 'Stop');
       expect(find.text('22 untested, 3 passed'), findsOne);
-      expectResult(tester, Check.gyroscope, Outcome.untested, '');
+      await expectResult(tester, Check.gyroscope, Outcome.untested, '');
     });
 
     testWidgets('a missing part is no failure, a refusing one is', (tester) async {
       phone.broken['vibrate'] = PlatformException(code: 'absent');
       phone.broken['battery'] = PlatformException(code: 'failed', message: 'It is on fire');
       await start(tester, Check.vibration);
-      expectResult(tester, Check.vibration, Outcome.absent, absent);
+      await expectResult(tester, Check.vibration, Outcome.absent, absent);
       await tap(tester, Check.battery.title);
-      expectResult(tester, Check.battery, Outcome.failed, 'It is on fire');
+      await expectResult(tester, Check.battery, Outcome.failed, 'It is on fire');
       expect(find.text('23 untested, 1 failed, 1 not there'), findsOne);
     });
 
     testWidgets('speakers need the microphone to listen', (tester) async {
       phone.granted.clear();
       await start(tester, Check.speakers);
-      expectResult(tester, Check.speakers, Outcome.untested, 'Needs the microphone permission');
+      await expectResult(tester, Check.speakers, Outcome.untested, 'Needs the microphone permission');
       expect(phone.named('play'), isEmpty);
     });
 
@@ -73,7 +130,7 @@ void main() {
       await start(tester, Check.wifi);
       await tester.pumpWidget(const SizedBox());
       await open(tester);
-      expectResult(tester, Check.wifi, Outcome.passed, 'Works');
+      await expectResult(tester, Check.wifi, Outcome.passed, 'Works');
       Future<void> clear(String answer) async {
         await tester.tap(find.byTooltip('Clear results'));
         await tester.pumpAndSettle();
@@ -81,14 +138,15 @@ void main() {
       }
 
       await clear('Cancel');
-      expectResult(tester, Check.wifi, Outcome.passed, 'Works');
+      await expectResult(tester, Check.wifi, Outcome.passed, 'Works');
       await clear('Clear');
-      expectResult(tester, Check.wifi, Outcome.untested, '');
-      expect(find.text('Test everything'), findsOne);
+      await expectResult(tester, Check.wifi, Outcome.untested, '');
+      expect(find.text('Start 25 tests'), findsOne);
     });
 
     testWidgets('the report is a text file for other apps', (tester) async {
       await start(tester, Check.wifi);
+      await expectResult(tester, Check.wifi, Outcome.passed, 'Works');
       await tester.tap(find.byTooltip('Share report'));
       await tester.pumpAndSettle();
       final MethodCall(:method, :arguments) = phone.system.last;

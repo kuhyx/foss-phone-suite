@@ -46,6 +46,9 @@ enum Check {
   final String? hint;
 
   bool get handsOn => hint != null;
+
+  /// Plays through the loudspeakers, so the whole room hears it.
+  bool get loud => this == speakers || this == microphone;
 }
 
 enum Outcome {
@@ -72,6 +75,9 @@ class Result {
   /// Android refused: the part is missing or broken.
   factory refused(PlatformException error) =>
       error.code == 'absent' ? const Result.absent() : Result.failed(error.message ?? error.code);
+
+  /// The user went past the check.
+  static const skipped = Result.untested('Skipped');
 
   final Outcome outcome;
   final String note;

@@ -136,7 +136,7 @@ Future<void> tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-Finder row(Check check) => find.widgetWithText(ListTile, check.title);
+Finder row(Check check) => find.byKey(ValueKey(check));
 
 /// Starts one check from its row in the list.
 Future<void> start(WidgetTester tester, Check check) async {
@@ -145,8 +145,35 @@ Future<void> start(WidgetTester tester, Check check) async {
   await tester.pumpAndSettle();
 }
 
-void expectResult(WidgetTester tester, Check check, Outcome outcome, String note) {
+/// Starts a check that has a result already, from the sheet that shows it.
+Future<void> again(WidgetTester tester, Check check) async {
+  await tester.tap(row(check));
+  await tester.pumpAndSettle();
+  await tap(tester, 'Test again');
+}
+
+/// What the row of [check] shows and, once it was tested, what its sheet says.
+/// The sheet is open already when the check ran alone.
+Future<void> expectResult(WidgetTester tester, Check check, Outcome outcome, String note) async {
+  final sheet = find.byType(BottomSheet);
   final icon = tester.widget<Icon>(find.descendant(of: row(check), matching: find.byType(Icon)).last);
-  final tile = tester.widget<ListTile>(row(check));
-  expect((icon.semanticLabel, (tile.subtitle as Text?)?.data ?? ''), (outcome.label, note));
+  expect(icon.semanticLabel, outcome.label);
+  if (note.isEmpty && outcome == Outcome.untested) {
+    expect(sheet, findsNothing);
+    return;
+  }
+  if (sheet.evaluate().isEmpty) {
+    await tester.tap(row(check));
+    await tester.pumpAndSettle();
+  }
+  final texts = tester.widgetList<Text>(find.descendant(of: sheet, matching: find.byType(Text)));
+  expect(texts.map((text) => text.data), [
+    check.title,
+    outcome.label,
+    if (note.isNotEmpty) note,
+    'Test again',
+  ]);
+  await tester.tapAt(const Offset(10, 10));
+  await tester.pumpAndSettle();
+  expect(sheet, findsNothing);
 }
