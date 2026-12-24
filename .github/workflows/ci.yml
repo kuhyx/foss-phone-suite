@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [camera, recorder, phone, clock, calculator, files, diagnostics, packages/suite_kit]
+        app: [camera, recorder, phone, clock, calculator, files, diagnostics, packages/suite_kit, packages/suite_site]
     steps:
       - uses: actions/checkout@v4
 

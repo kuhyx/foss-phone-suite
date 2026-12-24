@@ -18,6 +18,8 @@ dependencies:
   shared_preferences: 2.5.6
   suite_kit:
     path: ../packages/suite_kit
+  suite_site:
+    path: ../packages/suite_site
 
 dev_dependencies:
   flutter_launcher_icons: 0.14.4

@@ -6,6 +6,9 @@ Each is a Flutter project of its own in a folder at the root: `camera`,
 `diagnostics` (tests the phone's hardware).
 `packages/suite_kit` holds what `calculator`, `clock`, `diagnostics`, `files` and `recorder`
 share: theme, About page, permissions, sharing and saving files, formatting.
+`calculator`, `clock` and `recorder` also run in a browser (kuhy.duckdns.org/apps): `APP/site/main.dart`
+answers the channels that Kotlin answers on a phone, then starts the unchanged app. `packages/suite_site`
+is the part they share. Logic goes to `APP/lib/src/site/`, where tests reach it; `site/` only talks to the browser.
 
 ## Commands
 
@@ -18,6 +21,8 @@ share: theme, About page, permissions, sharing and saving files, formatting.
 - coverage: `tool/check.sh calculator` (what CI runs: format, lint, tests, 100 % coverage)
 - alarm maths (Kotlin, JUnit): `cd clock && flutter build apk --config-only && cd android && ./gradlew :app:logicTest`
 - coverage-gaps: `coverage-gaps calculator/coverage/lcov.info`
+- browser-build: `SITE_NAME=calculator scripts/build_site_app.sh` (into `build/site/calculator`)
+- browser-deploy: `python3 ~/src/utils/site_app/publish.py --repo .` (`--check` first: it only builds and tests)
 - deploy: `git -C ~/src/foss-phone-suite pull --ff-only && bash ~/src/foss-phone-suite/scripts/deploy.sh` (puts every app on the app store; add names to do only those)
 
 ## Rules

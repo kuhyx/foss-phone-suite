@@ -15,6 +15,11 @@ licensed under the MIT licence.
 
 No ads, no accounts, no analytics.
 
+Try the [calculator](https://kuhy.duckdns.org/apps/calculator/), the
+[clock](https://kuhy.duckdns.org/apps/clock/) and the
+[recorder](https://kuhy.duckdns.org/apps/recorder/) in your browser. What you
+enter or record stays there.
+
 ## Build one
 
 ```sh

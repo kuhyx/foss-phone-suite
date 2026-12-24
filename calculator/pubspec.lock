@@ -515,6 +515,13 @@ packages:
       relative: true
     source: path
     version: "1.0.0"
+  suite_site:
+    dependency: "direct main"
+    description:
+      path: "../packages/suite_site"
+      relative: true
+    source: path
+    version: "1.0.0"
   term_glyph:
     dependency: transitive
     description:

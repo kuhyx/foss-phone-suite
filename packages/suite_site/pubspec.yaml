@@ -1,0 +1,20 @@
+name: suite_site
+description: "What the suite's browser versions share: the browser in the place of Android."
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.3
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  suite_kit:
+    path: ../suite_kit
+  web: 1.1.2
+
+dev_dependencies:
+  very_good_analysis: 11.1.0

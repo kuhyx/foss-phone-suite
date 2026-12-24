@@ -1,0 +1,28 @@
+# The browser versions on https://kuhy.duckdns.org/apps (see APP/site/main.dart).
+# The other apps are left out: camera, phone, files and diagnostics are about the phone's own hardware and data.
+
+[[site_app]]
+name = "calculator"
+title = "Calculator"
+summary = "A calculator that shows the answer while you type and keeps your history."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site/calculator"
+
+[[site_app]]
+name = "clock"
+title = "Clock"
+summary = "Alarms, timers, a stopwatch and a world clock."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site/clock"
+limits = "Alarms and timers ring only while the page is open. The sounds are its own, not the phone's ringtones."
+
+[[site_app]]
+name = "recorder"
+title = "Recorder"
+summary = "Record your voice, play it back at any speed and save it as a file."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site/recorder"
+limits = "Recording stops when the page is closed. The recordings stay in this browser until you download them."
