@@ -30,6 +30,13 @@ class ClockStore(base: Context) {
         return saved
     }
 
+    /** Sets the alarm another app asks for; see [answer]. */
+    fun saveAsked(asked: Alarm, replace: Boolean) {
+        val answer = alarms.answer(asked, replace)
+        answer.superfluous.forEach(::deleteAlarm)
+        save(answer.alarm)
+    }
+
     fun deleteAlarm(id: Int) {
         writeAlarms(alarms.filter { it.id != id })
         cancel(RingReceiver.ALARM, id)

@@ -64,3 +64,25 @@ data class Alarm(
         const val GRACE = 10 * MINUTE
     }
 }
+
+/** The alarm to save when another app asked for one, and the ids of those it makes superfluous. */
+data class Answer(val alarm: Alarm, val superfluous: Set<Int>)
+
+/**
+ * Asking twice must not add a second alarm. The one already there, with the same time,
+ * days and label, is used again and keeps its sound and snooze. With [replace] the label
+ * alone decides: an app whose alarm moves has one alarm, not one for every time it had.
+ */
+fun List<Alarm>.answer(asked: Alarm, replace: Boolean): Answer {
+    val same = filter {
+        it.label == asked.label && (
+            replace && asked.label.isNotEmpty() ||
+                it.hour == asked.hour && it.minute == asked.minute && it.days == asked.days
+        )
+    }
+    val kept = same.firstOrNull() ?: return Answer(asked, emptySet())
+    return Answer(
+        kept.copy(hour = asked.hour, minute = asked.minute, days = asked.days),
+        same.drop(1).map { it.id }.toSet(),
+    )
+}

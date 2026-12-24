@@ -79,4 +79,33 @@ class AlarmTest {
         assertTrue(alarm.missed(at("2026-12-23T07:11")))
         assertFalse(alarm.copy(nextAt = 0).missed(at("2026-12-23T07:11")))
     }
+
+    @Test
+    fun `an alarm another app asks for twice is the one already there`() {
+        val there = Alarm(3, 7, 19, label = "Wake Alarm", snoozeMinutes = 5, sound = Alarm.SILENT)
+        val asked = Alarm(0, 7, 19, label = "Wake Alarm")
+        val all = listOf(Alarm(1, 7, 19), Alarm(2, 8, 0, label = "Wake Alarm"), there, there.copy(id = 4))
+        val answer = all.answer(asked, replace = false)
+        // Still with the sound and snooze chosen for it; its double goes.
+        assertEquals(Answer(there, setOf(4)), answer)
+        val onMondays = asked.copy(days = 1)
+        assertEquals(Answer(onMondays, emptySet()), all.answer(onMondays, replace = false))
+        assertEquals(Answer(asked, emptySet()), emptyList<Alarm>().answer(asked, replace = false))
+    }
+
+    @Test
+    fun `an app that replaces its alarm has one, at the new time`() {
+        val old = Alarm(2, 7, 19, enabled = false, label = "Wake Alarm")
+        val all = listOf(Alarm(1, 7, 0, label = "Pills"), old, old.copy(id = 3), old.copy(id = 4, hour = 8))
+        val answer = all.answer(Alarm(0, 7, 17, label = "Wake Alarm"), replace = true)
+        assertEquals(Answer(old.copy(minute = 17), setOf(3, 4)), answer)
+    }
+
+    @Test
+    fun `without a label only the same alarm is replaced`() {
+        val mine = Alarm(1, 6, 0)
+        val asked = Alarm(0, 7, 0)
+        assertEquals(Answer(asked, emptySet()), listOf(mine).answer(asked, replace = true))
+        assertEquals(Answer(mine, emptySet()), listOf(mine).answer(asked.copy(hour = 6), replace = true))
+    }
 }

@@ -28,7 +28,7 @@ class RequestActivity : Activity() {
         // Calendar counts days from Sunday = 1, an alarm from Monday = bit 0.
         val days = intent.getIntegerArrayListExtra(AlarmClock.EXTRA_DAYS).orEmpty()
             .fold(0) { bits, day -> bits or (1 shl (day + 5) % 7) }
-        ClockStore(this).save(
+        ClockStore(this).saveAsked(
             Alarm(
                 id = 0,
                 hour = hour,
@@ -37,6 +37,7 @@ class RequestActivity : Activity() {
                 label = intent.getStringExtra(AlarmClock.EXTRA_MESSAGE).orEmpty(),
                 vibrate = intent.getBooleanExtra(AlarmClock.EXTRA_VIBRATE, true),
             ),
+            replace = intent.getBooleanExtra(EXTRA_REPLACE, false),
         )
         return "alarms".takeUnless { quiet() }
     }
@@ -49,4 +50,9 @@ class RequestActivity : Activity() {
     }
 
     private fun quiet() = intent.getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, false)
+
+    private companion object {
+        /** Our own addition to SET_ALARM: this replaces the alarms with the same label. */
+        const val EXTRA_REPLACE = "com.kuhy.clock.extra.REPLACE"
+    }
 }
