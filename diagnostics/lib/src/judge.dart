@@ -38,9 +38,23 @@ Result judgeSensor(Check check, List<List<double>>? readings) {
 
 Result judgeVibration(List<List<double>>? still, List<List<double>>? shaken) {
   if (still == null || shaken == null) return const Result.untested('No motion sensor to feel it');
-  return _spread(shaken) > max(0.1, 3 * _spread(still))
+  return _jitter(shaken) > max(0.1, 3 * _jitter(still))
       ? const Result.passed('The motion sensor feels it')
-      : const Result.failed('The motion sensor feels nothing. Take the phone in the hand and try again.');
+      : const Result.failed(
+          'The phone was told to vibrate, but its motion sensor felt nothing. '
+          'If you felt nothing either, check that vibration is on in the settings. '
+          'If it is, the motor is broken.',
+        );
+}
+
+/// Average change from one reading to the next. The motor shakes many times a second;
+/// the hand that holds the phone moves so slowly that it hardly counts.
+double _jitter(List<List<double>> readings) {
+  var sum = 0.0;
+  for (var i = 1; i < readings.length; i++) {
+    sum += _length([for (final (axis, value) in readings[i].indexed) value - readings[i - 1][axis]]);
+  }
+  return sum / max(1, readings.length - 1);
 }
 
 double _length(List<double> reading) => sqrt(reading.fold(0, (sum, value) => sum + value * value));
@@ -73,7 +87,7 @@ Result judgeBattery(Battery battery) {
     final full = charge * 100 / battery.level;
     final share = full / capacity;
     facts.add('Holds about ${full.round()} of ${capacity.round()} mAh (${(share * 100).round()} %)');
-    if (share < _worn) problem = 'Worn. $problem';
+    if (share < _worn) problem = 'Worn: under ${(_worn * 100).round()} % of what it held when new. $problem';
   }
   if (cycles != null) facts.add(cycles == 1 ? 'charged once' : 'charged $cycles times');
   facts.add('${battery.temperature.round()} °C');

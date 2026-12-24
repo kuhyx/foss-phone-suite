@@ -119,6 +119,37 @@ void main() {
       expect(find.text('23 untested, 1 failed, 1 not there'), findsOne);
     });
 
+    testWidgets('a run ends with the reason of every failure, which can be read again', (tester) async {
+      phone.broken['battery'] = PlatformException(code: 'failed', message: 'It is on fire');
+      phone.broken['vibrate'] = PlatformException(code: 'failed', message: 'The motor is gone');
+      await open(tester);
+      await tap(tester, 'Include tests that need your help');
+      await tap(tester, 'Start 13 tests');
+      final sheet = find.byType(BottomSheet);
+      Future<void> expectReasons(List<String> reasons) async {
+        final texts = tester.widgetList<Text>(find.descendant(of: sheet, matching: find.byType(Text)));
+        expect(texts.map((text) => text.data), [...reasons, 'Test again']);
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+      }
+
+      const battery = ['Battery', 'Failed', 'It is on fire'];
+      const vibration = ['Vibration', 'Failed', 'The motor is gone'];
+      await expectReasons([...battery, ...vibration]);
+      expect(sheet, findsNothing);
+      await tap(tester, 'Why failed?');
+      phone.broken.remove('battery');
+      phone.calls.clear();
+      await tap(tester, 'Test again');
+      expect(phone.named('info'), isEmpty);
+      await expectReasons(vibration);
+
+      phone.broken.clear();
+      await tap(tester, 'Test the rest (1)');
+      await expectReasons(['Vibration', 'Passed', 'The motion sensor feels it']);
+      expect(find.text('Why failed?'), findsNothing);
+    });
+
     testWidgets('speakers need the microphone to listen', (tester) async {
       phone.granted.clear();
       await start(tester, Check.speakers);

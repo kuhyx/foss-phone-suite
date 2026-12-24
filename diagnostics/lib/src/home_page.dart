@@ -22,6 +22,7 @@ import 'package:kuhy_diagnostics/src/plan.dart';
 import 'package:kuhy_diagnostics/src/report.dart';
 import 'package:kuhy_diagnostics/src/results.dart';
 import 'package:kuhy_diagnostics/src/sound.dart';
+import 'package:kuhy_diagnostics/src/summary.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_kit/suite_kit.dart';
 
@@ -58,32 +59,40 @@ class _HomePageState extends State<HomePage> {
   Plan get _plan => widget.plan;
   Device get _device => widget.device;
 
-  Future<void> _run(List<Check> checks) async {
+  /// Runs [checks] and tells what came out, as often as the user asks for it.
+  Future<void> _start(List<Check> checks) async {
+    var next = checks;
+    while (next.isNotEmpty) {
+      final told = await _run(next);
+      if (!mounted || told.isEmpty) return;
+      next = await showResults(context, told, _results) ? told : [];
+    }
+  }
+
+  /// Returns the checks the user should hear about: a single one if it has something to
+  /// say, of several only those that failed.
+  Future<List<Check>> _run(List<Check> checks) async {
     _stopping = false;
+    final told = <Check>[];
     for (final check in checks) {
       setState(() => _current = check);
       final result = check.handsOn ? await _open(check) : await _automatic(check);
-      if (!mounted) return;
+      if (!mounted) return [];
       if (result == null) break;
       _results[check] = result;
+      if (checks.length == 1
+          ? result != Result.skipped && result.note.isNotEmpty
+          : result.outcome == Outcome.failed) {
+        told.add(check);
+      }
       if (_stopping) break;
     }
     setState(() => _current = null);
+    return told;
   }
 
-  /// A tap on a row: a tested check first tells how it went, any other runs and then tells.
-  Future<void> _tapped(Check check) async {
-    var run = _results[check].outcome == Outcome.untested;
-    while (mounted) {
-      if (run) {
-        final before = _results[check];
-        await _run([check]);
-        final result = _results[check];
-        if (!mounted || result == before || result == Result.skipped || result.note.isEmpty) return;
-      }
-      run = await showResult(context, check, _results[check]);
-      if (!run) return;
-    }
+  Future<void> _tell(List<Check> checks) async {
+    if (await showResults(context, checks, _results)) await _start(checks);
   }
 
   Future<Result> _automatic(Check check) async {
@@ -168,7 +177,7 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _padded(Text(_status)),
+                  _padded(Summary(results: _results, current: _current, onWhy: _tell)),
                   _choice('Include loud tests', _plan.loud, (include) => _plan.loud = include),
                   _choice(
                     'Include tests that need your help',
@@ -180,7 +189,13 @@ class _HomePageState extends State<HomePage> {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                      child: CheckList(results: _results, plan: _plan, current: _current, onTap: _tapped),
+                      child: CheckList(
+                        results: _results,
+                        plan: _plan,
+                        current: _current,
+                        onTap: (check) =>
+                            _results[check].outcome == Outcome.untested ? _start([check]) : _tell([check]),
+                      ),
                     ),
                   ),
                 ],
@@ -196,15 +211,6 @@ class _HomePageState extends State<HomePage> {
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
     child: child,
   );
-
-  String get _status {
-    if (_current case final check?) return 'Testing: ${check.title}. Let the phone lie still.';
-    if (_results.isEmpty) return 'Lay the phone on a table, then start.';
-    return [
-      for (final outcome in Outcome.values)
-        if (_results.count(outcome) case final count when count > 0) '$count ${outcome.label.toLowerCase()}',
-    ].join(', ');
-  }
 
   Widget _choice(String title, bool value, ValueChanged<bool> onChanged) => CheckboxListTile(
     title: Text(title),
@@ -231,7 +237,7 @@ class _HomePageState extends State<HomePage> {
       if (left.isNotEmpty)
         Expanded(
           child: FilledButton(
-            onPressed: () => _run(left),
+            onPressed: () => _start(left),
             child: Text(
               left.length == all.length ? 'Start ${all.length} tests' : 'Test the rest (${left.length})',
             ),
@@ -239,7 +245,7 @@ class _HomePageState extends State<HomePage> {
         ),
       if (left.length < all.length)
         Expanded(
-          child: FilledButton.tonal(onPressed: () => _run(all), child: Text('Test again (${all.length})')),
+          child: FilledButton.tonal(onPressed: () => _start(all), child: Text('Test again (${all.length})')),
         ),
     ];
   }

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_diagnostics/src/check.dart';
 import 'package:kuhy_diagnostics/src/device.dart';
@@ -66,8 +68,16 @@ void main() {
     expectJudged(
       judgeVibration(live(9.8), live(9.8)),
       Outcome.failed,
-      'The motion sensor feels nothing. Take the phone in the hand and try again.',
+      'The phone was told to vibrate, but its motion sensor felt nothing. '
+      'If you felt nothing either, check that vibration is on in the settings. '
+      'If it is, the motor is broken.',
     );
+    // A hand that holds the phone sways it, before as well as during the vibration.
+    List<List<double>> held(double motor) => [
+      for (var i = 0; i < 100; i++) [0, sin(i / 15), 9.8 + (i.isEven ? motor : -motor)],
+    ];
+    expectJudged(judgeVibration(held(0.01), held(0.5)), Outcome.passed, 'The motion sensor feels it');
+    expect(judgeVibration(held(0.01), held(0.01)).outcome, Outcome.failed);
     expectJudged(judgeVibration(null, null), Outcome.untested, 'No motion sensor to feel it');
   });
 
@@ -96,7 +106,7 @@ void main() {
     expectJudged(
       judgeBattery(battery(charge: 1500, cycles: null)),
       Outcome.failed,
-      'Worn. Holds about 3000 of 4400 mAh (68 %), 34 °C',
+      'Worn: under 80 % of what it held when new. Holds about 3000 of 4400 mAh (68 %), 34 °C',
     );
   });
 

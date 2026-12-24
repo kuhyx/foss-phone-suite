@@ -104,28 +104,30 @@ class OutcomeIcon extends StatelessWidget {
   );
 }
 
-/// Tells how [check] ended and why. True when the user wants to test it again.
-Future<bool> showResult(BuildContext context, Check check, Result result) async =>
+/// Tells how [checks] ended and why. True when the user wants to test them again.
+Future<bool> showResults(BuildContext context, List<Check> checks, Results results) async =>
     await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.md,
             children: [
-              Text(check.title, style: Theme.of(context).textTheme.titleLarge),
-              Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  ExcludeSemantics(child: OutcomeIcon(result.outcome)),
-                  Text(result.outcome.label),
-                ],
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.md,
+                    children: [for (final check in checks) _reason(context, check, results[check])],
+                  ),
+                ),
               ),
-              if (result.note.isNotEmpty) Text(result.note),
               FilledButton.tonal(
                 onPressed: () => Navigator.of(context).pop(true),
                 child: const Text('Test again'),
@@ -136,3 +138,19 @@ Future<bool> showResult(BuildContext context, Check check, Result result) async 
       ),
     ) ??
     false;
+
+Widget _reason(BuildContext context, Check check, Result result) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  spacing: AppSpacing.xs,
+  children: [
+    Text(check.title, style: Theme.of(context).textTheme.titleMedium),
+    Row(
+      spacing: AppSpacing.sm,
+      children: [
+        ExcludeSemantics(child: OutcomeIcon(result.outcome)),
+        Text(result.outcome.label),
+      ],
+    ),
+    if (result.note.isNotEmpty) Text(result.note),
+  ],
+);
