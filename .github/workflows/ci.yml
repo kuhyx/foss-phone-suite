@@ -10,6 +10,7 @@ jobs:
   check:
     name: ${{ matrix.app }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -17,10 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+      - uses: kuhyx/utils/flutter-setup@flutter-setup-v1
         with:
           flutter-version: 3.50.3
-          channel: stable
-          cache: true
+          working-directory: ${{ matrix.app }}
 
       - run: tool/check.sh ${{ matrix.app }}
