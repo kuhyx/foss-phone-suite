@@ -17,6 +17,9 @@ void main() {
       (const Size(360, 640), 1.0),
     ]) {
       testWidgets('everything is on the screen at once: $size, letters x $letters', (tester) async {
+        // Every kind of result at once makes the longest status.
+        phone.broken['battery'] = PlatformException(code: 'failed', message: 'It is on fire');
+        phone.radios['nfc'] = 'absent';
         await open(tester);
         tester.view.physicalSize = size;
         // The bars of the system.
@@ -34,6 +37,9 @@ void main() {
         await expectAll();
         await tap(tester, 'Include tests that need your help');
         await tap(tester, 'Start 13 tests');
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+        expect(find.text('12 untested, 11 passed, 1 failed, 1 not there'), findsOne);
         await tap(tester, 'Include tests that need your help');
         expect(find.text('Test again (25)'), findsOne);
         await expectAll();
@@ -81,7 +87,7 @@ void main() {
         tester,
         Check.battery,
         Outcome.passed,
-        'Holds about 4200 of 4400 mAh (95 %), charged 120 times, 30 °C',
+        'Holds about 4200 of 4400 mAh (95 %), charged 120 times, 30\u00a0°C',
       );
       await expectResult(tester, Check.vibration, Outcome.passed, 'The motion sensor feels it');
       await expectResult(tester, Check.speakers, Outcome.passed, 'The microphone hears both');

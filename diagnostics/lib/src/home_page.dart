@@ -238,15 +238,18 @@ class _HomePageState extends State<HomePage> {
         Expanded(
           child: FilledButton(
             onPressed: () => _start(left),
-            child: Text(
+            child: _line(
               left.length == all.length ? 'Start ${all.length} tests' : 'Test the rest (${left.length})',
             ),
           ),
         ),
       if (left.length < all.length)
         Expanded(
-          child: FilledButton.tonal(onPressed: () => _start(all), child: Text('Test again (${all.length})')),
+          child: FilledButton.tonal(onPressed: () => _start(all), child: _line('Test again (${all.length})')),
         ),
     ];
   }
+
+  /// A second line would take its height from the list.
+  Widget _line(String text) => FittedBox(fit: BoxFit.scaleDown, child: Text(text));
 }

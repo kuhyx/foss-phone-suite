@@ -101,26 +101,26 @@ void main() {
     expectJudged(
       judgeBattery(battery()),
       Outcome.passed,
-      'Holds about 4200 of 4400 mAh (95 %), charged 512 times, 34 °C',
+      'Holds about 4200 of 4400 mAh (95 %), charged 512 times, 34\u00a0°C',
     );
     expectJudged(
       judgeBattery(battery(charge: 1500, cycles: null)),
       Outcome.failed,
-      'Worn: under 80 % of what it held when new. Holds about 3000 of 4400 mAh (68 %), 34 °C',
+      'Worn: under 80 % of what it held when new. Holds about 3000 of 4400 mAh (68 %), 34\u00a0°C',
     );
   });
 
   test('battery wear is not guessed from too little', () {
-    expectJudged(judgeBattery(battery(level: 10)), Outcome.passed, 'Charged 512 times, 34 °C');
-    expectJudged(judgeBattery(battery(charge: null, cycles: 1)), Outcome.passed, 'Charged once, 34 °C');
-    expectJudged(judgeBattery(battery(capacity: null, cycles: null)), Outcome.passed, '34 °C');
+    expectJudged(judgeBattery(battery(level: 10)), Outcome.passed, 'Charged 512 times, 34\u00a0°C');
+    expectJudged(judgeBattery(battery(charge: null, cycles: 1)), Outcome.passed, 'Charged once, 34\u00a0°C');
+    expectJudged(judgeBattery(battery(capacity: null, cycles: null)), Outcome.passed, '34\u00a0°C');
   });
 
   test('a battery Android calls broken fails', () {
     expectJudged(
       judgeBattery(battery(health: 'dead', charge: null, cycles: null)),
       Outcome.failed,
-      'Android says: dead. 34 °C',
+      'Android says: dead. 34\u00a0°C',
     );
   });
 

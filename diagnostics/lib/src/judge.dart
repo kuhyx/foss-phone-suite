@@ -90,7 +90,7 @@ Result judgeBattery(Battery battery) {
     if (share < _worn) problem = 'Worn: under ${(_worn * 100).round()} % of what it held when new. $problem';
   }
   if (cycles != null) facts.add(cycles == 1 ? 'charged once' : 'charged $cycles times');
-  facts.add('${battery.temperature.round()} °C');
+  facts.add('${battery.temperature.round()}\u00a0°C');
   final note = facts.join(', ');
   final text = '$problem${note[0].toUpperCase()}${note.substring(1)}';
   return problem.isEmpty ? Result.passed(text) : Result.failed(text);

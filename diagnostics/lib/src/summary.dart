@@ -22,7 +22,14 @@ class Summary extends StatelessWidget {
     ];
     return Row(
       children: [
-        Expanded(child: Text(_status)),
+        // On one line however much there is to say: the list below needs the height.
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(_status),
+          ),
+        ),
         if (failed.isNotEmpty && current == null)
           TextButton(
             style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
