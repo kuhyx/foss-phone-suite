@@ -1,8 +1,7 @@
 #!/bin/bash
 # Everything a change has to pass: format, analysis, tests, full coverage.
 #   tool/check.sh [folder...]      everything when none is named
-#   tool/check.sh phone:sms        only the tests in test/sms, which have to cover lib/sms
-#   tool/check.sh phone:-sms       all the other tests, for all the other code
+#   tool/check.sh phone:sms        only the tests and the coverage of the part "sms" in phone/parts.txt
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
@@ -10,14 +9,22 @@ root=$PWD
 
 # The analysis and the tests take most of the time and do not need each other.
 # The analysis gets a cache of its own: the one all projects share grows so big
-# that reading it takes longer than the work it saves.
+# that reading it takes longer than the work it saves. On GitHub the shared one
+# comes prepared with the setup and holds just the packages.
 check() {
-    local part=$1 analysis failed=0 folder sources=()
+    local part=$1 analysis failed=0 folder sources=() cache=(--cache="$PWD/build/analysis")
+    [[ -z ${GITHUB_ACTIONS:-} ]] || cache=()
     for folder in lib site test; do [[ ! -d $folder ]] || sources+=("$folder"); done
-    flutter pub get >/dev/null
-    dart format --output=none --set-exit-if-changed "${sources[@]}"
+    # Without --offline it asks for newer versions of every package first.
+    flutter pub get --offline >/dev/null 2>&1 || flutter pub get >/dev/null
     analysis=$(mktemp)
-    dart analyze --fatal-infos --cache="$PWD/build/analysis" "${sources[@]}" >"$analysis" 2>&1 &
+    # Of an app in parts, the last part does it for all of them.
+    if [[ -z $part || $part == rest ]]; then
+        dart format --output=none --set-exit-if-changed "${sources[@]}"
+        dart analyze --fatal-infos "${cache[@]}" "${sources[@]}" >"$analysis" 2>&1 &
+    else
+        true &
+    fi
     # packages/suite_site only talks to the browser, which a test does not have.
     if [[ -d test ]]; then
         dart "$root/tool/one_test.dart" "$part"

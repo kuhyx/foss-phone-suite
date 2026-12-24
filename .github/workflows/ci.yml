@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # phone is by far the biggest: its messages and the rest of it are checked side by side.
-        app: [camera, recorder, 'phone:sms', 'phone:-sms', clock, calculator, files, diagnostics, packages/suite_kit, packages/suite_site]
+        # phone is by far the biggest: its parts (phone/parts.txt) are checked side by side.
+        app: ['phone:chat', 'phone:sms', 'phone:contacts', 'phone:rest', camera, recorder, clock, calculator, files, diagnostics, packages/suite_kit, packages/suite_site]
     steps:
       - uses: actions/checkout@v4
 
@@ -30,34 +30,29 @@ jobs:
           folder=${APP%%:*}
           {
             echo "folder=$folder"
-            echo "prefix=checked-$FLUTTER-$APP-"
-            echo "hash=$(git rev-parse "HEAD:$folder" HEAD:packages HEAD:tool HEAD:.github | sha1sum | cut -c1-40)"
+            echo "key=passed-$FLUTTER-$APP-$(git rev-parse "HEAD:$folder" HEAD:packages HEAD:tool HEAD:.github | sha1sum | cut -c1-40)"
           } >>"$GITHUB_OUTPUT"
 
-      # Saved only after a pass. From an older pass come the caches of the compiler and the analysis;
-      # both compare the sources themselves, so an old one costs time and never a wrong result.
+      # Only a note that it passed. The compiler and the analysis start warm from the Flutter
+      # image, and saving what they add here takes longer than doing it again.
       - id: passed
         uses: actions/cache/restore@v4
         with:
-          path: |
-            ${{ steps.content.outputs.folder }}/build/test_cache
-            ${{ steps.content.outputs.folder }}/build/analysis
-          key: ${{ steps.content.outputs.prefix }}${{ steps.content.outputs.hash }}
-          restore-keys: ${{ steps.content.outputs.prefix }}
+          path: passed
+          key: ${{ steps.content.outputs.key }}
+          lookup-only: true
 
-      - uses: kuhyx/utils/flutter-setup@flutter-setup-v1
+      - uses: kuhyx/utils/flutter-setup@flutter-setup-v2
         if: steps.passed.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         with:
           flutter-version: ${{ env.FLUTTER }}
           working-directory: ${{ steps.content.outputs.folder }}
 
-      - run: tool/check.sh "$APP"
+      - run: tool/check.sh "$APP" && touch passed
         if: steps.passed.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
 
       - uses: actions/cache/save@v4
         if: steps.passed.outputs.cache-hit != 'true'
         with:
-          path: |
-            ${{ steps.content.outputs.folder }}/build/test_cache
-            ${{ steps.content.outputs.folder }}/build/analysis
-          key: ${{ steps.content.outputs.prefix }}${{ steps.content.outputs.hash }}
+          path: passed
+          key: ${{ steps.content.outputs.key }}

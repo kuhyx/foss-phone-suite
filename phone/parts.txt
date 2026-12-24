@@ -1,0 +1,7 @@
+# The parts of this app that GitHub checks side by side, each with its tests and full coverage of its
+# own code (tool/check.sh phone:chat). A file of lib or test belongs to the first part one of whose
+# beginnings it has, and all that is left to the last one.
+chat sms/conversation sms/bubble sms/open sms/picture sms/attachment sms/actions_sheet sms/delete_thread sms/message_actions sms/message_details sms/message_menu sms/message_text
+sms sms/
+contacts contacts/
+rest

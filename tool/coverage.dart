@@ -7,7 +7,7 @@ import 'part.dart';
 /// Files no test imports are missing from the report, so they count as gaps.
 /// A file of nothing but exports has no line to run and does not count.
 void main(List<String> args) {
-  final part = Part(args.firstOrNull);
+  final part = Part(args.firstOrNull ?? '');
   final gaps = <String>[];
   final seen = <String>{};
   var file = '';
