@@ -119,29 +119,26 @@ class _HomePageState extends State<HomePage> {
       maxHeight: MediaQuery.sizeOf(context).height * 0.4,
     ),
     child: SingleChildScrollView(
-      child: Card(
+      child: AppCard(
         margin: const EdgeInsets.all(AppSpacing.sm),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Make Phone your default phone app to get its call screen, '
-                'block numbers and see missed calls.',
-              ),
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(onPressed: _dismiss, child: const Text('Not now')),
-                  FilledButton(
-                    onPressed: _becomeDefault,
-                    child: const Text('Set as default'),
-                  ),
-                ],
-              ),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Make Phone your default phone app to get its call screen, '
+              'block numbers and see missed calls.',
+            ),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              children: [
+                TextButton(onPressed: _dismiss, child: const Text('Not now')),
+                FilledButton(
+                  onPressed: _becomeDefault,
+                  child: const Text('Set as default'),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     ),

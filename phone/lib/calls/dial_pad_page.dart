@@ -124,8 +124,12 @@ class _DialPadPageState extends State<DialPadPage> {
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp('[0-9+*#,; ()-]')),
           ],
+          // one-look: the number is what the dialler shows, not a form field
           decoration: const InputDecoration(
             border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            filled: false,
             hintText: 'Number',
           ),
           onSubmitted: _call,
@@ -143,18 +147,18 @@ class _DialPadPageState extends State<DialPadPage> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             const SizedBox(width: 48),
-            FloatingActionButton(
+            IconButton.filled(
               tooltip: 'Call',
+              style: AppButton.filled(AppButtonTone.success)
+                  .merge(AppButton.big),
               onPressed: () => _call(_number.text),
-              child: const Icon(Icons.call),
+              icon: const Icon(Icons.call),
             ),
-            GestureDetector(
+            IconButton(
+              // No tooltip: its long press would win over erasing everything.
+              icon: const Icon(Icons.backspace, semanticLabel: 'Erase'),
+              onPressed: _erase,
               onLongPress: _number.clear,
-              child: IconButton(
-                // No tooltip on the button: its long press would win.
-                icon: const Icon(Icons.backspace, semanticLabel: 'Erase'),
-                onPressed: _erase,
-              ),
             ),
           ],
         ),

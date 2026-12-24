@@ -69,8 +69,10 @@ class FieldEditor extends StatelessWidget {
           alignment: Alignment.centerLeft,
           // As wide as the label, but never wider than the screen.
           child: IntrinsicWidth(
-            child: DropdownButton<int>(
-              value: input.type,
+            child: DropdownButtonFormField<int>(
+              // A removed row's choice must not pass to the row below it.
+              key: ObjectKey(input),
+              initialValue: input.type,
               isExpanded: true,
               items: [
                 for (final MapEntry(:key, :value) in kind.types.entries)

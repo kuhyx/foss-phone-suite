@@ -192,7 +192,8 @@ class _CallScreenState extends State<CallScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (other != null)
-                    Card(
+                    AppCard(
+                      padding: EdgeInsets.zero,
                       child: ListTile(
                         title: Text(_name(other)),
                         subtitle: Text(_status[other.status]!),

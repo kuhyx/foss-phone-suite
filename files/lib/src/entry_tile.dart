@@ -39,19 +39,18 @@ class EntryTile extends StatelessWidget {
         onLongPress: onLongPress,
       );
     }
-    return InkWell(
+    return AppCard(
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        child: Column(
-          children: [
-            Expanded(
-              child: SizedBox(width: double.infinity, child: _picture(context, 130)),
-            ),
-            Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ],
-        ),
+      selected: selected,
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      child: Column(
+        children: [
+          Expanded(
+            child: SizedBox(width: double.infinity, child: _picture(context, 130)),
+          ),
+          Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
       ),
     );
   }

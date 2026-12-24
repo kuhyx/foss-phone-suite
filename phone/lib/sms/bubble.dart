@@ -56,6 +56,7 @@ class Bubble extends StatelessWidget {
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(sender, style: theme.textTheme.labelLarge),
                 ),
+              // one-look: the fill says who sent the message
               Material(
                 color: mine
                     ? colors.primaryContainer
@@ -67,6 +68,7 @@ class Bubble extends StatelessWidget {
                       ? BorderSide(color: colors.primary, width: 2)
                       : BorderSide.none,
                 ),
+                // one-look: a long press on the bubble, which is not a button
                 child: InkWell(
                   onLongPress: () => actions.openMenu(message),
                   child: Padding(
@@ -98,10 +100,6 @@ class Bubble extends StatelessWidget {
               ),
               if (failed)
                 OutlinedButton(
-                  // The accent colour is too pale for text on the page.
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colors.onSurface,
-                  ),
                   onPressed: () => actions.retry(message),
                   child: const Text('Try again'),
                 ),

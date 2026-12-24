@@ -79,10 +79,6 @@ class MmsNote extends StatelessWidget {
                 Tooltip(
                   message: 'Get this message from the network',
                   child: OutlinedButton(
-                    // The accent colour is too pale for text on a bubble.
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: theme.colorScheme.onSurface,
-                    ),
                     onPressed: onDownload,
                     child: Text(action),
                   ),

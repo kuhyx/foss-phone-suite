@@ -56,32 +56,23 @@ class CheckList extends StatelessWidget {
 
   Widget _row(BuildContext context, Check check) {
     final color = plan.includes(check) ? null : Theme.of(context).disabledColor;
-    return MergeSemantics(
-      child: InkWell(
-        key: ValueKey(check),
-        onTap: current == null ? () => onTap(check) : null,
-        borderRadius: BorderRadius.circular(AppSpacing.sm),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-          child: Row(
-            spacing: AppSpacing.sm,
-            children: [
-              Icon(check.icon, size: 20, color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(check.title, style: TextStyle(color: color)),
-                ),
-              ),
-              if (check == current)
-                const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              else
-                OutcomeIcon(results[check].outcome),
-            ],
-          ),
-        ),
+    // The rows share the height of the screen, so each may be lower than usual.
+    return ListTile(
+      key: ValueKey(check),
+      onTap: current == null ? () => onTap(check) : null,
+      minTileHeight: 0,
+      minVerticalPadding: 0,
+      horizontalTitleGap: AppSpacing.sm,
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      leading: Icon(check.icon, size: 20, color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(check.title, style: TextStyle(color: color)),
       ),
+      trailing: check == current
+          ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          : OutcomeIcon(results[check].outcome),
     );
   }
 }
@@ -128,10 +119,7 @@ Future<bool> showResults(BuildContext context, List<Check> checks, Results resul
                   ),
                 ),
               ),
-              FilledButton.tonal(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Test again'),
-              ),
+              FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Test again')),
             ],
           ),
         ),

@@ -31,11 +31,7 @@ class Summary extends StatelessWidget {
           ),
         ),
         if (failed.isNotEmpty && current == null)
-          TextButton(
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-            onPressed: () => onWhy(failed),
-            child: const Text('Why failed?'),
-          ),
+          TextButton(onPressed: () => onWhy(failed), child: const Text('Why failed?')),
       ],
     );
   }

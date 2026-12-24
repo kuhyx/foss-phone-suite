@@ -37,7 +37,6 @@ class RingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final button = FilledButton.styleFrom(minimumSize: const Size.fromHeight(72), textStyle: text.titleLarge);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -56,15 +55,19 @@ class RingPage extends StatelessWidget {
               ),
               Text(ring.label, style: text.titleMedium, textAlign: TextAlign.center, maxLines: 4),
               const Spacer(),
-              FilledButton.tonal(
-                style: button.copyWith(
-                  foregroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.onSurface),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  style: AppButton.big,
+                  onPressed: channel.later,
+                  child: Text(ring.isTimer ? '+1 minute' : 'Snooze ${ring.snoozeMinutes} min'),
                 ),
-                onPressed: channel.later,
-                child: Text(ring.isTimer ? '+1 minute' : 'Snooze ${ring.snoozeMinutes} min'),
               ),
               const SizedBox(height: AppSpacing.md),
-              FilledButton(style: button, onPressed: channel.stop, child: const Text('Stop')),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(style: AppButton.big, onPressed: channel.stop, child: const Text('Stop')),
+              ),
             ],
           ),
         ),

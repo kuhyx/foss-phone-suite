@@ -17,8 +17,8 @@ class TopControls extends StatelessWidget {
     String tooltip,
     VoidCallback? onPressed, {
     bool on = false,
-  }) => IconButton(
-    icon: Icon(icon, color: on ? AppPalette.accent : Colors.white),
+  }) => (on ? IconButton.filled : IconButton.new)(
+    icon: Icon(icon),
     tooltip: tooltip,
     onPressed: onPressed,
   );
@@ -45,10 +45,7 @@ class TopControls extends StatelessWidget {
         child: Center(
           widthFactor: 1,
           heightFactor: 1,
-          child: Text(
-            label(value),
-            style: const TextStyle(color: Colors.white),
-          ),
+          child: Text(label(value)),
         ),
       ),
     ),

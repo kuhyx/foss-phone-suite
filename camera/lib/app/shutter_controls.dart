@@ -24,19 +24,10 @@ class ShutterControls extends StatelessWidget {
   Widget _side(Widget button) =>
       SizedBox.square(dimension: 64, child: Center(child: button));
 
-  Widget _mode(CaptureMode mode, String label) => TextButton(
-    onPressed: model.recording ? null : () => unawaited(model.setMode(mode)),
-    style: TextButton.styleFrom(
-      foregroundColor: model.mode == mode ? AppPalette.accent : Colors.white,
-    ),
-    child: Text(label),
-  );
-
   Widget _thumbnail() {
     if (model.recording) {
       return IconButton(
         iconSize: AppSpacing.xl,
-        color: Colors.white,
         tooltip: model.pausedRecording ? 'Resume' : 'Pause',
         icon: Icon(model.pausedRecording ? Icons.play_arrow : Icons.pause),
         onPressed: model.togglePause,
@@ -45,7 +36,6 @@ class ShutterControls extends StatelessWidget {
     final latest = model.latest;
     if (model.forResult) {
       return IconButton(
-        color: Colors.white,
         tooltip: 'Cancel',
         icon: const Icon(Icons.close),
         onPressed: () => unawaited(model.cancelCapture()),
@@ -71,8 +61,9 @@ class ShutterControls extends StatelessWidget {
           ? 'Stop recording'
           : 'Start recording',
       iconSize: 72,
-      color: video ? AppPalette.danger : Colors.white,
-      disabledColor: Colors.white38,
+      style: AppButton.tinted(
+        video ? AppButtonTone.danger : AppButtonTone.onImage,
+      ),
       onPressed: model.info == null ? null : () => unawaited(model.shutter()),
       icon: model.busy && !video
           ? const SizedBox.square(
@@ -94,7 +85,6 @@ class ShutterControls extends StatelessWidget {
     final switcher = model.info?.canSwitch ?? false
         ? IconButton(
             iconSize: AppSpacing.xl,
-            color: Colors.white,
             tooltip: 'Switch camera',
             icon: const Icon(Icons.cameraswitch),
             onPressed: model.recording
@@ -102,10 +92,18 @@ class ShutterControls extends StatelessWidget {
                 : () => unawaited(model.switchFacing()),
           )
         : const SizedBox();
-    final modes = [
-      _mode(CaptureMode.photo, 'Photo'),
-      _mode(CaptureMode.video, 'Video'),
-    ];
+    final modes = SegmentedButton<CaptureMode>(
+      showSelectedIcon: false,
+      direction: vertical ? Axis.vertical : Axis.horizontal,
+      segments: const [
+        ButtonSegment(value: CaptureMode.photo, label: Text('Photo')),
+        ButtonSegment(value: CaptureMode.video, label: Text('Video')),
+      ],
+      selected: {model.mode},
+      onSelectionChanged: model.recording
+          ? null
+          : (picked) => unawaited(model.setMode(picked.single)),
+    );
     if (vertical) {
       return SizedBox(
         width: 112,
@@ -117,8 +115,7 @@ class ShutterControls extends StatelessWidget {
                 _side(switcher),
                 _shutter(),
                 _side(_thumbnail()),
-                for (final mode in modes)
-                  FittedBox(fit: BoxFit.scaleDown, child: mode),
+                FittedBox(fit: BoxFit.scaleDown, child: modes),
               ],
             ),
           ),
@@ -127,7 +124,7 @@ class ShutterControls extends StatelessWidget {
     }
     return Column(
       children: [
-        Wrap(alignment: WrapAlignment.center, children: modes),
+        modes,
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: Row(

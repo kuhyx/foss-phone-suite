@@ -57,36 +57,33 @@ class RoleNote extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     top: false,
     bottom: false,
-    child: Card(
+    child: AppCard(
       margin: const EdgeInsets.all(AppSpacing.sm),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'Phone can only show your messages. Make it your default '
-              'messages app to send, receive and delete them here.',
-            ),
-            OverflowBar(
-              alignment: MainAxisAlignment.end,
-              spacing: AppSpacing.sm,
-              overflowAlignment: OverflowBarAlignment.end,
-              children: [
-                if (onOther != null)
-                  TextButton(
-                    onPressed: onOther,
-                    child: const Text('Open in other app'),
-                  ),
-                if (sms.access.refused) _OpenSettings(sms),
-                FilledButton(
-                  onPressed: sms.becomeDefault,
-                  child: const Text('Set as default'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Phone can only show your messages. Make it your default '
+            'messages app to send, receive and delete them here.',
+          ),
+          OverflowBar(
+            alignment: MainAxisAlignment.end,
+            spacing: AppSpacing.sm,
+            overflowAlignment: OverflowBarAlignment.end,
+            children: [
+              if (onOther != null)
+                TextButton(
+                  onPressed: onOther,
+                  child: const Text('Open in other app'),
                 ),
-              ],
-            ),
-          ],
-        ),
+              if (sms.access.refused) _OpenSettings(sms),
+              FilledButton(
+                onPressed: sms.becomeDefault,
+                child: const Text('Set as default'),
+              ),
+            ],
+          ),
+        ],
       ),
     ),
   );

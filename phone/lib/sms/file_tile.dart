@@ -54,30 +54,34 @@ class _FileTileState extends State<FileTile> {
   @override
   Widget build(BuildContext context) {
     final picture = _picture;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: widget.height,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (picture == null)
-              _name()
-            else
-              Image.memory(
-                picture,
-                width: widget.height,
-                height: widget.height,
-                fit: BoxFit.cover,
-                semanticLabel: _info.name,
-                errorBuilder: (_, _, _) => _name(),
+    return AppCard(
+      padding: EdgeInsets.zero,
+      // The picture reaches the card's corners.
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: SizedBox(
+          height: widget.height,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (picture == null)
+                _name()
+              else
+                Image.memory(
+                  picture,
+                  width: widget.height,
+                  height: widget.height,
+                  fit: BoxFit.cover,
+                  semanticLabel: _info.name,
+                  errorBuilder: (_, _, _) => _name(),
+                ),
+              IconButton(
+                tooltip: 'Remove ${_info.name}',
+                onPressed: widget.onRemove,
+                icon: const Icon(Icons.close),
               ),
-            IconButton(
-              tooltip: 'Remove ${_info.name}',
-              onPressed: widget.onRemove,
-              icon: const Icon(Icons.close),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

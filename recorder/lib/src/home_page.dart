@@ -221,7 +221,7 @@ class _HomePageState extends State<HomePage> {
     leading: BackButton(onPressed: () => setState(() => _query = null)),
     title: TextField(
       autofocus: true,
-      decoration: const InputDecoration(hintText: 'Search recordings', border: InputBorder.none),
+      decoration: const InputDecoration(hintText: 'Search recordings'),
       onChanged: (query) => setState(() => _query = query),
     ),
   );
@@ -254,8 +254,8 @@ class _HomePageState extends State<HomePage> {
 
   Widget _panel() {
     final recording = _record.phase != RecordPhase.idle;
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainer,
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: SafeArea(
         top: false,
         child: SizedBox(
@@ -286,9 +286,8 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: IconButton.filled(
                     tooltip: 'Record',
-                    iconSize: 48,
-                    style: IconButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-                    icon: Icon(Icons.mic, color: Theme.of(context).colorScheme.onError),
+                    style: AppButton.filled(AppButtonTone.danger).merge(AppButton.big),
+                    icon: const Icon(Icons.mic),
                     onPressed: _start,
                   ),
                 ),

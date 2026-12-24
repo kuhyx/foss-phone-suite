@@ -74,7 +74,7 @@ class TickPage extends StatelessWidget {
         ],
       ),
       actions: [
-        FilledButton.tonal(
+        OutlinedButton(
           onPressed: () => context.leave(Result.failed('Not seen: ${missing.join(', ').toLowerCase()}')),
           child: const Text('It does not work'),
         ),
@@ -101,7 +101,7 @@ class Verdict extends StatelessWidget {
       Row(
         children: [
           Expanded(
-            child: FilledButton.tonal(
+            child: OutlinedButton(
               onPressed: () => context.leave(Result.failed(failed)),
               child: const Text('No'),
             ),

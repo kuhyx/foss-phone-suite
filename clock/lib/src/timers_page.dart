@@ -66,48 +66,45 @@ class TimersPage extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final length = lengthText(timer.length);
     final name = timer.label.isEmpty ? length : timer.label;
-    return Card(
+    return AppCard(
       key: ValueKey(timer.id),
       margin: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(timer.label.isEmpty ? length : '$name · $length')),
-                IconButton(
-                  tooltip: 'Delete $name',
-                  icon: const Icon(Icons.close),
-                  onPressed: () => channel.deleteTimer(timer.id),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(timer.label.isEmpty ? length : '$name · $length')),
+              IconButton(
+                tooltip: 'Delete $name',
+                icon: const Icon(Icons.close),
+                onPressed: () => channel.deleteTimer(timer.id),
+              ),
+            ],
+          ),
+          Text(timer.done ? 'Done' : formatDuration(wholeSeconds(left)), style: text.displayMedium),
+          const SizedBox(height: AppSpacing.sm),
+          LinearProgressIndicator(
+            // One that was given more time than its length starts from a full bar.
+            value: (left.inMilliseconds / timer.length.inMilliseconds).clamp(0, 1),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              if (timer.running)
+                FilledButton(onPressed: () => channel.pauseTimer(timer.id), child: const Text('Pause'))
+              else
+                FilledButton(
+                  onPressed: () => channel.resumeTimer(timer.id),
+                  child: Text(timer.done || timer.fresh ? 'Start' : 'Resume'),
                 ),
-              ],
-            ),
-            Text(timer.done ? 'Done' : formatDuration(wholeSeconds(left)), style: text.displayMedium),
-            const SizedBox(height: AppSpacing.sm),
-            LinearProgressIndicator(
-              // One that was given more time than its length starts from a full bar.
-              value: (left.inMilliseconds / timer.length.inMilliseconds).clamp(0, 1),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                if (timer.running)
-                  FilledButton(onPressed: () => channel.pauseTimer(timer.id), child: const Text('Pause'))
-                else
-                  FilledButton(
-                    onPressed: () => channel.resumeTimer(timer.id),
-                    child: Text(timer.done || timer.fresh ? 'Start' : 'Resume'),
-                  ),
-                OutlinedButton(onPressed: () => channel.extendTimer(timer.id), child: const Text('+1 min')),
-                if (!timer.fresh)
-                  OutlinedButton(onPressed: () => channel.resetTimer(timer.id), child: const Text('Reset')),
-              ],
-            ),
-          ],
-        ),
+              OutlinedButton(onPressed: () => channel.extendTimer(timer.id), child: const Text('+1 min')),
+              if (!timer.fresh)
+                OutlinedButton(onPressed: () => channel.resetTimer(timer.id), child: const Text('Reset')),
+            ],
+          ),
+        ],
       ),
     );
   }

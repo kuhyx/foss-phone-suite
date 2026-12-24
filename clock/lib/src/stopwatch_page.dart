@@ -44,7 +44,7 @@ class StopwatchPage extends StatelessWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                      style: AppButton.big,
                       onPressed: started ? (running ? model.lap : model.reset) : null,
                       child: Text(running ? 'Lap' : 'Reset'),
                     ),
@@ -52,7 +52,7 @@ class StopwatchPage extends StatelessWidget {
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                      style: AppButton.big,
                       onPressed: running ? model.pause : model.start,
                       child: Text(running ? 'Pause' : (started ? 'Resume' : 'Start')),
                     ),

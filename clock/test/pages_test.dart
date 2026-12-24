@@ -7,7 +7,7 @@ void main() {
   late FakePhone phone;
   setUp(() => phone = FakePhone());
 
-  Finder keypad(String text) => find.widgetWithText(TextButton, text);
+  Finder keypad(String text) => find.widgetWithText(OutlinedButton, text);
   FilledButton filled(WidgetTester tester) => tester.widget(find.bySubtype<FilledButton>());
 
   testClock('sets a timer on the keypad', (tester) async {

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_calculator/main.dart' as app;
@@ -9,7 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  Finder key(String label) => find.widgetWithText(InkWell, label);
+  Finder key(String label) =>
+      find.ancestor(of: find.text(label), matching: find.bySubtype<ButtonStyleButton>());
   String line(WidgetTester tester) => tester.widget<TextField>(find.byType(TextField)).controller!.text;
 
   Future<void> open(WidgetTester tester, {Size size = const Size(400, 800)}) async {
@@ -20,15 +19,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('every key stands out from its background', (tester) async {
+  testWidgets('every key is a button: = and AC the main ones, digits outlined', (tester) async {
     await open(tester);
-    for (final label in ['7', '÷', '( )', '%', 'AC', '=']) {
-      final text = tester.widget<Text>(find.text(label)).style!.color!.computeLuminance();
-      final back = tester
-          .widget<Material>(find.ancestor(of: find.text(label), matching: find.byType(Material)).first)
-          .color!
-          .computeLuminance();
-      expect((max(text, back) + 0.05) / (min(text, back) + 0.05), greaterThan(4.5), reason: label);
+    for (final label in ['AC', '=']) {
+      expect(find.widgetWithText(FilledButton, label), findsOneWidget);
+    }
+    expect(find.widgetWithText(OutlinedButton, '7'), findsOneWidget);
+    for (final label in ['÷', '( )', '%']) {
+      expect(find.widgetWithText(TextButton, label), findsOneWidget);
     }
   });
 

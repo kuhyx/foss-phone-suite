@@ -52,12 +52,13 @@ class AccessCard extends StatelessWidget {
     listenable: access,
     builder: (_, _) => switch (access.problem) {
       null => const SizedBox.shrink(),
-      final problem => Card(
-        margin: const EdgeInsets.all(AppSpacing.md),
-        child: ListTile(
-          leading: const Icon(Icons.warning_amber),
-          title: Text(problem.text),
-          trailing: TextButton(onPressed: problem.mend, child: const Text('Allow')),
+      final problem => Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: AppBanner(
+          problem.text,
+          tone: AppPillTone.warning,
+          icon: Icons.warning_amber,
+          action: TextButton(onPressed: problem.mend, child: const Text('Allow')),
         ),
       ),
     },

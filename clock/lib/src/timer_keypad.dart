@@ -76,11 +76,13 @@ class _TimerKeypadState extends State<TimerKeypad> {
                 decoration: const InputDecoration(labelText: 'Label'),
               ),
               const SizedBox(height: AppSpacing.md),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                onPressed: started ? () => widget.onStart(_length, _label.text.trim()) : null,
-                icon: const Icon(Icons.play_arrow),
-                label: Text(started ? 'Start ${lengthText(_length)}' : 'Start'),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: started ? () => widget.onStart(_length, _label.text.trim()) : null,
+                  icon: const Icon(Icons.play_arrow),
+                  label: Text(started ? 'Start ${lengthText(_length)}' : 'Start'),
+                ),
               ),
             ],
           ),
@@ -90,11 +92,12 @@ class _TimerKeypadState extends State<TimerKeypad> {
   }
 
   Widget _key(String digits) => Expanded(
-    child: SizedBox(
+    child: Container(
       height: 64,
-      child: TextButton(
+      padding: const EdgeInsets.all(AppSpacing.xs / 2),
+      child: OutlinedButton(
         onPressed: () => _type(digits),
-        child: Text(digits, style: Theme.of(context).textTheme.headlineMedium),
+        child: Text(digits, style: const TextStyle(fontSize: AppTextSize.title)),
       ),
     ),
   );

@@ -131,12 +131,14 @@ class _AlarmEditorState extends State<AlarmEditor> {
         ListTile(
           leading: const Icon(Icons.snooze),
           title: const Text('Snooze for'),
-          trailing: DropdownButton(
-            value: _snooze,
-            items: [
-              for (final minutes in _snoozes) DropdownMenuItem(value: minutes, child: Text('$minutes min')),
-            ],
-            onChanged: (minutes) => setState(() => _snooze = minutes!),
+          trailing: IntrinsicWidth(
+            child: DropdownButtonFormField(
+              initialValue: _snooze,
+              items: [
+                for (final minutes in _snoozes) DropdownMenuItem(value: minutes, child: Text('$minutes min')),
+              ],
+              onChanged: (minutes) => setState(() => _snooze = minutes!),
+            ),
           ),
         ),
       ],

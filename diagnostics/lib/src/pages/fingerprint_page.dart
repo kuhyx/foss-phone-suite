@@ -38,7 +38,7 @@ class _FingerprintPageState extends State<FingerprintPage> {
     check: Check.fingerprint,
     body: Center(child: Icon(Check.fingerprint.icon, size: AppSpacing.xxl * 2)),
     actions: [
-      FilledButton.tonal(
+      OutlinedButton(
         onPressed: () => context.leave(const Result.failed('Does not know the finger')),
         child: const Text('It does not work'),
       ),

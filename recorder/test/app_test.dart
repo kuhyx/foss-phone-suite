@@ -167,7 +167,7 @@ void main() {
     await tap(tester, find.text('Cancel'));
     expect(calls.last.method, isNot('discard'));
     await tap(tester, find.byTooltip('Discard'));
-    await tap(tester, find.widgetWithText(TextButton, 'Discard'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Discard'));
     expect(calls.last.method, 'discard');
     await recording(tester, 'idle', error: 'busy');
     expect(find.text('Not recorded: busy'), findsOneWidget);

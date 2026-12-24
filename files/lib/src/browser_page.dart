@@ -313,7 +313,7 @@ class _BrowserPageState extends State<BrowserPage> {
         ? TextField(
             controller: _query,
             autofocus: true,
-            decoration: const InputDecoration(hintText: 'File or folder name', border: InputBorder.none),
+            decoration: const InputDecoration(hintText: 'File or folder name'),
             onChanged: (_) {
               // A flat list is already here in full; a folder's subfolders still have to be searched.
               if (_folder == null && !widget.source._isSearch) return setState(() {});

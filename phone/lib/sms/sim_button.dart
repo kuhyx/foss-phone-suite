@@ -22,7 +22,6 @@ class SimButton extends StatelessWidget {
   Widget build(BuildContext context) => PopupMenuButton<int>(
     tooltip: 'Choose the SIM',
     requestFocus: false,
-    initialValue: chosen.id,
     onSelected: onChosen,
     itemBuilder: (_) => [
       for (final sim in sims)

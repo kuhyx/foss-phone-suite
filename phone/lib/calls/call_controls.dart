@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/calls/call_state.dart';
 import 'package:suite_phone/calls/key_pad.dart';
 
-/// A round button with its name underneath.
+/// A large button with its name underneath: hit without looking.
 class CallButton extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.color,
+    this.tone,
     this.selected = false,
     super.key,
   });
@@ -19,8 +19,28 @@ class CallButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
-  final Color? color;
+  final AppButtonTone? tone;
   final bool selected;
+
+  Widget _button() {
+    final tone = this.tone;
+    if (tone != null) {
+      return IconButton.filled(
+        tooltip: label,
+        style: AppButton.filled(tone).merge(AppButton.big),
+        onPressed: onPressed,
+        icon: Icon(icon),
+      );
+    }
+    final button = selected ? IconButton.filled : IconButton.new;
+    return button(
+      tooltip: label,
+      style: AppButton.big,
+      isSelected: selected,
+      onPressed: onPressed,
+      icon: Icon(icon),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -28,20 +48,7 @@ class CallButton extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton.filledTonal(
-          tooltip: label,
-          iconSize: AppSpacing.xl,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          isSelected: selected,
-          style: color == null
-              ? null
-              : IconButton.styleFrom(
-                  backgroundColor: color,
-                  foregroundColor: AppPalette.onFill,
-                ),
-          onPressed: onPressed,
-          icon: Icon(icon),
-        ),
+        _button(),
         ExcludeSemantics(child: Text(label, textAlign: TextAlign.center)),
       ],
     ),
@@ -81,13 +88,13 @@ class RingingControls extends StatelessWidget {
           CallButton(
             icon: Icons.call_end,
             label: 'Decline',
-            color: AppPalette.danger,
+            tone: AppButtonTone.danger,
             onPressed: onDecline,
           ),
           CallButton(
             icon: Icons.call,
             label: holds ? 'Hold and answer' : 'Answer',
-            color: AppPalette.success,
+            tone: AppButtonTone.success,
             onPressed: onAnswer,
           ),
         ],
@@ -180,27 +187,24 @@ class _OngoingControlsState extends State<OngoingControls> {
     ],
   );
 
-  Widget _postDial() => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        children: [
-          Text('Send ${_call.postDial} now?'),
-          Wrap(
-            children: [
-              for (final (label, send) in [
-                ('Do not send', false),
-                ('Send', true),
-              ])
-                TextButton(
-                  onPressed: () =>
-                      widget.onAction('postDial', {'id': _call.id, 'on': send}),
-                  child: Text(label),
-                ),
-            ],
-          ),
-        ],
-      ),
+  Widget _postDial() => AppCard(
+    child: Column(
+      children: [
+        Text('Send ${_call.postDial} now?'),
+        Wrap(
+          children: [
+            for (final (label, send) in [
+              ('Do not send', false),
+              ('Send', true),
+            ])
+              TextButton(
+                onPressed: () =>
+                    widget.onAction('postDial', {'id': _call.id, 'on': send}),
+                child: Text(label),
+              ),
+          ],
+        ),
+      ],
     ),
   );
 
@@ -277,7 +281,7 @@ class _OngoingControlsState extends State<OngoingControls> {
             CallButton(
               icon: Icons.call_end,
               label: 'End call',
-              color: AppPalette.danger,
+              tone: AppButtonTone.danger,
               onPressed: () => widget.onAction('hangUp', {'id': _call.id}),
             ),
           ],

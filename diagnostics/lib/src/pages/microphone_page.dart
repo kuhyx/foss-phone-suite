@@ -64,7 +64,10 @@ class _MicrophonePageState extends State<MicrophonePage> {
       if (_busy == null) ...[
         if (_played) const Verdict(question: 'Did you hear yourself clearly?', failed: 'Not heard clearly'),
         const SizedBox(height: AppSpacing.sm),
-        FilledButton.tonal(onPressed: _start, child: Text(_played ? 'Again' : 'Start')),
+        if (_played)
+          OutlinedButton(onPressed: _start, child: const Text('Again'))
+        else
+          FilledButton(onPressed: _start, child: const Text('Start')),
       ],
     ],
   );

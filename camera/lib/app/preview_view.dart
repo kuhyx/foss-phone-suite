@@ -209,13 +209,11 @@ class _PreviewViewState extends State<PreviewView> {
         alignment: WrapAlignment.center,
         children: [
           for (final step in steps)
-            FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.black54,
-                foregroundColor: step == active
-                    ? AppPalette.accent
-                    : Colors.white,
-              ),
+            FilledButton(
+              // The one in use is gold; the rest sit on the live picture.
+              style: step == active
+                  ? null
+                  : AppButton.filled(AppButtonTone.onImage),
               onPressed: () => model.zoomTo(step),
               child: Text(text(step == active ? model.zoom : step)),
             ),
@@ -224,37 +222,35 @@ class _PreviewViewState extends State<PreviewView> {
     );
   }
 
-  Widget _qrCard() => Card(
+  Widget _qrCard() => AppCard(
     margin: const EdgeInsets.all(AppSpacing.sm),
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(model.qr!, maxLines: 4, overflow: TextOverflow.ellipsis),
-          Wrap(
-            alignment: WrapAlignment.end,
-            children: [
-              if (model.qrOpens)
-                TextButton(
-                  onPressed: () => unawaited(model.openQr()),
-                  child: const Text('Open'),
-                ),
+    padding: const EdgeInsets.all(AppSpacing.sm),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(model.qr!, maxLines: 4, overflow: TextOverflow.ellipsis),
+        Wrap(
+          alignment: WrapAlignment.end,
+          children: [
+            if (model.qrOpens)
               TextButton(
-                onPressed: () {
-                  unawaited(Clipboard.setData(ClipboardData(text: model.qr!)));
-                  showToast(context, 'Copied');
-                },
-                child: const Text('Copy'),
+                onPressed: () => unawaited(model.openQr()),
+                child: const Text('Open'),
               ),
-              TextButton(
-                onPressed: model.dismissQr,
-                child: const Text('Dismiss'),
-              ),
-            ],
-          ),
-        ],
-      ),
+            TextButton(
+              onPressed: () {
+                unawaited(Clipboard.setData(ClipboardData(text: model.qr!)));
+                showToast(context, 'Copied');
+              },
+              child: const Text('Copy'),
+            ),
+            TextButton(
+              onPressed: model.dismissQr,
+              child: const Text('Dismiss'),
+            ),
+          ],
+        ),
+      ],
     ),
   );
 }

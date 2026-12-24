@@ -230,7 +230,7 @@ class _HomePageState extends State<HomePage> {
     if (_current != null) {
       return [
         Expanded(
-          child: FilledButton.tonal(onPressed: () => _stopping = true, child: const Text('Stop')),
+          child: OutlinedButton(onPressed: () => _stopping = true, child: const Text('Stop')),
         ),
       ];
     }
@@ -248,7 +248,7 @@ class _HomePageState extends State<HomePage> {
         ),
       if (left.length < all.length)
         Expanded(
-          child: FilledButton.tonal(onPressed: () => _start(all), child: _line('Test again (${all.length})')),
+          child: OutlinedButton(onPressed: () => _start(all), child: _line('Test again (${all.length})')),
         ),
     ];
   }

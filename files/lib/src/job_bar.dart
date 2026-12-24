@@ -16,8 +16,8 @@ class JobBar extends StatelessWidget {
     final label = jobs.label;
     final clip = jobs.clip;
     if (label == null && clip == null) return const SizedBox.shrink();
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),

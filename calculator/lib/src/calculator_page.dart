@@ -127,7 +127,13 @@ class _CalculatorPageState extends State<CalculatorPage> {
                 autofocus: true,
                 textAlign: TextAlign.end,
                 style: text.displayMedium?.copyWith(fontSize: (box.maxHeight * 0.3).clamp(18, 56)),
-                decoration: const InputDecoration(border: InputBorder.none, filled: false),
+                // one-look: the sum is the screen, not a form field
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                ),
               ),
             ),
             Flexible(

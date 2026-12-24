@@ -49,37 +49,34 @@ class _ContactsNoteState extends State<ContactsNote> {
     return SafeArea(
       top: false,
       bottom: false,
-      child: Card(
+      child: AppCard(
         margin: const EdgeInsets.all(AppSpacing.sm),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                error == null
-                    ? 'To find people by name, Phone needs access to your '
-                          'contacts. You can still type a number.'
-                    : 'Contacts could not be read. $error',
-              ),
-              OverflowBar(
-                alignment: MainAxisAlignment.end,
-                spacing: AppSpacing.sm,
-                overflowAlignment: OverflowBarAlignment.end,
-                children: [
-                  if (_refused)
-                    TextButton(
-                      onPressed: _services.android.openAppSettings,
-                      child: const Text('Open settings'),
-                    ),
-                  FilledButton(
-                    onPressed: error == null ? _ask : directory.reload,
-                    child: Text(error == null ? 'Allow' : 'Try again'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              error == null
+                  ? 'To find people by name, Phone needs access to your '
+                        'contacts. You can still type a number.'
+                  : 'Contacts could not be read. $error',
+            ),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              spacing: AppSpacing.sm,
+              overflowAlignment: OverflowBarAlignment.end,
+              children: [
+                if (_refused)
+                  TextButton(
+                    onPressed: _services.android.openAppSettings,
+                    child: const Text('Open settings'),
                   ),
-                ],
-              ),
-            ],
-          ),
+                FilledButton(
+                  onPressed: error == null ? _ask : directory.reload,
+                  child: Text(error == null ? 'Allow' : 'Try again'),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

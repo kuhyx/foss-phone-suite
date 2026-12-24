@@ -45,7 +45,7 @@ class _FingersPageState extends State<FingersPage> {
       ),
     ),
     actions: [
-      FilledButton.tonal(
+      OutlinedButton(
         onPressed: () => context.leave(Result.failed('Tells only $_most fingers apart')),
         child: const Text('It does not see more'),
       ),

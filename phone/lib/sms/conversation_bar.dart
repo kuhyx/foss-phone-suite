@@ -194,20 +194,12 @@ class PeopleTitle extends StatelessWidget {
     return Tooltip(
       message: names, // There is often no room for all of it.
       excludeFromSemantics: true,
-      child: InkWell(
+      child: ListTile(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: SizedBox(
-          height: kMinInteractiveDimension,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PeopleAvatar(sms: sms, numbers: numbers),
-              const SizedBox(width: AppSpacing.sm),
-              Flexible(child: Text(names, overflow: TextOverflow.ellipsis)),
-            ],
-          ),
-        ),
+        contentPadding: EdgeInsets.zero,
+        horizontalTitleGap: AppSpacing.sm,
+        leading: PeopleAvatar(sms: sms, numbers: numbers),
+        title: Text(names, overflow: TextOverflow.ellipsis),
       ),
     );
   }

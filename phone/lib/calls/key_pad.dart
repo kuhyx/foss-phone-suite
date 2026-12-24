@@ -16,43 +16,42 @@ class KeyPad extends StatelessWidget {
   final VoidCallback? onLongOne;
 
   @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 320, maxWidth: 360),
-      child: Column(
-        children: [
-          for (final row in _rows)
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (key, letters) in row)
-                    Expanded(
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        onTap: () => onKey(key),
-                        onLongPress: switch (key) {
-                          '0' => () => onKey('+'),
-                          '1' => onLongOne,
-                          _ => null,
-                        },
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            children: [
-                              Text(key, style: style.headlineSmall),
-                              Text(letters, style: style.labelSmall),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxHeight: 320, maxWidth: 360),
+    child: Column(
+      children: [
+        for (final row in _rows)
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (key, letters) in row)
+                  Expanded(child: _key(key, letters)),
+              ],
             ),
-        ],
+          ),
+      ],
+    ),
+  );
+
+  Widget _key(String key, String letters) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.xs / 2),
+    child: OutlinedButton(
+      onPressed: () => onKey(key),
+      onLongPress: switch (key) {
+        '0' => () => onKey('+'),
+        '1' => onLongOne,
+        _ => null,
+      },
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          children: [
+            Text(key, style: const TextStyle(fontSize: AppTextSize.title)),
+            Text(letters, style: const TextStyle(fontSize: AppTextSize.label)),
+          ],
+        ),
       ),
-    );
-  }
+    ),
+  );
 }

@@ -117,6 +117,7 @@ class _AttachmentViewState extends State<AttachmentView> {
                 // Above the picture, which would hide the touch effect.
                 Material(
                   type: MaterialType.transparency,
+                  // one-look: a touch on the photo itself
                   child: InkWell(onTap: onTap, onLongPress: widget.onLongPress),
                 ),
               ],
@@ -129,10 +130,8 @@ class _AttachmentViewState extends State<AttachmentView> {
     final (icon, kind) = _kindOf(_attachment);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        clipBehavior: Clip.antiAlias,
+      child: AppCard(
+        padding: EdgeInsets.zero,
         child: ListTile(
           contentPadding: const EdgeInsets.only(left: AppSpacing.sm),
           horizontalTitleGap: AppSpacing.sm,

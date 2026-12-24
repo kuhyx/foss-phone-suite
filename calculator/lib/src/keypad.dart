@@ -115,36 +115,25 @@ class _KeyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final (background, foreground) = switch (calcKey._look) {
-      _Look.digit => (colors.surfaceContainerHighest, colors.onSurface),
-      _Look.operator => (colors.secondaryContainer, colors.onSurface),
-      _Look.action => (colors.primary, colors.onPrimary),
-      _Look.function => (colors.surface, colors.onSurface),
-    };
     final icon = calcKey.icon;
+    // Only a size: the button's own style gives the colour and the font.
+    final label = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: icon != null
+          ? Icon(icon, size: AppTextSize.title, semanticLabel: calcKey.spoken)
+          : Text(
+              calcKey.label,
+              semanticsLabel: calcKey.spoken,
+              style: const TextStyle(fontSize: AppTextSize.title),
+            ),
+    );
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xs / 2),
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: icon != null
-                  ? Icon(icon, color: foreground, semanticLabel: calcKey.spoken)
-                  : Text(
-                      calcKey.label,
-                      semanticsLabel: calcKey.spoken,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: foreground),
-                    ),
-            ),
-          ),
-        ),
-      ),
+      child: switch (calcKey._look) {
+        _Look.digit => OutlinedButton(onPressed: onPressed, child: label),
+        _Look.operator || _Look.function => TextButton(onPressed: onPressed, child: label),
+        _Look.action => FilledButton(onPressed: onPressed, child: label),
+      },
     );
   }
 }
