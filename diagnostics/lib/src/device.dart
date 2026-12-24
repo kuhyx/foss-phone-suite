@@ -8,7 +8,14 @@ enum RadioState { absent, off, on }
 
 /// What the phone is; nothing that tells one phone from another of its kind.
 class PhoneInfo {
-  const new({required this.name, required this.android, required this.patch, required this.cache});
+  const new({
+    required this.name,
+    required this.android,
+    required this.patch,
+    required this.cache,
+    this.records,
+    this.app,
+  });
 
   final String name;
   final String android;
@@ -16,6 +23,12 @@ class PhoneInfo {
 
   /// Folder for files nobody misses.
   final String cache;
+
+  /// Folder that a computer can read with adb; null when the storage is not there.
+  final String? records;
+
+  /// Version of this app.
+  final String? app;
 }
 
 class Battery {
@@ -82,7 +95,10 @@ class CameraView {
 /// The phone's parts, over one channel. Throws a [PlatformException] with the code `absent`
 /// for a part that is not there.
 class Device {
-  const new();
+  const new({this.onMeasured});
+
+  /// Gets every raw answer a verdict rests on.
+  final void Function(String what, Object? value)? onMeasured;
 
   static const methods = MethodChannel('kuhy_diagnostics/device');
   static const screen = EventChannel('kuhy_diagnostics/screen');
@@ -91,17 +107,22 @@ class Device {
   Stream<void> get screenOffs => screen.receiveBroadcastStream();
 
   Future<PhoneInfo> info() async {
-    final raw = (await methods.invokeMapMethod<String, String>('info'))!;
+    final raw = (await methods.invokeMapMethod<String, String?>('info'))!;
     return PhoneInfo(
       name: raw['name']!,
       android: raw['android']!,
       patch: raw['patch']!,
       cache: raw['cache']!,
+      records: raw['records'],
+      app: raw['app'],
     );
   }
 
-  Future<Battery> battery() async =>
-      Battery.of((await methods.invokeMethod<Map<Object?, Object?>>('battery'))!);
+  Future<Battery> battery() async {
+    final raw = (await methods.invokeMethod<Map<Object?, Object?>>('battery'))!;
+    onMeasured?.call('battery', raw);
+    return Battery.of(raw);
+  }
 
   /// [name] is one of wifi, bluetooth, nfc, gps, mobile.
   Future<RadioState> radio(String name) async =>
@@ -113,8 +134,13 @@ class Device {
       'sensor': sensor.name,
       'ms': time.inMilliseconds,
     });
-    return raw?.map((values) => (values! as List).cast<double>()).toList();
+    final readings = raw?.map((values) => (values! as List).cast<double>()).toList();
+    onMeasured?.call(sensor.name, readings);
+    return readings;
   }
+
+  /// Whether the settings let the phone vibrate at all.
+  Future<bool> vibrationOn() async => (await methods.invokeMethod<bool>('vibrationOn'))!;
 
   Future<void> vibrate(Duration time) => methods.invokeMethod('vibrate', {'ms': time.inMilliseconds});
 

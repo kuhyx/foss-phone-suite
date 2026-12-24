@@ -19,6 +19,7 @@ import 'package:kuhy_diagnostics/src/pages/light_page.dart';
 import 'package:kuhy_diagnostics/src/pages/microphone_page.dart';
 import 'package:kuhy_diagnostics/src/pages/touch_page.dart';
 import 'package:kuhy_diagnostics/src/plan.dart';
+import 'package:kuhy_diagnostics/src/record.dart';
 import 'package:kuhy_diagnostics/src/report.dart';
 import 'package:kuhy_diagnostics/src/results.dart';
 import 'package:kuhy_diagnostics/src/sound.dart';
@@ -28,17 +29,10 @@ import 'package:suite_kit/suite_kit.dart';
 
 /// Every check with how it ended, and the buttons that run them.
 class HomePage extends StatefulWidget {
-  const new({
-    required this.results,
-    required this.plan,
-    this.device = const Device(),
-    this.system = const SuiteSystem(),
-    super.key,
-  });
+  const new({required this.results, required this.plan, this.system = const SuiteSystem(), super.key});
 
   final Results results;
   final Plan plan;
-  final Device device;
   final SuiteSystem system;
 
   @override
@@ -57,7 +51,12 @@ class _HomePageState extends State<HomePage> {
 
   Results get _results => widget.results;
   Plan get _plan => widget.plan;
-  Device get _device => widget.device;
+  late final Device _device = Device(
+    onMeasured: (what, value) => _measured.putIfAbsent(what, () => []).add(value),
+  );
+
+  /// What the phone answered during the check that runs.
+  Map<String, List<Object?>> _measured = {};
 
   /// Runs [checks] and tells what came out, as often as the user asks for it.
   Future<void> _start(List<Check> checks) async {
@@ -74,12 +73,15 @@ class _HomePageState extends State<HomePage> {
   Future<List<Check>> _run(List<Check> checks) async {
     _stopping = false;
     final told = <Check>[];
+    final findings = <Finding>[];
     for (final check in checks) {
       setState(() => _current = check);
+      _measured = {};
       final result = check.handsOn ? await _open(check) : await _automatic(check);
       if (!mounted) return [];
       if (result == null) break;
       _results[check] = result;
+      findings.add((check: check, result: result, measured: _measured));
       if (checks.length == 1
           ? result != Result.skipped && result.note.isNotEmpty
           : result.outcome == Outcome.failed) {
@@ -88,7 +90,8 @@ class _HomePageState extends State<HomePage> {
       if (_stopping) break;
     }
     setState(() => _current = null);
-    return told;
+    writeRecord(await _device.info(), DateTime.now(), findings);
+    return mounted ? told : [];
   }
 
   Future<void> _tell(List<Check> checks) async {

@@ -16,6 +16,7 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.Settings
 import android.telephony.TelephonyManager
 
 /** The phone has no such part. */
@@ -30,6 +31,9 @@ class Phone(private val context: Context) {
         "android" to Build.VERSION.RELEASE,
         "patch" to Build.VERSION.SECURITY_PATCH,
         "cache" to context.cacheDir.path,
+        // The one folder that adb can read as well.
+        "records" to context.getExternalFilesDir("records")?.path,
+        "app" to context.packageManager.getPackageInfo(context.packageName, 0).versionName,
     )
 
     fun battery(): Map<String, Any?> {
@@ -84,6 +88,10 @@ class Phone(private val context: Context) {
         }
         return if (!features.hasSystemFeature(feature)) "absent" else if (on()) "on" else "off"
     }
+
+    /** Off in the settings, Android drops every vibration, alarms too, and tells the app nothing. */
+    fun vibrationOn(): Boolean =
+        runCatching { Settings.System.getInt(context.contentResolver, "vibrate_on", 1) }.getOrDefault(1) != 0
 
     fun vibrate(ms: Long) {
         val vibrator: Vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator

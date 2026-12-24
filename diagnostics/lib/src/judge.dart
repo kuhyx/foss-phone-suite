@@ -42,8 +42,7 @@ Result judgeVibration(List<List<double>>? still, List<List<double>>? shaken) {
       ? const Result.passed('The motion sensor feels it')
       : const Result.failed(
           'The phone was told to vibrate, but its motion sensor felt nothing. '
-          'If you felt nothing either, check that vibration is on in the settings. '
-          'If it is, the motor is broken.',
+          'If you felt nothing either, the motor is broken.',
         );
 }
 

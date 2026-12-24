@@ -31,6 +31,8 @@ check() {
         flutter test --no-pub --coverage --concurrency=2 --reporter=failures-only build/one_test/*.dart || failed=1
     fi
     wait $! || failed=1
+    # The part of an app that runs on the computer.
+    [[ ! -d pc ]] || python3 -m unittest discover -s pc || failed=1
     cat "$analysis"
     rm "$analysis"
     [[ $failed == 0 ]] || return 1

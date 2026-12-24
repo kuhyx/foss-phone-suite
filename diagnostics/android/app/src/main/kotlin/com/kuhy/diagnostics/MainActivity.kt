@@ -82,6 +82,7 @@ class MainActivity : FlutterActivity() {
                 call.argument<Int>("ms")!!.toLong(),
                 result::success,
             )
+            "vibrationOn" -> result.success(phone.vibrationOn())
             "vibrate" -> result.success(phone.vibrate(call.argument<Int>("ms")!!.toLong()).let { null })
             "play" -> aside(result) {
                 sound.play(call.argument<ByteArray>("sound")!!, call.argument<Boolean>("earpiece")!!)

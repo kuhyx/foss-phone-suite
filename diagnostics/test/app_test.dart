@@ -147,7 +147,7 @@ void main() {
       phone.broken.remove('battery');
       phone.calls.clear();
       await tap(tester, 'Test again');
-      expect(phone.named('info'), isEmpty);
+      expect(phone.named('radio'), isEmpty);
       await expectReasons(vibration);
 
       phone.broken.clear();

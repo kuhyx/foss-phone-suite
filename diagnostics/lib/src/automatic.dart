@@ -27,6 +27,9 @@ Future<Result> _sensor(Check check, Device device, Sensor sensor) async =>
     judgeSensor(check, await device.samples(sensor, const Duration(seconds: 1)));
 
 Future<Result> _vibration(Device device) async {
+  if (!await device.vibrationOn()) {
+    return const Result.untested("Vibration is off in the phone's settings. Turn it on, then test again.");
+  }
   final still = await device.samples(Sensor.accelerometer, const Duration(milliseconds: 500));
   await device.vibrate(const Duration(milliseconds: 900));
   final shaken = await device.samples(Sensor.accelerometer, const Duration(milliseconds: 700));

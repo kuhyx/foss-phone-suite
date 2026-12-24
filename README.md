@@ -15,6 +15,10 @@ licensed under the MIT licence.
 
 No ads, no accounts, no analytics.
 
+Diagnostics keeps the results of each run in its own folder on the phone. A
+computer you allowed to use `adb` can fetch them and tell what failed and why:
+`diagnostics/pc/results.py`.
+
 Try the [calculator](https://kuhy.duckdns.org/apps/calculator/), the
 [clock](https://kuhy.duckdns.org/apps/clock/) and the
 [recorder](https://kuhy.duckdns.org/apps/recorder/) in your browser. What you

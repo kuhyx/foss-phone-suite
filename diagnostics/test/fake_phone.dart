@@ -55,6 +55,8 @@ class FakePhone {
   Int16List recording = tones([(1000, 0), (0, 1500)], const Duration(milliseconds: 1200));
   double volume = 0.2;
   bool knowsFinger = true;
+  bool vibrationOn = true;
+  late String? records = '${cache.path}/records';
   bool _shaking = false;
 
   Iterable<MethodCall> named(String method) => calls.where((call) => call.method == method);
@@ -68,7 +70,14 @@ class FakePhone {
     }
     switch (call.method) {
       case 'info':
-        return {'name': 'Google Pixel 6a', 'android': '17', 'patch': '2026-12-05', 'cache': cache.path};
+        return {
+          'name': 'Google Pixel 6a',
+          'android': '17',
+          'patch': '2026-12-05',
+          'cache': cache.path,
+          'records': records,
+          'app': '0.0.8',
+        };
       case 'battery':
         return battery;
       case 'radio':
@@ -79,6 +88,8 @@ class FakePhone {
           return live(9.8, 2);
         }
         return sensors[arguments['sensor']];
+      case 'vibrationOn':
+        return vibrationOn;
       case 'vibrate':
         _shaking = true;
       case 'play':

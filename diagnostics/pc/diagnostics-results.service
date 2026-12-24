@@ -1,0 +1,9 @@
+[Unit]
+Description=Fetch new runs of the diagnostics app from the phone
+
+[Service]
+Type=oneshot
+ExecStart=%h/src/foss-phone-suite/diagnostics/pc/results.py pull
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=10min

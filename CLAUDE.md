@@ -24,6 +24,10 @@ is the part they share. Logic goes to `APP/lib/src/site/`, where tests reach it;
 - browser-build: `SITE_NAME=calculator scripts/build_site_app.sh` (into `build/site/calculator`)
 - browser-deploy: `python3 ~/src/utils/site_app/publish.py --repo .` (`--check` first: it only builds and tests)
 - deploy: `git -C ~/src/foss-phone-suite pull --ff-only && bash ~/src/foss-phone-suite/scripts/deploy.sh` (puts every app on the app store; add names to do only those)
+- hardware results of kuhy's phone: `diagnostics/pc/results.py` (fetches over adb, then tells what failed, why and
+  what was measured; `history` for every run). Read this before asking him why a check failed. The runs lie in
+  `~/.local/state/diagnostics/`; a timer fetches them. Set the timer up with
+  `systemctl --user link ~/src/foss-phone-suite/diagnostics/pc/diagnostics-results.service && systemctl --user enable --now ~/src/foss-phone-suite/diagnostics/pc/diagnostics-results.timer`
 
 ## Rules
 

@@ -69,8 +69,7 @@ void main() {
       judgeVibration(live(9.8), live(9.8)),
       Outcome.failed,
       'The phone was told to vibrate, but its motion sensor felt nothing. '
-      'If you felt nothing either, check that vibration is on in the settings. '
-      'If it is, the motor is broken.',
+      'If you felt nothing either, the motor is broken.',
     );
     // A hand that holds the phone sways it, before as well as during the vibration.
     List<List<double>> held(double motor) => [
