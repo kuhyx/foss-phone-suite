@@ -41,7 +41,8 @@ void main() {
     Link(at('dead')).createSync(at('nowhere'));
     expect(names(listFolder(root.path)), ['a.jpg', 'sub']);
     expect(() => listFolder(at('gone')), throwsA(isA<FileSystemException>()));
-    expect(names(searchByName([root.path, at('gone')], 'REP')), ['Report.pdf']);
+    expect(names(searchByName([root.path, at('gone')], 'REP')), ['.thumbs', 'Report.pdf']);
+    expect(names(searchByName([root.path], 'dead')), hasLength(2)); // The closest, not a link to nothing.
     expect(names(filesOfKind([root.path], FileKind.image)), ['a.jpg', 'b.jpg']);
     expect(names(filesOfKind([root.path], null)), ['Report.pdf', 'a.jpg', 'b.jpg']);
     expect(measure([at('a.jpg'), at('sub')]), (files: 4, bytes: 6));

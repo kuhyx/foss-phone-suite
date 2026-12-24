@@ -231,10 +231,10 @@ class _HomePageState extends State<HomePage> {
     if (all == null) return const SizedBox.shrink();
     final shown = arrange(all, widget.settings.order, _query ?? '');
     if (shown.isEmpty) {
-      return EmptyState(
+      return const EmptyState(
         icon: Icons.mic_none,
-        title: all.isEmpty ? 'No recordings yet' : 'Nothing found',
-        message: all.isEmpty ? 'Press the red button to make one.' : 'No recording has this in its name.',
+        title: 'No recordings yet',
+        message: 'Press the red button to make one.',
       );
     }
     return ListView.builder(

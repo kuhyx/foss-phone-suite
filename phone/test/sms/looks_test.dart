@@ -4,6 +4,7 @@ import 'package:suite_phone/app/home_page.dart';
 import 'package:suite_phone/sms/access_notes.dart';
 import 'package:suite_phone/sms/conversation_page.dart';
 import 'package:suite_phone/sms/settings_page.dart';
+import 'package:suite_phone/sms/thread_row.dart';
 
 import '../support/pump.dart';
 import 'support/bench.dart';
@@ -99,7 +100,8 @@ void main() {
         await search(tester, 'message');
         await reach(tester, find.text(_longName));
         await search(tester, 'zebra');
-        await reach(tester, find.textContaining('Try part of a name'));
+        // No search is ever empty: the closest conversation stays.
+        await reach(tester, find.byType(ThreadRow).first);
         bench.android.failing.add('query');
         await search(tester, 'long');
         await reach(tester, find.text('Try again'));

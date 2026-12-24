@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/sms/conversation_page.dart';
 import 'package:suite_phone/sms/search_results.dart';
+import 'package:suite_phone/sms/thread_row.dart';
 
 import '../support/pump.dart';
 import 'support/bench.dart';
@@ -114,10 +115,18 @@ void main() {
     expect((page.threadId, page.around), (8, null));
   });
 
-  testWidgets('says when nothing is found', (tester) async {
+  testWidgets('finds in spite of a slip, and is never empty', (tester) async {
     await tester.openInbox(talks());
+    await search(tester, 'inpsot');
+    expect(find.text('InPost'), findsOneWidget);
     await search(tester, 'zebra');
-    expect(find.text('Nothing found'), findsOneWidget);
+    expect(find.byType(ThreadRow), findsWidgets);
+  });
+
+  testWidgets('says when there is nothing to search', (tester) async {
+    await tester.openInbox(Bench());
+    await search(tester, 'zebra');
+    expect(find.text('No messages yet'), findsOneWidget);
   });
 
   testWidgets('can be tried again after a failure', (tester) async {
@@ -127,7 +136,7 @@ void main() {
     await search(tester, 'waits');
     expect(find.text('Messages could not be searched'), findsOneWidget);
     expect(find.text('query failed'), findsOneWidget);
-    expect(find.text('Nothing found'), findsNothing);
+    expect(find.byType(ThreadRow), findsNothing);
     bench.android.failing.clear();
     await tester.tapText('Try again');
     expect(find.text('Your PARCEL waits'), findsOneWidget);

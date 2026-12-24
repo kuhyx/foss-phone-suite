@@ -106,15 +106,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a search without results fits above the keyboard', (
-    tester,
-  ) async {
+  testWidgets('a name with a slip is found above the keyboard', (tester) async {
     await tester.open(full(), list, look: Look.landscape);
-    await type(tester, 'nobody');
-    final advice = find.text('Try part of a name or number.');
-    await tester.ensureVisible(advice);
+    await type(tester, 'Nowka');
+    final closest = find.text('Anna Nowak');
+    await tester.ensureVisible(closest);
     await tester.pumpAndSettle();
-    expect(advice.hitTestable(), findsOneWidget);
+    expect(closest.hitTestable(), findsOneWidget);
   });
 
   testWidgets('a number can be blocked above the keyboard', (tester) async {

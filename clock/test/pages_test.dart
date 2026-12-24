@@ -130,10 +130,16 @@ void main() {
       await tester.settle();
     }
 
-    await search('nowhere');
-    expect(find.text('No such city'), findsOneWidget);
+    // No search is ever empty, and a slip of the finger finds the city.
+    await search('zzzzzz');
+    expect(find.byType(ListTile), findsWidgets);
+    await tester.enterText(find.byType(TextField), 'lizbon');
+    await tester.settle();
+    expect(
+      tester.widget<ListTile>(find.byType(ListTile).first).title,
+      isA<Text>().having((t) => t.data, 'city', 'Lisbon'),
+    );
     await tester.click(find.byTooltip('Clear'));
-    expect(find.text('No such city'), findsNothing);
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.settle();
     await tester.click(find.byType(BackButton));

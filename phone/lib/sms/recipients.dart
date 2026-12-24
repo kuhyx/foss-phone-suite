@@ -47,6 +47,20 @@ List<Recipient> findRecipients(List<ContactSummary> contacts, String query) {
   return found;
 }
 
+/// Like [findRecipients], but a [query] that fits nobody finds those with the
+/// closest names. A whole number needs nobody close: one can write to it.
+List<Recipient> suggestRecipients(List<ContactSummary> contacts, String query) {
+  final found = findRecipients(contacts, query);
+  if (found.isNotEmpty || typedNumber(query) != null) return found;
+  final close = closestTo(
+    query,
+    contacts.where((c) => c.numbers.any((n) => canAnswer([n]))),
+    name: (c) => c.name,
+    numbers: (c) => c.numbers,
+  );
+  return findRecipients(close, '');
+}
+
 /// With or without the country prefix, whichever of the two has it.
 bool _fits(String number, String query) =>
     matchesQuery('', [number], query) || sameNumber(number, query);

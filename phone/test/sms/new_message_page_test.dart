@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/contacts/contact_store.dart';
+import 'package:suite_phone/sms/recipient_row.dart';
 
 import '../support/pump.dart';
 import 'new_message_support.dart';
@@ -37,10 +38,13 @@ void main() {
       expect(find.text('601 000 000'), findsOneWidget);
     });
 
-    testWidgets('says when nobody has that name', (tester) async {
+    testWidgets('forgives a slip and is never empty', (tester) async {
       await start(tester, Bench());
-      await search(tester, 'zenon');
-      expect(find.text('Nobody found'), findsOneWidget);
+      await search(tester, 'lukadz');
+      expect(find.text('Łukasz'), findsOneWidget);
+      await search(tester, 'zzzzz');
+      expect(find.byType(RecipientRow), findsWidgets);
+      // Enter does not pick a guess.
       await enter(tester);
       expect(conversation, findsNothing);
       expect(tester.testTextInput.isVisible, isFalse);

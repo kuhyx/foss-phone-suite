@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
+import 'package:fuzzy_search/fuzzy_search.dart';
 import 'package:kuhy_files/src/entry.dart';
 import 'package:path/path.dart' as p;
 
@@ -18,9 +19,8 @@ List<FileEntry> listFolder(String folder) => [
   for (final item in Directory(folder).listSync(followLinks: false)) ?_read(item.path),
 ];
 
-/// Every file and folder below [roots] that passes [test], skipping what cannot be read.
-List<FileEntry> _walk(Iterable<String> roots, {required bool Function(String path) test}) {
-  final found = <FileEntry>[];
+/// The path of every file and folder below [roots], skipping what cannot be read.
+Iterable<String> _below(Iterable<String> roots) sync* {
   final pending = [...roots];
   while (pending.isNotEmpty) {
     final List<FileSystemEntity> items;
@@ -31,18 +31,31 @@ List<FileEntry> _walk(Iterable<String> roots, {required bool Function(String pat
     }
     for (final item in items) {
       if (item is Directory) pending.add(item.path);
-      if (!test(item.path)) continue;
-      final entry = _read(item.path);
-      if (entry != null) found.add(entry);
+      // A link to nothing has nothing to show.
+      final leadsNowhere = item is Link && FileStat.statSync(item.path).type == FileSystemEntityType.notFound;
+      if (!leadsNowhere) yield item.path;
     }
   }
-  return found;
 }
 
-/// Files and folders below [roots] whose name contains [query].
+/// Every file and folder below [roots] that passes [test], skipping what cannot be read.
+List<FileEntry> _walk(Iterable<String> roots, {required bool Function(String path) test}) => [
+  for (final path in _below(roots))
+    if (test(path)) ?_read(path),
+];
+
+/// Files and folders below [roots] whose name fits [query], or with none the closest. Hidden ones are looked
+/// through on their own, so that the list has an entry whether it shows them or not.
 List<FileEntry> searchByName(List<String> roots, String query) {
-  final wanted = query.toLowerCase();
-  return _walk(roots, test: (path) => p.basename(path).toLowerCase().contains(wanted));
+  final shown = <String>[];
+  final hidden = <String>[];
+  for (final path in _below(roots)) {
+    (p.basename(path).startsWith('.') ? hidden : shown).add(path);
+  }
+  return [
+    for (final paths in [shown, hidden])
+      for (final path in fuzzyFilter(query, paths, (path) => [p.basename(path)])) ?_read(path),
+  ];
 }
 
 /// Files below [roots] of one [kind], or of any; hidden ones and caches (`.thumbnails`) are left out.

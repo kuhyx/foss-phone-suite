@@ -302,9 +302,13 @@ void main() {
     await tester.enterText(find.byType(TextField), 'SHORT');
     await tester.pumpAndSettle();
     expect(names(), ['A short']);
+    // A slip of the finger finds the recording, and no search is ever empty.
+    await tester.enterText(find.byType(TextField), 'shrot');
+    await tester.pumpAndSettle();
+    expect(names(), ['A short']);
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text('Nothing found'), findsOneWidget);
+    expect(names(), hasLength(1));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(names(), hasLength(3));

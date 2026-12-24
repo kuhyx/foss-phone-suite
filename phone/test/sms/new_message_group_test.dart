@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/contacts/directory.dart';
+import 'package:suite_phone/sms/recipient_row.dart';
 
 import '../support/pump.dart';
 import 'new_message_support.dart';
@@ -109,7 +110,7 @@ void main() {
       await start(tester, locked());
       expect(find.textContaining('still type a number'), findsOneWidget);
       await search(tester, 'anna');
-      expect(find.text('Nobody found'), findsNothing);
+      expect(find.text('No contacts with a number'), findsNothing);
       await search(tester, '80');
       expect(find.text('Write to 80'), findsOneWidget);
       await search(tester, '');
@@ -180,7 +181,7 @@ void main() {
       expect(tester.isAboveKeyboard(field), isTrue);
       expect(tester.isAboveKeyboard(find.byType(InputChip).last), isTrue);
       await search(tester, 'nobody');
-      expect(find.text('Nobody found'), findsOneWidget);
+      expect(find.byType(RecipientRow), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 

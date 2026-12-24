@@ -65,9 +65,17 @@ void main() {
     await search(tester, '600100');
     expect(find.text('Anna Nowak'), findsOneWidget);
     expect(find.text('Łukasz'), findsNothing);
-    await search(tester, 'nobody');
-    expect(find.text('Nothing found'), findsOneWidget);
-    expect(find.text('Try part of a name or number.'), findsOneWidget);
+  });
+
+  testWidgets('finds in spite of a slip, and is never empty', (tester) async {
+    await page(tester);
+    await search(tester, 'lukadz');
+    expect(find.text('Łukasz'), findsOneWidget);
+    expect(find.text('Anna Nowak'), findsNothing);
+    await search(tester, '600200');
+    expect(find.text('Anna Nowak'), findsOneWidget);
+    await search(tester, 'zzzzz');
+    expect(find.byType(ListTile), findsOneWidget);
   });
 
   testWidgets('says how to add the first contact', (tester) async {

@@ -248,7 +248,16 @@ void main() {
     await back(tester);
 
     await tap(tester, find.byTooltip('Search'));
-    expect(find.text('Nothing found'), findsOneWidget);
+    expect(find.text('Find a file'), findsOneWidget);
+    // A slip of the finger finds it, and no search is ever empty.
+    await tester.enterText(find.byType(TextField), 'nite.txt');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('note.txt'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.byType(EntryTile), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'deep');
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();

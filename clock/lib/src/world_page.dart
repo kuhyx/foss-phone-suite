@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:design_system/design_system.dart';
+import 'package:fuzzy_search/fuzzy_search.dart';
 import 'package:kuhy_clock/src/city.dart';
 import 'package:kuhy_clock/src/ticking.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,18 +102,7 @@ class _CitySearch extends SearchDelegate<City?> {
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    final wanted = query.trim().toLowerCase();
-    final found = [
-      for (final city in _all)
-        if (city.name.toLowerCase().contains(wanted) || city.region.toLowerCase() == wanted) city,
-    ];
-    if (found.isEmpty) {
-      return const EmptyState(
-        icon: Icons.search_off,
-        title: 'No such city',
-        message: 'Try a large city in the same time zone.',
-      );
-    }
+    final found = fuzzySearch(query, _all, (city) => [city.name, city.region]);
     return ListView.builder(
       itemCount: found.length,
       itemBuilder: (context, index) => ListTile(

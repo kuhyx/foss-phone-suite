@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
+import 'package:fuzzy_search/fuzzy_search.dart';
 import 'package:kuhy_files/src/breadcrumbs.dart';
 import 'package:kuhy_files/src/disk.dart';
 import 'package:kuhy_files/src/entry.dart';
@@ -114,11 +115,10 @@ class _BrowserPageState extends State<BrowserPage> {
 
   List<FileEntry> _visible() {
     final settings = widget.settings;
-    final query = _query.text.trim().toLowerCase();
-    final shown = [
+    final shown = fuzzyFilter(_query.text, [
       for (final entry in _entries!)
-        if ((settings.showHidden || !entry.isHidden) && entry.name.toLowerCase().contains(query)) entry,
-    ];
+        if (settings.showHidden || !entry.isHidden) entry,
+    ], (entry) => [entry.name]);
     final order = widget.source.order;
     return sortEntries(shown, order ?? settings.sortBy, ascending: order == null && settings.ascending);
   }
@@ -405,10 +405,11 @@ class _BrowserPageState extends State<BrowserPage> {
     if (_entries == null) return const Center(child: CircularProgressIndicator());
     final entries = _visible();
     if (entries.isEmpty) {
+      final asks = widget.source._isSearch && _query.text.trim().isEmpty;
       return EmptyState(
         icon: Icons.folder_open,
-        title: _searching ? 'Nothing found' : 'Nothing here',
-        message: _searching ? 'Type part of a file or folder name.' : 'There are no files to show.',
+        title: asks ? 'Find a file' : 'Nothing here',
+        message: asks ? 'Type part of a file or folder name.' : 'There are no files to show.',
       );
     }
     Widget tile(BuildContext context, int i) => EntryTile(

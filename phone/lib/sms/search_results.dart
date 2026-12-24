@@ -106,14 +106,24 @@ class _SearchResultsState extends State<SearchResults> {
 
   @override
   Widget build(BuildContext context) {
-    final threads = _sms.inbox.threads.where(
-      (thread) => matchesQuery(
-        _sms.people.titleOf(thread.numbers),
-        thread.numbers,
-        widget.query,
-      ),
-    );
     final hits = _hits;
+    var threads = _sms.inbox.threads
+        .where(
+          (thread) => matchesQuery(
+            _sms.people.titleOf(thread.numbers),
+            thread.numbers,
+            widget.query,
+          ),
+        )
+        .toList();
+    if (threads.isEmpty && hits != null && hits.isEmpty && _error == null) {
+      threads = closestTo(
+        widget.query,
+        _sms.inbox.threads,
+        name: (thread) => _sms.people.titleOf(thread.numbers),
+        numbers: (thread) => thread.numbers,
+      );
+    }
     final rows = <Widget Function()>[
       for (final thread in threads)
         () => ThreadRow(
@@ -135,8 +145,8 @@ class _SearchResultsState extends State<SearchResults> {
       else if (hits.isEmpty && threads.isEmpty)
         () => const EmptyState(
           icon: Icons.search_off,
-          title: 'Nothing found',
-          message: 'Try part of a name, a number or a word from the message.',
+          title: 'No messages yet',
+          message: 'There is nothing to search.',
         )
       else if (hits.isNotEmpty) ...[
         () => const SectionHeader(

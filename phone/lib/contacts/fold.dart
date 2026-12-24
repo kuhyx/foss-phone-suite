@@ -1,3 +1,5 @@
+import 'package:fuzzy_search/fuzzy_search.dart';
+
 /// Lower case without diacritics, so "lodz" finds "Łódź".
 String fold(String text) {
   final out = StringBuffer();
@@ -57,6 +59,19 @@ bool matchesQuery(String name, Iterable<String> numbers, String query) {
   final digits = digitsOf(wanted);
   return digits.isNotEmpty && numbers.any((n) => digitsOf(n).contains(digits));
 }
+
+/// The [items] whose names and numbers are the closest to [query]: for when
+/// [matchesQuery] fits none, since no search may ever be empty.
+List<T> closestTo<T>(
+  String query,
+  Iterable<T> items, {
+  required String Function(T item) name,
+  required List<String> Function(T item) numbers,
+}) => fuzzyFilter(
+  query,
+  items,
+  (item) => [name(item), ...numbers(item).map(digitsOf)],
+);
 
 /// The scroller letter a name is filed under.
 String indexLetter(String name) {

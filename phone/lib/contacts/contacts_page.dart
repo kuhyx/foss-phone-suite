@@ -62,21 +62,24 @@ class _ContactsPageState extends State<ContactsPage> {
     if (!directory.loaded) {
       return const Center(child: CircularProgressIndicator());
     }
-    final found = directory.contacts
+    final contacts = directory.contacts;
+    if (contacts.isEmpty) {
+      return const Empty(
+        icon: Icons.people_outline,
+        title: 'No contacts yet',
+        message: 'Add one with +, or import a .vcf file from the menu.',
+      );
+    }
+    var found = contacts
         .where((c) => matchesQuery(c.name, c.numbers, _query))
         .toList();
     if (found.isEmpty) {
-      return _query.isEmpty
-          ? const Empty(
-              icon: Icons.people_outline,
-              title: 'No contacts yet',
-              message: 'Add one with +, or import a .vcf file from the menu.',
-            )
-          : const Empty(
-              icon: Icons.search_off,
-              title: 'Nothing found',
-              message: 'Try part of a name or number.',
-            );
+      found = closestTo(
+        _query,
+        contacts,
+        name: (c) => c.name,
+        numbers: (c) => c.numbers,
+      );
     }
     // Favourites are listed again on top while not searching.
     final favourites = _query.isEmpty

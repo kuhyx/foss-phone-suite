@@ -15,6 +15,11 @@ dependencies:
   flutter:
     sdk: flutter
   # Flutter 3.50 deprecates package:flutter/material.dart; Material lives here.
+  fuzzy_search:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: fuzzy_search-v0.1.0
+      path: fuzzy_search
   material_ui: 1.14.0
 
 dev_dependencies:

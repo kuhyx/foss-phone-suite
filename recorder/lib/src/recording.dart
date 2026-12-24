@@ -1,3 +1,4 @@
+import 'package:fuzzy_search/fuzzy_search.dart';
 import 'package:path/path.dart' as p;
 
 /// One finished recording in the phone's Recordings folder.
@@ -33,18 +34,13 @@ enum RecordingOrder {
   final String label;
 }
 
-/// Those of [recordings] whose name holds [query], in [order].
-List<Recording> arrange(List<Recording> recordings, RecordingOrder order, String query) {
-  final wanted = query.trim().toLowerCase();
-  return [
-    for (final recording in recordings)
-      if (recording.name.toLowerCase().contains(wanted)) recording,
-  ]..sort(
-    (a, b) => switch (order) {
-      RecordingOrder.newest => b.modified.compareTo(a.modified),
-      RecordingOrder.oldest => a.modified.compareTo(b.modified),
-      RecordingOrder.name => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-      RecordingOrder.longest => b.duration.compareTo(a.duration),
-    },
-  );
-}
+/// Those of [recordings] whose name fits [query], in [order]; with none, the closest.
+List<Recording> arrange(List<Recording> recordings, RecordingOrder order, String query) =>
+    fuzzyFilter(query, recordings, (recording) => [recording.name])..sort(
+      (a, b) => switch (order) {
+        RecordingOrder.newest => b.modified.compareTo(a.modified),
+        RecordingOrder.oldest => a.modified.compareTo(b.modified),
+        RecordingOrder.name => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        RecordingOrder.longest => b.duration.compareTo(a.duration),
+      },
+    );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/contacts/contact.dart';
 import 'package:suite_phone/sms/contacts_note.dart';
 import 'package:suite_phone/sms/message.dart';
 import 'package:suite_phone/sms/open.dart';
@@ -47,8 +48,7 @@ class _NewMessagePageState extends State<NewMessagePage> {
     super.dispose();
   }
 
-  List<Recipient> _find() =>
-      findRecipients(_sms.services.directory.contacts, _query.text.trim());
+  List<ContactSummary> get _contacts => _sms.services.directory.contacts;
 
   void _showOther() {
     _scroll.jumpTo(0);
@@ -96,7 +96,8 @@ class _NewMessagePageState extends State<NewMessagePage> {
 
   bool _enter() {
     if (_query.text.trim().isEmpty) return false;
-    final found = _find();
+    // Only who fits exactly: Enter must not pick a guess.
+    final found = findRecipients(_contacts, _query.text.trim());
     final typed = typedNumber(_query.text);
     final recipient = typed == null
         ? found.singleOrNull
@@ -138,7 +139,7 @@ class _NewMessagePageState extends State<NewMessagePage> {
 
   Widget _rows() {
     final query = _query.text.trim();
-    final found = _find();
+    final found = suggestRecipients(_contacts, query);
     final typed = typedNumber(query);
     final start = query.isEmpty && _group == null;
     final recent = start ? _recent() : const <Widget>[];
@@ -167,18 +168,11 @@ class _NewMessagePageState extends State<NewMessagePage> {
           ),
       ],
       if (_sms.services.directory.loaded && found.isEmpty && typed == null)
-        if (query.isEmpty)
-          const EmptyState(
-            icon: Icons.people_outline,
-            title: 'No contacts with a number',
-            message: 'Type a number above to write to it.',
-          )
-        else
-          const EmptyState(
-            icon: Icons.search_off,
-            title: 'Nobody found',
-            message: 'Try another name, or type the whole number.',
-          ),
+        const EmptyState(
+          icon: Icons.people_outline,
+          title: 'No contacts with a number',
+          message: 'Type a number above to write to it.',
+        ),
     ];
     return SliverList.builder(
       itemCount: top.length + found.length,
