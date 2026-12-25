@@ -150,9 +150,10 @@ class _ThumbnailState extends State<_Thumbnail> {
   @override
   Widget build(BuildContext context) => FutureBuilder(
     future: _bytes,
+    // 32 px and the room around it make a button of 48 px, like every other.
     builder: (context, snapshot) => ClipOval(
       child: SizedBox.square(
-        dimension: 48,
+        dimension: AppSpacing.xl,
         child: snapshot.data == null
             ? const ColoredBox(color: Colors.white24)
             : Image.memory(snapshot.data!, fit: BoxFit.cover),

@@ -120,6 +120,15 @@ void main() {
     });
   }
 
+  testWidgets('the last shot is as big as every icon button', (t) async {
+    await t.openCamera(device);
+    Size button(String tip) => t.getSize(
+      find.ancestor(of: find.byTooltip(tip), matching: find.byType(IconButton)),
+    );
+    expect(button('Last shot'), const Size.square(48));
+    expect(button('Last shot'), button('Switch camera'));
+  });
+
   testWidgets('nothing hides behind the system bars', (t) async {
     const bars = EdgeInsets.only(top: 50, bottom: 48);
     await t.openCamera(device, bars: bars);
