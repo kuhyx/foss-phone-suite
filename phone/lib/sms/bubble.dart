@@ -35,7 +35,6 @@ class Bubble extends StatelessWidget {
     final mine = message.mine;
     final code = mine ? null : codeIn(message.text);
     final failed = message.state == MessageState.failed;
-    final onBubble = mine ? colors.onPrimaryContainer : colors.onSurface;
     final width = MediaQuery.sizeOf(context).width * 0.8;
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -56,31 +55,11 @@ class Bubble extends StatelessWidget {
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(sender, style: theme.textTheme.labelLarge),
                 ),
-              // one-look: the fill says who sent the message
-              Material(
-                color: mine
-                    ? colors.primaryContainer
-                    : colors.surfaceContainerHighest,
-                clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  side: isHit
-                      ? BorderSide(color: colors.primary, width: 2)
-                      : BorderSide.none,
-                ),
-                // one-look: a long press on the bubble, which is not a button
-                child: InkWell(
-                  onLongPress: () => actions.openMenu(message),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: onBubble,
-                      ),
-                      child: _content(),
-                    ),
-                  ),
-                ),
+              AppBubble(
+                mine: mine,
+                selected: isHit,
+                onLongPress: () => actions.openMenu(message),
+                child: _content(),
               ),
               if (code != null)
                 ActionChip(

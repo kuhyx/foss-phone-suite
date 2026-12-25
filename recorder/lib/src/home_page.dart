@@ -96,11 +96,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _offerSettings() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Recording needs the microphone permission'),
-        action: SnackBarAction(label: 'Settings', onPressed: widget.system.openAppSettings),
-      ),
+    showToast(
+      context,
+      'Recording needs the microphone permission',
+      action: (label: 'Settings', onPressed: widget.system.openAppSettings),
     );
   }
 
@@ -284,10 +283,9 @@ class _HomePageState extends State<HomePage> {
               if (!recording)
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  // one-look: the big red record button
                   child: IconButton.filled(
                     tooltip: 'Record',
-                    style: AppButton.filled(AppButtonTone.danger).merge(AppButton.big),
+                    style: AppButton.filled(AppButtonTone.danger),
                     icon: const Icon(Icons.mic),
                     onPressed: _start,
                   ),

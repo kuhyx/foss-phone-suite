@@ -53,7 +53,6 @@ class ShutterControls extends StatelessWidget {
 
   Widget _shutter() {
     final video = model.mode == CaptureMode.video;
-    // one-look: the big shutter button
     return IconButton(
       tooltip: !video
           ? 'Take photo'
@@ -62,7 +61,7 @@ class ShutterControls extends StatelessWidget {
           : 'Start recording',
       style: AppButton.tinted(
         video ? AppButtonTone.danger : AppButtonTone.onImage,
-      ).merge(AppButton.big),
+      ),
       onPressed: model.info == null ? null : () => unawaited(model.shutter()),
       icon: model.busy && !video
           ? const SizedBox.square(

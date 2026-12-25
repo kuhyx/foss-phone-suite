@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:kuhy_diagnostics/src/check.dart';
 import 'package:kuhy_diagnostics/src/device.dart';
 import 'package:kuhy_diagnostics/src/pages/check_page.dart';
@@ -35,7 +36,7 @@ class _DisplayPageState extends State<DisplayPage> {
     if (_shown >= 0 && _shown < _colors.length) {
       return FullScreen(
         device: widget.device,
-        child: GestureDetector(
+        child: AppTap(
           onTap: _next,
           child: ColoredBox(color: _colors[_shown], child: const SizedBox.expand()),
         ),

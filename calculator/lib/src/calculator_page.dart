@@ -129,7 +129,8 @@ class _CalculatorPageState extends State<CalculatorPage> {
           ),
           Flexible(
             flex: 2,
-            child: GestureDetector(
+            child: AppTap(
+              onTap: null,
               onLongPress: result == null || error != null ? null : () => _copy(result),
               child: FittedBox(
                 fit: BoxFit.scaleDown,

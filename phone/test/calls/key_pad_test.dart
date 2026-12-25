@@ -29,15 +29,12 @@ void main() {
       .style!
       .fontSize!;
 
-  testWidgets('keys with room are big ones', (tester) async {
+  testWidgets('a key fills its cell, however high the pad is', (tester) async {
     await show(tester, 320);
-    expect(key(tester).height, greaterThanOrEqualTo(72));
-    expect(words(tester), 20);
-  });
-
-  testWidgets('low keys are normal ones', (tester) async {
+    expect(key(tester).height, 76);
+    expect(words(tester), AppTextSize.title);
     await show(tester, 240);
-    expect(key(tester).height, lessThan(72));
-    expect(words(tester), 16);
+    expect(key(tester).height, 56);
+    expect(words(tester), AppTextSize.title);
   });
 }

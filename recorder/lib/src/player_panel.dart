@@ -109,7 +109,6 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   for (final speed in PlayerPanel.speeds)
                     PopupMenuItem(value: speed, child: Text(_speedText(speed))),
                 ],
-                // one-look: a finger needs 48 px to open the menu
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   child: Center(widthFactor: 1, heightFactor: 1, child: Text(_speedText(state.speed))),

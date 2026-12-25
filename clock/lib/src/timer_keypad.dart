@@ -92,10 +92,9 @@ class _TimerKeypadState extends State<TimerKeypad> {
   }
 
   Widget _key(String digits) => Expanded(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xs / 2),
-      // one-look: a keypad key is big
-      child: OutlinedButton(style: AppButton.big, onPressed: () => _type(digits), child: Text(digits)),
+    child: SizedBox(
+      height: AppSpacing.xxl + AppSpacing.lg,
+      child: AppKey(onPressed: () => _type(digits), child: Text(digits)),
     ),
   );
 }

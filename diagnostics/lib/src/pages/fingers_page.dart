@@ -36,12 +36,11 @@ class _FingersPageState extends State<FingersPage> {
       onPointerDown: _press,
       onPointerUp: _lift,
       onPointerCancel: _lift,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).dividerColor),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: SizedBox.expand(
+          child: Center(child: Text('$_most', style: Theme.of(context).textTheme.displayLarge)),
         ),
-        child: Center(child: Text('$_most', style: Theme.of(context).textTheme.displayLarge)),
       ),
     ),
     actions: [

@@ -99,28 +99,21 @@ class _AttachmentViewState extends State<AttachmentView> {
 
   /// Always the same size, so that nothing moves when the picture arrives.
   Widget _box(BuildContext context, {Widget? picture, VoidCallback? onTap}) =>
-      Semantics(
-        container: true,
-        image: true,
-        button: onTap != null,
-        label: 'Picture ${_attachment.name}',
-        child: SizedBox.square(
-          dimension: _side,
-          child: Material(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ?picture,
-                // Above the picture, which would hide the touch effect.
-                Material(
-                  type: MaterialType.transparency,
-                  // one-look: a touch on the photo itself
-                  child: InkWell(onTap: onTap, onLongPress: widget.onLongPress),
-                ),
-              ],
+      // One node: the tap area inside is named by the picture's label.
+      MergeSemantics(
+        child: Semantics(
+          image: true,
+          button: onTap != null,
+          label: 'Picture ${_attachment.name}',
+          child: SizedBox.square(
+            dimension: _side,
+            child: AppPhoto(
+              onTap: onTap,
+              onLongPress: widget.onLongPress,
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.surface,
+                child: SizedBox.expand(child: picture),
+              ),
             ),
           ),
         ),

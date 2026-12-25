@@ -86,7 +86,6 @@ class _AlarmEditorState extends State<AlarmEditor> {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       children: [
         Center(
-          // one-look: the alarm's time in large digits, tap to change it
           child: AppCard(
             onTap: _pickTime,
             child: Text(_edited.time, style: Theme.of(context).textTheme.displayLarge),

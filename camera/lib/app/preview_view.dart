@@ -145,12 +145,19 @@ class _PreviewViewState extends State<PreviewView> {
     alignment: Alignment.topCenter,
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Chip(
-        avatar: Icon(
-          model.pausedRecording ? Icons.pause : Icons.fiber_manual_record,
-          color: AppPalette.danger,
+      child: AppCard(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.sm,
+          children: [
+            Icon(
+              model.pausedRecording ? Icons.pause : Icons.fiber_manual_record,
+              color: AppPalette.danger,
+            ),
+            Text(clock(model.elapsed)),
+          ],
         ),
-        label: Text(clock(model.elapsed)),
       ),
     ),
   );

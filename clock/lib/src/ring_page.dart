@@ -58,7 +58,6 @@ class RingPage extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  style: AppButton.big,
                   onPressed: channel.later,
                   child: Text(ring.isTimer ? '+1 minute' : 'Snooze ${ring.snoozeMinutes} min'),
                 ),
@@ -66,7 +65,7 @@ class RingPage extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(style: AppButton.big, onPressed: channel.stop, child: const Text('Stop')),
+                child: FilledButton(onPressed: channel.stop, child: const Text('Stop')),
               ),
             ],
           ),

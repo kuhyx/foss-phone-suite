@@ -139,11 +139,9 @@ class _DialPadPageState extends State<DialPadPage> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             const SizedBox(width: 48),
-            // one-look: the big green call button
             IconButton.filled(
               tooltip: 'Call',
-              style: AppButton.filled(AppButtonTone.success)
-                  .merge(AppButton.big),
+              style: AppButton.filled(AppButtonTone.success),
               onPressed: () => _call(_number.text),
               icon: const Icon(Icons.call),
             ),

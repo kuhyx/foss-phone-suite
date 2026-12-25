@@ -213,7 +213,7 @@ void main() {
       expect(t.getSize(find.byTooltip('Pause')), const Size.square(48));
       expect(
         t.getSize(find.byTooltip('Stop recording')),
-        const Size.square(72),
+        const Size.square(48),
       );
       expect(find.byIcon(Icons.fiber_manual_record), findsOneWidget);
 

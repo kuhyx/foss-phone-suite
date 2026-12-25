@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,9 +16,9 @@ void main() {
     await tester.send();
     await tester.click(find.text('Timers'));
     expect(filled(tester).enabled, isFalse);
-    expect(tester.getSize(keypad('7')).height, 72, reason: 'a big button');
+    expect(tester.getSize(keypad('7')).height, 68, reason: 'the key fills its 72 px cell');
     final seven = find.descendant(of: find.text('7'), matching: find.byType(RichText));
-    expect(tester.widget<RichText>(seven).text.style!.fontSize, 20);
+    expect(tester.widget<RichText>(seven).text.style!.fontSize, AppTextSize.title);
     await tester.click(keypad('0'));
     for (final digit in ['1', '2', '3', '4', '00', '5']) {
       await tester.click(keypad(digit));

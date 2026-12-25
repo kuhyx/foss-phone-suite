@@ -17,15 +17,19 @@ Future<Account?> chooseAccount(
   if (accounts.length == 1) return accounts.single;
   return await showDialog<Account>(
     context: context,
-    builder: (context) => SimpleDialog(
+    builder: (context) => AlertDialog(
       title: const Text('Save to'),
-      children: [
-        for (final account in accounts)
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, account),
-            child: Text(account.label),
-          ),
-      ],
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final account in accounts)
+            ListTile(
+              title: Text(account.label),
+              onTap: () => Navigator.pop(context, account),
+            ),
+        ],
+      ),
     ),
   );
 }

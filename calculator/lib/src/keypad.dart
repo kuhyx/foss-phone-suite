@@ -79,26 +79,22 @@ class Keypad extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(AppSpacing.xs),
-    child: LayoutBuilder(
-      builder: (context, box) {
+    child: Builder(
+      builder: (context) {
         final shown = [if (!wide && scientific) ..._scientific, ..._basic];
-        // Big keys only where each row has the height for them.
-        final style = box.maxHeight / shown.length - AppSpacing.xs >= AppButtonSize.big
-            ? AppButton.big
-            : null;
         return wide
             ? Row(
                 children: [
-                  Expanded(child: _grid(_scientific, style)),
-                  Expanded(child: _grid(shown, style)),
+                  Expanded(child: _grid(_scientific)),
+                  Expanded(child: _grid(shown)),
                 ],
               )
-            : _grid(shown, style);
+            : _grid(shown);
       },
     ),
   );
 
-  Widget _grid(List<List<CalcKey>> rows, ButtonStyle? style) => Column(
+  Widget _grid(List<List<CalcKey>> rows) => Column(
     children: [
       for (final row in rows)
         Expanded(
@@ -107,7 +103,7 @@ class Keypad extends StatelessWidget {
             children: [
               for (final key in row)
                 Expanded(
-                  child: _KeyButton(calcKey: key, style: style, onPressed: () => onKey(key)),
+                  child: _KeyButton(calcKey: key, onPressed: () => onKey(key)),
                 ),
             ],
           ),
@@ -117,10 +113,9 @@ class Keypad extends StatelessWidget {
 }
 
 class _KeyButton extends StatelessWidget {
-  const new({required this.calcKey, required this.style, required this.onPressed});
+  const new({required this.calcKey, required this.onPressed});
 
   final CalcKey calcKey;
-  final ButtonStyle? style;
   final VoidCallback onPressed;
 
   @override
@@ -129,16 +124,14 @@ class _KeyButton extends StatelessWidget {
     final label = icon != null
         ? Icon(icon, semanticLabel: calcKey.spoken)
         : Text(calcKey.label, semanticsLabel: calcKey.spoken);
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xs / 2),
-      child: switch (calcKey._look) {
-        // one-look: a keypad key is big where there is room
-        _Look.digit => OutlinedButton(style: style, onPressed: onPressed, child: label),
-        // one-look: a keypad key is big where there is room
-        _Look.operator || _Look.function => TextButton(style: style, onPressed: onPressed, child: label),
-        // one-look: a keypad key is big where there is room
-        _Look.action => FilledButton(style: style, onPressed: onPressed, child: label),
+    return AppKey(
+      kind: switch (calcKey._look) {
+        _Look.digit => AppKeyKind.digit,
+        _Look.operator || _Look.function => AppKeyKind.function,
+        _Look.action => AppKeyKind.action,
       },
+      onPressed: onPressed,
+      child: label,
     );
   }
 }

@@ -97,8 +97,9 @@ void main() {
       ) async {
         final semantics = tester.ensureSemantics();
         await open(tester);
-        // The contrast check reads every pixel of the screen (up to 0.7 s): once
-        // for each place in the list, not again for a second message there.
+        // The contrast check reads every pixel of the screen (up to 0.7 s),
+        // so once for each place in the list, not again for a second message
+        // there.
         double? checked;
         for (final shown in [
           find.text('On its way'),

@@ -126,6 +126,11 @@ void main() {
         tester.view.viewInsets = FakeViewPadding(bottom: wide ? 200 : 336);
         await tester.enterText(find.byType(TextField), 'A long answer ' * 9);
         await tester.pumpAndSettle();
+        // The caret's handle hangs below the field, over the dialog's button.
+        tester
+            .state<EditableTextState>(find.byType(EditableText))
+            .hideToolbar();
+        await tester.pumpAndSettle();
         await tester.tapText('Save');
         tester.view.resetViewInsets();
         await tester.pumpAndSettle();

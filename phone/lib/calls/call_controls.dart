@@ -25,19 +25,16 @@ class CallButton extends StatelessWidget {
   Widget _button() {
     final tone = this.tone;
     if (tone != null) {
-      // one-look: big coloured button to answer or end a call
       return IconButton.filled(
         tooltip: label,
-        style: AppButton.filled(tone).merge(AppButton.big),
+        style: AppButton.filled(tone),
         onPressed: onPressed,
         icon: Icon(icon),
       );
     }
     final button = selected ? IconButton.filled : IconButton.new;
-    // one-look: call buttons are big to hit during a call
     return button(
       tooltip: label,
-      style: AppButton.big,
       isSelected: selected,
       onPressed: onPressed,
       icon: Icon(icon),

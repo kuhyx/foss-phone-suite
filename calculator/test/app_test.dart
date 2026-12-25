@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_calculator/main.dart' as app;
@@ -36,14 +37,15 @@ void main() {
       .style!
       .fontSize!;
 
-  testWidgets('keys with room are big ones, low keys normal ones', (tester) async {
+  testWidgets('keys fill the screen, however high it is', (tester) async {
     await open(tester);
-    expect(tester.getSize(key('7')).height, greaterThanOrEqualTo(72));
-    expect(words(tester, '7'), 20);
+    final high = tester.getSize(key('7')).height;
+    expect(high, greaterThanOrEqualTo(72));
+    expect(words(tester, '7'), AppTextSize.title);
     tester.view.physicalSize = const Size(400, 500);
     await tester.pumpAndSettle();
-    expect(tester.getSize(key('7')).height, lessThan(72));
-    expect(words(tester, '7'), 16);
+    expect(tester.getSize(key('7')).height, lessThan(high));
+    expect(words(tester, '7'), AppTextSize.title);
   });
 
   testWidgets('the sum stands in a plain field', (tester) async {
