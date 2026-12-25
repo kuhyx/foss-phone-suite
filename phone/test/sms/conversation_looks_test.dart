@@ -39,7 +39,7 @@ void main() {
         date: next(),
       )
       ..addSms(thread, '', date: next())
-      ..addSms(thread, 'On its way', type: 4, date: DateTime.now())
+      ..addSms(thread, 'On its way', type: 4, date: latest())
       ..addSms(thread, 'Not sent', type: 5, error: 4, date: next())
       ..addSms(thread, 'Arrived', type: 2, status: 0, date: next())
       ..addMms(
@@ -73,18 +73,20 @@ void main() {
         look: look,
       );
 
+      final list = find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+
       /// Scrolls up to [finder], which a finger can then touch.
       Future<void> reach(WidgetTester tester, Finder finder) async {
         await tester.scrollUntilVisible(
           finder,
           60,
           maxScrolls: 200,
-          scrollable: find
-              .descendant(
-                of: find.byType(CustomScrollView),
-                matching: find.byType(Scrollable),
-              )
-              .first,
+          scrollable: list,
         );
         await tester.decodePictures();
         expect(finder.hitTestable(), findsOneWidget);
@@ -95,6 +97,9 @@ void main() {
       ) async {
         final semantics = tester.ensureSemantics();
         await open(tester);
+        // The contrast check reads every pixel of the screen (up to 0.7 s): once
+        // for each place in the list, not again for a second message there.
+        double? checked;
         for (final shown in [
           find.text('On its way'),
           find.text('This message is no longer available'),
@@ -115,6 +120,9 @@ void main() {
           find.textContaining('A long message'),
         ]) {
           await reach(tester, shown);
+          final place = tester.state<ScrollableState>(list).position.pixels;
+          if (place == checked) continue;
+          checked = place;
           await expectLater(tester, meetsGuideline(textContrastGuideline));
         }
         semantics.dispose();

@@ -15,6 +15,13 @@ DateTime today([int minutes = 0]) {
   return DateTime(now.year, now.month, now.day, 8, minutes);
 }
 
+/// Now, but never before a [today]: the tests also run before eight.
+DateTime latest() {
+  final now = DateTime.now();
+  final after = today(59);
+  return now.isAfter(after) ? now : after;
+}
+
 extension OpenConversation on WidgetTester {
   /// What was copied, filled while the test goes on.
   List<String> watchClipboard() {
