@@ -68,6 +68,10 @@ data class Alarm(
 /** The alarm to save when another app asked for one, and the ids of those it makes superfluous. */
 data class Answer(val alarm: Alarm, val superfluous: Set<Int>)
 
+/** The alarms an app means when it drops its own: those with exactly its [label]. */
+fun List<Alarm>.labelled(label: String): Set<Int> =
+    filter { label.isNotEmpty() && it.label == label }.map { it.id }.toSet()
+
 /**
  * Asking twice must not add a second alarm. The one already there, with the same time,
  * days and label, is used again and keeps its sound and snooze. With [replace] the label

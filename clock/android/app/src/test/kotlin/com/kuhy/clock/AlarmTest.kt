@@ -94,6 +94,16 @@ class AlarmTest {
     }
 
     @Test
+    fun `an app that drops its alarm names it by the whole label`() {
+        val once = Alarm(3, 7, 18, label = "Wake Alarm")
+        val repeats = Alarm(4, 6, 0, days = 1, label = "Wake Alarm")
+        val all = listOf(once, repeats, Alarm(5, 7, 18, label = "Pills"), Alarm(6, 8, 0))
+        assertEquals(setOf(3, 4), all.labelled("Wake Alarm"))
+        assertEquals(emptySet<Int>(), all.labelled("Wake"))
+        assertEquals(emptySet<Int>(), all.labelled(""))
+    }
+
+    @Test
     fun `an app that replaces its alarm has one, at the new time`() {
         val old = Alarm(2, 7, 19, enabled = false, label = "Wake Alarm")
         val all = listOf(Alarm(1, 7, 0, label = "Pills"), old, old.copy(id = 3), old.copy(id = 4, hour = 8))

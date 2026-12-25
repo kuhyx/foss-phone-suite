@@ -11,6 +11,7 @@ class RequestActivity : Activity() {
         super.onCreate(savedInstanceState)
         val page = when (intent.action) {
             AlarmClock.ACTION_SET_ALARM -> setAlarm()
+            AlarmClock.ACTION_DISMISS_ALARM -> dismissAlarm()
             AlarmClock.ACTION_SET_TIMER -> setTimer()
             AlarmClock.ACTION_SHOW_TIMERS -> "timers"
             else -> "alarms"
@@ -46,6 +47,15 @@ class RequestActivity : Activity() {
             ),
             replace = intent.getBooleanExtra(EXTRA_REPLACE, false),
         )
+        return "alarms".takeUnless { quiet() }
+    }
+
+    /** Leaves out the next ring of the alarms with a label. Asked any other way, the user picks one. */
+    private fun dismissAlarm(): String? {
+        val mode = intent.getStringExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE)
+        if (mode != AlarmClock.ALARM_SEARCH_MODE_LABEL) return "alarms"
+        val store = ClockStore(this)
+        store.alarms.labelled(intent.getStringExtra(AlarmClock.EXTRA_MESSAGE).orEmpty()).forEach(store::skipAlarm)
         return "alarms".takeUnless { quiet() }
     }
 
