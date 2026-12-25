@@ -170,7 +170,6 @@ class _VideoState extends State<_Video> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                iconSize: AppSpacing.xl,
                 tooltip: value.isPlaying ? 'Pause' : 'Play',
                 icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
                 onPressed: () => unawaited(_toggle()),

@@ -18,25 +18,36 @@ class KeyPad extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxHeight: 320, maxWidth: 360),
-    child: Column(
-      children: [
-        for (final row in _rows)
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (key, letters) in row)
-                  Expanded(child: _key(key, letters)),
-              ],
-            ),
-          ),
-      ],
+    child: LayoutBuilder(
+      builder: (context, box) {
+        // Big keys only where each row has the height for them.
+        final style =
+            box.maxHeight / _rows.length - AppSpacing.xs >= AppButtonSize.big
+            ? AppButton.big
+            : null;
+        return Column(
+          children: [
+            for (final row in _rows)
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (key, letters) in row)
+                      Expanded(child: _key(key, letters, style)),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
     ),
   );
 
-  Widget _key(String key, String letters) => Padding(
+  Widget _key(String key, String letters, ButtonStyle? style) => Padding(
     padding: const EdgeInsets.all(AppSpacing.xs / 2),
+    // one-look: a dial pad key is big where there is room
     child: OutlinedButton(
+      style: style,
       onPressed: () => onKey(key),
       onLongPress: switch (key) {
         '0' => () => onKey('+'),
@@ -45,12 +56,7 @@ class KeyPad extends StatelessWidget {
       },
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Column(
-          children: [
-            Text(key, style: const TextStyle(fontSize: AppTextSize.title)),
-            Text(letters, style: const TextStyle(fontSize: AppTextSize.label)),
-          ],
-        ),
+        child: Column(children: [Text(key), Text(letters)]),
       ),
     ),
   );

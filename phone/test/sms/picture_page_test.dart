@@ -57,6 +57,11 @@ void main() {
     expect(_picture, findsNothing);
   });
 
+  testWidgets('the top bar has the fill of the page', (tester) async {
+    await show(tester);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, isNull);
+  });
+
   testWidgets('a double tap goes to that place and back', (tester) async {
     await show(tester);
     final whole = tester.getRect(_picture);

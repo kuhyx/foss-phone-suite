@@ -58,9 +58,7 @@ class _PicturePageState extends State<PicturePage> {
       child: AnnotatedRegion(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: Colors.black,
           appBar: AppBar(
-            backgroundColor: Colors.black,
             title: Text(name),
             actions: [
               IconButton(

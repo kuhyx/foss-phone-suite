@@ -44,6 +44,19 @@ void main() {
 
   final erase = find.byIcon(Icons.backspace);
 
+  testWidgets('the number stands in a plain field', (tester) async {
+    await show(tester);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.style, isNull);
+    expect(
+      tester
+          .widget<InputDecorator>(find.byType(InputDecorator))
+          .decoration
+          .filled,
+      isTrue,
+    );
+  });
+
   testWidgets('types a number and calls it', (tester) async {
     await show(tester);
     await type(tester, '*100#');

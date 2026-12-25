@@ -196,6 +196,11 @@ void main() {
         ..allowed.add(AppPermission.microphone);
     });
 
+    testWidgets('the camera switch is a plain icon button', (t) async {
+      await t.openCamera(device);
+      expect(t.getSize(find.byTooltip('Switch camera')), const Size.square(48));
+    });
+
     testWidgets('shows the time, pauses, resumes and stops', (t) async {
       await t.openCamera(device);
       await t.pressTip('Start recording');
@@ -205,6 +210,11 @@ void main() {
         const RecordingProgress(Duration(seconds: 65), paused: false),
       );
       expect(find.text('1:05'), findsOneWidget);
+      expect(t.getSize(find.byTooltip('Pause')), const Size.square(48));
+      expect(
+        t.getSize(find.byTooltip('Stop recording')),
+        const Size.square(72),
+      );
       expect(find.byIcon(Icons.fiber_manual_record), findsOneWidget);
 
       await t.pressTip('Pause');

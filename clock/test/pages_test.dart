@@ -15,6 +15,9 @@ void main() {
     await tester.send();
     await tester.click(find.text('Timers'));
     expect(filled(tester).enabled, isFalse);
+    expect(tester.getSize(keypad('7')).height, 72, reason: 'a big button');
+    final seven = find.descendant(of: find.text('7'), matching: find.byType(RichText));
+    expect(tester.widget<RichText>(seven).text.style!.fontSize, 20);
     await tester.click(keypad('0'));
     for (final digit in ['1', '2', '3', '4', '00', '5']) {
       await tester.click(keypad(digit));

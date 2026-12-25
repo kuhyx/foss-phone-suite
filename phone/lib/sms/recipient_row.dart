@@ -25,12 +25,9 @@ class RecipientRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final names = recipient.names;
     return ListTile(
       selected: selected,
-      selectedTileColor: colors.secondaryContainer,
-      selectedColor: colors.onSecondaryContainer,
       leading: selected
           ? const CircleAvatar(
               child: Icon(Icons.check, semanticLabel: 'Selected'),

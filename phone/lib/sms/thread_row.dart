@@ -54,8 +54,6 @@ class ThreadRow extends StatelessWidget {
     final draft = sms.prefs.draft(thread.id);
     return ListTile(
       selected: selected,
-      selectedTileColor: colors.secondaryContainer,
-      selectedColor: colors.onSecondaryContainer,
       leading: selected
           ? const CircleAvatar(
               child: Icon(Icons.check, semanticLabel: 'Selected'),

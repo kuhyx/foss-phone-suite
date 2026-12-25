@@ -16,7 +16,9 @@ void main() {
       (const Size(411, 914), 1.5),
       (const Size(360, 640), 1.0),
     ]) {
-      testWidgets('everything is on the screen at once: $size, letters x $letters', (tester) async {
+      testWidgets('every row is 48 high or more and can be reached: $size, letters x $letters', (
+        tester,
+      ) async {
         // Every kind of result at once makes the longest status.
         phone.broken['battery'] = PlatformException(code: 'failed', message: 'It is on fire');
         phone.radios['nfc'] = 'absent';
@@ -29,9 +31,14 @@ void main() {
         Future<void> expectAll() async {
           await tester.pumpAndSettle();
           for (final check in Check.values) {
+            expect(tester.getSize(row(check)).height, greaterThanOrEqualTo(48), reason: check.title);
+            await tester.ensureVisible(row(check));
+            await tester.pumpAndSettle();
             expect(row(check).hitTestable(), findsOne, reason: check.title);
           }
-          expect(tester.state<ScrollableState>(find.byType(Scrollable).first).position.maxScrollExtent, 0);
+          // Back to the top, where the summary and the buttons are.
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+          await tester.pumpAndSettle();
         }
 
         await expectAll();

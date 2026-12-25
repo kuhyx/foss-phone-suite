@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
@@ -40,9 +39,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  /// A lower window, as in a split screen, scrolls: the rows would get too thin to hit.
-  static const _leastHeight = 480.0;
-
   /// The check that runs now.
   Check? _current;
 
@@ -173,37 +169,30 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, box) => SingleChildScrollView(
-            child: SizedBox(
-              height: max(box.maxHeight, _leastHeight),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _padded(Summary(results: _results, current: _current, onWhy: _tell)),
-                  _choice('Include loud tests', _plan.loud, (include) => _plan.loud = include),
-                  _choice(
-                    'Include tests that need your help',
-                    _plan.handsOn,
-                    (include) => _plan.handsOn = include,
-                  ),
-                  _padded(Row(spacing: AppSpacing.sm, children: _buttons())),
-                  const SizedBox(height: AppSpacing.md),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                      child: CheckList(
-                        results: _results,
-                        plan: _plan,
-                        current: _current,
-                        onTap: (check) =>
-                            _results[check].outcome == Outcome.untested ? _start([check]) : _tell([check]),
-                      ),
-                    ),
-                  ),
-                ],
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _padded(Summary(results: _results, current: _current, onWhy: _tell)),
+              _choice('Include loud tests', _plan.loud, (include) => _plan.loud = include),
+              _choice(
+                'Include tests that need your help',
+                _plan.handsOn,
+                (include) => _plan.handsOn = include,
               ),
-            ),
+              _padded(Row(spacing: AppSpacing.sm, children: _buttons())),
+              const SizedBox(height: AppSpacing.md),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: CheckList(
+                  results: _results,
+                  plan: _plan,
+                  current: _current,
+                  onTap: (check) =>
+                      _results[check].outcome == Outcome.untested ? _start([check]) : _tell([check]),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -222,10 +211,9 @@ class _HomePageState extends State<HomePage> {
     controlAffinity: ListTileControlAffinity.leading,
     contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
     horizontalTitleGap: AppSpacing.sm,
-    visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
   );
 
-  /// Side by side, so the list below stays where it is.
+  /// Side by side.
   List<Widget> _buttons() {
     if (_current != null) {
       return [
@@ -241,18 +229,15 @@ class _HomePageState extends State<HomePage> {
         Expanded(
           child: FilledButton(
             onPressed: () => _start(left),
-            child: _line(
+            child: Text(
               left.length == all.length ? 'Start ${all.length} tests' : 'Test the rest (${left.length})',
             ),
           ),
         ),
       if (left.length < all.length)
         Expanded(
-          child: OutlinedButton(onPressed: () => _start(all), child: _line('Test again (${all.length})')),
+          child: OutlinedButton(onPressed: () => _start(all), child: Text('Test again (${all.length})')),
         ),
     ];
   }
-
-  /// A second line would take its height from the list.
-  Widget _line(String text) => FittedBox(fit: BoxFit.scaleDown, child: Text(text));
 }

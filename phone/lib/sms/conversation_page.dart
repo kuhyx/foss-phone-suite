@@ -236,7 +236,7 @@ class _ConversationPageState extends State<ConversationPage> {
             icon: const Icon(Icons.arrow_downward),
             label: const Text('New message'),
           )
-        : FloatingActionButton.small(
+        : FloatingActionButton(
             heroTag: null,
             tooltip: 'Newest messages',
             onPressed: _toNewest,

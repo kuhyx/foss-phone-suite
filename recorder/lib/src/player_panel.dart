@@ -89,16 +89,10 @@ class _PlayerPanelState extends State<PlayerPanel> {
                 onPressed: () => _skipBy(-_skip),
               ),
               if (state.playing)
-                IconButton.filled(
-                  tooltip: 'Pause',
-                  iconSize: 40,
-                  icon: const Icon(Icons.pause),
-                  onPressed: widget.onPause,
-                )
+                IconButton.filled(tooltip: 'Pause', icon: const Icon(Icons.pause), onPressed: widget.onPause)
               else
                 IconButton.filled(
                   tooltip: 'Play',
-                  iconSize: 40,
                   icon: const Icon(Icons.play_arrow),
                   onPressed: widget.onPlay,
                 ),
@@ -115,9 +109,10 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   for (final speed in PlayerPanel.speeds)
                     PopupMenuItem(value: speed, child: Text(_speedText(speed))),
                 ],
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Text(_speedText(state.speed)),
+                // one-look: a finger needs 48 px to open the menu
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: Text(_speedText(state.speed))),
                 ),
               ),
             ],

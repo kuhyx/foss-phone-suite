@@ -30,6 +30,29 @@ void main() {
     }
   });
 
+  double words(WidgetTester tester, String text) => tester
+      .widget<RichText>(find.descendant(of: find.text(text), matching: find.byType(RichText)))
+      .text
+      .style!
+      .fontSize!;
+
+  testWidgets('keys with room are big ones, low keys normal ones', (tester) async {
+    await open(tester);
+    expect(tester.getSize(key('7')).height, greaterThanOrEqualTo(72));
+    expect(words(tester, '7'), 20);
+    tester.view.physicalSize = const Size(400, 500);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(key('7')).height, lessThan(72));
+    expect(words(tester, '7'), 16);
+  });
+
+  testWidgets('the sum stands in a plain field', (tester) async {
+    await open(tester);
+    final decorator = tester.widget<InputDecorator>(find.byType(InputDecorator));
+    expect(decorator.decoration.filled, isTrue);
+    expect(decorator.baseStyle?.fontSize, isNull);
+  });
+
   testWidgets('works out a sum, copies the preview and shows errors', (tester) async {
     final copied = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {

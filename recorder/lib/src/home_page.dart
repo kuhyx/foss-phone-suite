@@ -284,6 +284,7 @@ class _HomePageState extends State<HomePage> {
               if (!recording)
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
+                  // one-look: the big red record button
                   child: IconButton.filled(
                     tooltip: 'Record',
                     style: AppButton.filled(AppButtonTone.danger).merge(AppButton.big),

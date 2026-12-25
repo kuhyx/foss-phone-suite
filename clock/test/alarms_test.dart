@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_clock/src/clock_channel.dart';
@@ -25,6 +26,8 @@ void main() {
     await tester.click(find.text('OK'));
     expect(find.text('06:45'), findsOneWidget);
     expect(find.text('Once'), findsOneWidget);
+    // The time is a card to press, not a button with words ten times their size.
+    expect(find.widgetWithText(AppCard, '06:45'), findsOneWidget);
 
     await tester.click(find.text('Mon'));
     await tester.click(find.text('Sun'));

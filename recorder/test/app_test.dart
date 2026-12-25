@@ -139,6 +139,9 @@ void main() {
       });
     }
     await recording(tester, 'recording', elapsedMs: 61000, level: 0.2);
+    for (final tip in ['Discard', 'Stop and save', 'Pause recording']) {
+      expect(tester.getSize(find.byTooltip(tip)), const Size.square(48), reason: tip);
+    }
     expect(find.text('01:01'), findsOneWidget);
     expect(tester.widget<LevelMeter>(find.byType(LevelMeter)).levels, hasLength(200));
     await tap(tester, find.byTooltip('Pause recording'));
@@ -193,6 +196,9 @@ void main() {
     expect(calls.last.arguments, {'path': at('talk')});
     await playing(tester, at('talk'), positionMs: 5000);
     expect(find.text('00:05'), findsOneWidget);
+    for (final tip in ['Pause', 'Speed']) {
+      expect(tester.getSize(find.byTooltip(tip)).height, 48, reason: tip);
+    }
     await tap(tester, find.byTooltip('Pause'));
     expect(calls.last.method, 'pausePlayer');
     await tap(tester, find.byTooltip('Back 10 seconds'));

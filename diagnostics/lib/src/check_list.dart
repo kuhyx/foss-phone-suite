@@ -4,7 +4,7 @@ import 'package:kuhy_diagnostics/src/plan.dart';
 import 'package:kuhy_diagnostics/src/results.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Every check in two columns that share the height they get, so nothing scrolls.
+/// Every check in two columns.
 class CheckList extends StatelessWidget {
   const new({
     required this.results,
@@ -30,8 +30,8 @@ class CheckList extends StatelessWidget {
             if (check.handsOn == handsOn) check,
         ],
     ];
-    final rows = columns.map((checks) => checks.length).reduce((a, b) => a > b ? a : b);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (index, checks) in columns.indexed)
           Expanded(
@@ -44,9 +44,7 @@ class CheckList extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   child: SectionHeader(index == 0 ? 'By itself' : 'With your help'),
                 ),
-                for (final check in checks) Expanded(child: _row(context, check)),
-                // Keeps the rows of both columns level.
-                if (checks.length < rows) Spacer(flex: rows - checks.length),
+                for (final check in checks) _row(context, check),
               ],
             ),
           ),
@@ -56,20 +54,13 @@ class CheckList extends StatelessWidget {
 
   Widget _row(BuildContext context, Check check) {
     final color = plan.includes(check) ? null : Theme.of(context).disabledColor;
-    // The rows share the height of the screen, so each may be lower than usual.
     return ListTile(
       key: ValueKey(check),
       onTap: current == null ? () => onTap(check) : null,
-      minTileHeight: 0,
-      minVerticalPadding: 0,
       horizontalTitleGap: AppSpacing.sm,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       leading: Icon(check.icon, size: 20, color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
-      title: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Text(check.title, style: TextStyle(color: color)),
-      ),
+      title: Text(check.title, style: TextStyle(color: color)),
       trailing: check == current
           ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
           : OutcomeIcon(results[check].outcome),

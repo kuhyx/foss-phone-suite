@@ -27,7 +27,6 @@ class ShutterControls extends StatelessWidget {
   Widget _thumbnail() {
     if (model.recording) {
       return IconButton(
-        iconSize: AppSpacing.xl,
         tooltip: model.pausedRecording ? 'Resume' : 'Pause',
         icon: Icon(model.pausedRecording ? Icons.play_arrow : Icons.pause),
         onPressed: model.togglePause,
@@ -54,20 +53,20 @@ class ShutterControls extends StatelessWidget {
 
   Widget _shutter() {
     final video = model.mode == CaptureMode.video;
+    // one-look: the big shutter button
     return IconButton(
       tooltip: !video
           ? 'Take photo'
           : model.recording
           ? 'Stop recording'
           : 'Start recording',
-      iconSize: 72,
       style: AppButton.tinted(
         video ? AppButtonTone.danger : AppButtonTone.onImage,
-      ),
+      ).merge(AppButton.big),
       onPressed: model.info == null ? null : () => unawaited(model.shutter()),
       icon: model.busy && !video
           ? const SizedBox.square(
-              dimension: 72,
+              dimension: AppSpacing.xl,
               child: CircularProgressIndicator(),
             )
           : Icon(
@@ -84,7 +83,6 @@ class ShutterControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final switcher = model.info?.canSwitch ?? false
         ? IconButton(
-            iconSize: AppSpacing.xl,
             tooltip: 'Switch camera',
             icon: const Icon(Icons.cameraswitch),
             onPressed: model.recording

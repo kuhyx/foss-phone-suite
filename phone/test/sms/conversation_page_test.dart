@@ -99,6 +99,8 @@ void main() {
       expect(find.text('Message 80').hitTestable(), findsOneWidget);
       expect(find.text('Message 79').hitTestable(), findsOneWidget);
       expect(find.text('Message 81').hitTestable(), findsOneWidget);
+      // The button to the newest one has the one size of a floating button.
+      expect(tester.getSize(find.byType(FloatingActionButton)).height, 56);
       await tester.tapTip('Newest messages');
       expect(find.text('Message 200').hitTestable(), findsOneWidget);
     });

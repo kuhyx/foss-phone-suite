@@ -112,48 +112,38 @@ class _CalculatorPageState extends State<CalculatorPage> {
     final result = error ?? _calculator.preview;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: LayoutBuilder(
-        builder: (context, box) => Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Flexible(
-              flex: 3,
-              child: TextField(
-                controller: _line,
-                scrollController: _scroll,
-                readOnly: true,
-                showCursor: true,
-                autofocus: true,
-                textAlign: TextAlign.end,
-                style: text.displayMedium?.copyWith(fontSize: (box.maxHeight * 0.3).clamp(18, 56)),
-                // one-look: the sum is the screen, not a form field
-                decoration: const InputDecoration(
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
-                ),
-              ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            flex: 3,
+            child: TextField(
+              controller: _line,
+              scrollController: _scroll,
+              readOnly: true,
+              showCursor: true,
+              autofocus: true,
+              textAlign: TextAlign.end,
             ),
-            Flexible(
-              flex: 2,
-              child: GestureDetector(
-                onLongPress: result == null || error != null ? null : () => _copy(result),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    result ?? '',
-                    style: text.headlineMedium?.copyWith(
-                      color: error == null ? null : Theme.of(context).colorScheme.error,
-                    ),
+          ),
+          Flexible(
+            flex: 2,
+            child: GestureDetector(
+              onLongPress: result == null || error != null ? null : () => _copy(result),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  result ?? '',
+                  style: text.headlineMedium?.copyWith(
+                    color: error == null ? null : Theme.of(context).colorScheme.error,
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

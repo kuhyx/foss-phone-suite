@@ -100,7 +100,6 @@ class _ContactsPageState extends State<ContactsPage> {
       // In the bar, so a keyboard in landscape leaves room for the results.
       title: TextField(
         decoration: const InputDecoration(
-          isDense: true,
           prefixIcon: Icon(Icons.search),
           hintText: 'Search name or number',
         ),

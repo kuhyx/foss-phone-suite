@@ -120,18 +120,10 @@ class _DialPadPageState extends State<DialPadPage> {
           autofocus: true,
           showCursor: true,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineMedium,
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp('[0-9+*#,; ()-]')),
           ],
-          // one-look: the number is what the dialler shows, not a form field
-          decoration: const InputDecoration(
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            filled: false,
-            hintText: 'Number',
-          ),
+          decoration: const InputDecoration(hintText: 'Number'),
           onSubmitted: _call,
         ),
       ),
@@ -147,6 +139,7 @@ class _DialPadPageState extends State<DialPadPage> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             const SizedBox(width: 48),
+            // one-look: the big green call button
             IconButton.filled(
               tooltip: 'Call',
               style: AppButton.filled(AppButtonTone.success)
