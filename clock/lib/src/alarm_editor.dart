@@ -133,7 +133,7 @@ class _AlarmEditorState extends State<AlarmEditor> {
           leading: const Icon(Icons.snooze),
           title: const Text('Snooze for'),
           trailing: IntrinsicWidth(
-            child: DropdownButtonFormField(
+            child: AppMenuField(
               initialValue: _snooze,
               items: [
                 for (final minutes in _snoozes) DropdownMenuItem(value: minutes, child: Text('$minutes min')),

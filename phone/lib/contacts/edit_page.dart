@@ -254,10 +254,9 @@ class _EditPageState extends State<EditPage> {
             if (_isNew)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: DropdownButtonFormField<Account>(
+                child: AppMenuField<Account>(
                   key: ValueKey(_accounts.length),
                   initialValue: _account,
-                  isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Save to'),
                   items: [
                     for (final account in _accounts)
