@@ -8,6 +8,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.VibratorManager
 import java.io.IOException
@@ -21,20 +22,22 @@ class Noise(private val context: Context) {
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
     private var player: MediaPlayer? = null
-    private var volume = 0f
+    private var startedAt = 0L
+    private var isTimer = false
 
     private val louder = object : Runnable {
         override fun run() {
-            volume = minOf(1f, volume + STEP)
+            val volume = loudness(SystemClock.uptimeMillis() - startedAt, isTimer)
             player?.setVolume(volume, volume)
             if (volume < 1f) main.postDelayed(this, STEP_MS)
         }
     }
 
-    fun start(sound: String?, vibrate: Boolean) {
+    fun start(ring: Ring) {
         stop()
-        if (sound != Alarm.SILENT) play(sound)
-        if (vibrate) {
+        isTimer = ring.isTimer
+        if (ring.sound != Alarm.SILENT) play(ring.sound)
+        if (ring.vibrate) {
             // The VibrationAttributes variant only exists from Android 13 on.
             @Suppress("DEPRECATION")
             vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 700), 0), attributes)
@@ -60,7 +63,7 @@ class Noise(private val context: Context) {
         if (inCall) {
             player?.setVolume(QUIET, QUIET)
         } else {
-            volume = 0f
+            startedAt = SystemClock.uptimeMillis()
             louder.run()
         }
     }
@@ -83,8 +86,7 @@ class Noise(private val context: Context) {
     }
 
     private companion object {
-        const val STEP = 0.1f
-        const val STEP_MS = 1_500L
+        const val STEP_MS = 500L
         const val QUIET = 0.1f
     }
 }

@@ -51,7 +51,7 @@ class RingService : Service() {
 
     private fun begin() {
         val ring = ringing.first()
-        noise.start(ring.sound, ring.vibrate)
+        noise.start(ring)
         main.removeCallbacks(giveUp)
         main.postDelayed(giveUp, GIVE_UP_MS)
         ClockStore.changed()
