@@ -10,7 +10,10 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.telecom.Call
+import android.telephony.PhoneNumberUtils
+import android.telephony.TelephonyManager
 
 /** The ringing, running and missed call notifications. */
 object Notifications {
@@ -125,9 +128,10 @@ object Notifications {
             .build()
     }
 
-    fun showMissed(context: Context, count: Int, number: String?, name: String?, onDismiss: PendingIntent?) {
+    fun showMissed(context: Context, count: Int, missed: MissedCall, name: String?, onDismiss: PendingIntent?) {
+        val number = missed.number
         val log = Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_CALL_LOG)
-        val caller = name ?: number?.takeIf { it.isNotBlank() } ?: "Hidden number"
+        val caller = name ?: number?.takeIf { it.isNotBlank() }?.let { spaced(context, it) } ?: "Hidden number"
         val builder = Notification.Builder(context, MISSED)
             .setSmallIcon(R.drawable.ic_missed)
             .setCategory(Notification.CATEGORY_MISSED_CALL)
@@ -136,6 +140,12 @@ object Notifications {
             .setContentIntent(PendingIntent.getActivity(context, 2, log, FIXED))
             .setDeleteIntent(onDismiss)
             .setAutoCancel(true)
+            .setShowWhen(missed.date != null)
+        missed.date?.let {
+            builder.setWhen(it)
+            // It already made its sound before the phone restarted.
+            if (it < System.currentTimeMillis() - SystemClock.elapsedRealtime()) silence(builder)
+        }
         if (count == 1 && !number.isNullOrBlank()) {
             val call = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))
                 .setClass(context, MainActivity::class.java)
@@ -145,6 +155,15 @@ object Notifications {
         }
         manager(context).notify(MISSED_ID, builder.build())
     }
+
+    private fun spaced(context: Context, number: String): String {
+        val country = context.getSystemService(TelephonyManager::class.java).networkCountryIso.uppercase()
+        return PhoneNumberUtils.formatNumber(number, country) ?: number
+    }
+
+    /** Android has no plain switch for it: only a group's summary makes a sound, and there is none. */
+    private fun silence(builder: Notification.Builder) =
+        builder.setGroup("silent").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
 
     private fun button(context: Context, icon: Int, label: String, code: Int, intent: Intent) =
         Notification.Action.Builder(
