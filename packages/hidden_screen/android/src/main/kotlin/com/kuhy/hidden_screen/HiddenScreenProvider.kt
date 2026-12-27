@@ -71,11 +71,11 @@ class HiddenScreenProvider : ContentProvider() {
     private fun numbers(arg: String, count: Int): List<Float> =
         arg.split(" ").map(String::toFloat).also { require(it.size == count) { "wants $count numbers" } }
 
-    /** Without its own channels an app would show errors only, so a wrong name fails the start. */
-    private fun hiddenApp(): HiddenApp? {
+    private fun hiddenApp(): HiddenApp {
         val app = context!!
         val data = app.packageManager.getApplicationInfo(app.packageName, PackageManager.GET_META_DATA).metaData
-        return data?.getString(HOOK)?.let { Class.forName(it).getDeclaredConstructor().newInstance() as HiddenApp }
+        val name = checkNotNull(data?.getString(HOOK)) { "the manifest names no HiddenApp" }
+        return Class.forName(name).getDeclaredConstructor().newInstance() as HiddenApp
     }
 
     private fun <T> onMain(work: () -> T): T =

@@ -76,6 +76,10 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- Lets the PC test the app out of sight, on mobile data too: packages/hidden_screen. -->
+        <meta-data
+            android:name="com.kuhy.hidden_screen.app"
+            android:value="com.kuhy.clock.HiddenClock" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

@@ -10,9 +10,12 @@ share: theme, About page, permissions, sharing and saving files, formatting.
 answers the channels that Kotlin answers on a phone, then starts the unchanged app. `packages/suite_site`
 is the part they share. Logic goes to `APP/lib/src/site/`, where tests reach it; `site/` only talks to the browser.
 `packages/hidden_screen` runs an app a second time on a display nobody sees, for tests on mobile data without adb:
-`~/.claude/scripts/phone_test.sh "hidden com.kuhy.phone start"` (`--help`). Focuser passes the orders on. An app that takes it
-needs the dependency and a `HiddenApp` named in its manifest, which answers the app's channels READ-ONLY: it shows
-kuhy's real data (model: `phone/android/.../HiddenPhone.kt`, its list is held by `phone/test/app/hidden_phone_test.dart`).
+`~/.claude/scripts/phone_test.sh "hidden com.kuhy.phone start"` (`--help`). Focuser passes the orders on. It shows kuhy's
+real data, so it is READ-ONLY. `phone`, `calculator`, `clock` and `recorder` have it. An app that takes it needs:
+the dependency, a `HiddenApp` named in its manifest that answers only what reads (model: `clock/android/.../HiddenClock.kt`)
+and a test that holds the list of answers (`clock/test/hidden_clock_test.dart`). No plugin registers by itself there; a blank
+picture means Dart waits for one that is missing (`adb logcat`). Not `files`: its Dart deletes real files itself.
+Not `camera` and `diagnostics`: they need the real camera and sensors. Test these three on the emulator.
 
 ## Commands
 

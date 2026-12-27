@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import com.kuhy.hidden_screen.HiddenApp
+import com.kuhy.hidden_screen.Refused
 import com.kuhy.phone.sms.SmsWork
 import com.kuhy.phone.sms.holdsSmsRole
 import io.flutter.embedding.engine.FlutterEngine
@@ -51,8 +52,6 @@ class HiddenPhone : HiddenApp {
             }
         }
     }
-
-    private class Refused : Exception("The hidden screen only looks.")
 
     private fun answer(engine: FlutterEngine, name: String, work: (MethodCall) -> Any?) {
         val main = Handler(Looper.getMainLooper())

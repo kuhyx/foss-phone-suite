@@ -19,6 +19,8 @@ dependencies:
       url: https://github.com/kuhyx/utils
       ref: fuzzy_search-v0.1.0
       path: fuzzy_search
+  hidden_screen:
+    path: ../packages/hidden_screen
   material_ui: 1.14.0
   path: 1.9.1
   shared_preferences: 2.5.6

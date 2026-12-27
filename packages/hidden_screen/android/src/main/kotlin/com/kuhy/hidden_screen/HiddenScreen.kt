@@ -22,7 +22,7 @@ import io.flutter.embedding.engine.dart.DartExecutor
 import java.io.ByteArrayOutputStream
 
 /** The app, running a second time on a private display that only this process can see. Main thread only. */
-internal class HiddenScreen(context: Context, app: HiddenApp?) {
+internal class HiddenScreen(context: Context, app: HiddenApp) {
     private val metrics = context.resources.displayMetrics
     private val reader =
         ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, PixelFormat.RGBA_8888, 3)
@@ -36,7 +36,10 @@ internal class HiddenScreen(context: Context, app: HiddenApp?) {
             reader.surface,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY,
         )
-    private val engine = FlutterEngine(context)
+    private val readOnly = ReadOnlyContext(context)
+
+    /** No plugin registers by itself: [app] adds those that cannot change a thing. */
+    private val engine = FlutterEngine(readOnly, null, false)
     private val window = Presentation(context, display.display)
     private val view = FlutterView(window.context, FlutterTextureView(window.context))
 
@@ -47,7 +50,7 @@ internal class HiddenScreen(context: Context, app: HiddenApp?) {
                 latest = it
             }
         }, Handler(Looper.getMainLooper()))
-        app?.attach(context, engine)
+        app.attach(readOnly, engine)
         // Never focusable: a window that takes the focus closes the keyboard kuhy types on.
         window.window!!.addFlags(LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_HARDWARE_ACCELERATED)
         window.setContentView(view)

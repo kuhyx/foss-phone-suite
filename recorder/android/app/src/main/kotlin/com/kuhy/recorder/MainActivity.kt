@@ -64,7 +64,7 @@ class MainActivity : FlutterActivity() {
                     startService(RecordingService.intent(this, call.method))
                 "list" -> {
                     worker.execute {
-                        val found = list()
+                        val found = recordings()
                         main.post { result.success(found) }
                     }
                     return
@@ -82,22 +82,22 @@ class MainActivity : FlutterActivity() {
             result.error("io", e.message, null)
         }
     }
+}
 
-    /** Every recording with its length; the folder is the only database. */
-    private fun list(): List<Map<String, Any>> =
-        RecordingService.folder().listFiles { file -> file.extension == "m4a" }.orEmpty().map {
-            mapOf(
-                "path" to it.path,
-                "durationMs" to duration(it),
-                "size" to it.length(),
-                "modifiedMs" to it.lastModified(),
-            )
-        }
-
-    private fun duration(file: File): Long = MediaMetadataRetriever().use { reader ->
-        runCatching {
-            reader.setDataSource(file.path)
-            reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong()
-        }.getOrNull() ?: 0L
+/** Every recording with its length; the folder is the only database. */
+internal fun recordings(): List<Map<String, Any>> =
+    RecordingService.folder().listFiles { file -> file.extension == "m4a" }.orEmpty().map {
+        mapOf(
+            "path" to it.path,
+            "durationMs" to duration(it),
+            "size" to it.length(),
+            "modifiedMs" to it.lastModified(),
+        )
     }
+
+private fun duration(file: File): Long = MediaMetadataRetriever().use { reader ->
+    runCatching {
+        reader.setDataSource(file.path)
+        reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong()
+    }.getOrNull() ?: 0L
 }

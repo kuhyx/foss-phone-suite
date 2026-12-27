@@ -175,6 +175,13 @@ packages:
       url: "https://github.com/kuhyx/utils"
     source: git
     version: "0.1.0"
+  hidden_screen:
+    dependency: "direct main"
+    description:
+      path: "../packages/hidden_screen"
+      relative: true
+    source: path
+    version: "1.0.0"
   hooks:
     dependency: transitive
     description:

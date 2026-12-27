@@ -3,6 +3,7 @@ package com.kuhy.clock
 import android.app.Activity
 import android.app.NotificationManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
@@ -14,6 +15,16 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
 import org.json.JSONObject
+
+/** All that a screen shows, as Dart reads it. */
+internal fun stateOf(store: ClockStore): String = JSONObject()
+    .put("alarms", store.alarms.toJsonArray { it.toJson() })
+    .put("timers", store.timers.toJsonArray { it.toJson() })
+    .put("ringing", JSONArray(RingService.ringing.map { it.toJson() }))
+    .toString()
+
+internal fun canCoverLockScreen(context: Context) = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+    context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
 /** Joins a Flutter screen to the alarms and timers: it gets all of them after every change. */
 class ClockChannel(private val activity: Activity, messenger: BinaryMessenger) {
@@ -29,7 +40,7 @@ class ClockChannel(private val activity: Activity, messenger: BinaryMessenger) {
             object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, sink: EventChannel.EventSink) {
                     onCancel(null)
-                    listener = { sink.success(state()) }.also {
+                    listener = { sink.success(stateOf(store)) }.also {
                         ClockStore.listeners += it
                         it()
                     }
@@ -52,12 +63,6 @@ class ClockChannel(private val activity: Activity, messenger: BinaryMessenger) {
     /** Tells the open app to show the page called [name]. */
     fun show(name: String) = methods.invokeMethod("show", name)
 
-    private fun state(): String = JSONObject()
-        .put("alarms", store.alarms.toJsonArray { it.toJson() })
-        .put("timers", store.timers.toJsonArray { it.toJson() })
-        .put("ringing", JSONArray(RingService.ringing.map { it.toJson() }))
-        .toString()
-
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         fun id() = call.argument<Int>("id")!!
         val answer: Any? = when (call.method) {
@@ -73,7 +78,7 @@ class ClockChannel(private val activity: Activity, messenger: BinaryMessenger) {
             "deleteTimer" -> store.deleteTimer(id())
             "later" -> activity.startService(RingService.intent(activity, RingService.LATER))
             "stop" -> activity.startService(RingService.intent(activity, RingService.STOP))
-            "canCoverLockScreen" -> canCoverLockScreen()
+            "canCoverLockScreen" -> canCoverLockScreen(activity)
             "coverLockScreenSettings" -> activity.startActivity(
                 Intent(
                     Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
@@ -85,9 +90,6 @@ class ClockChannel(private val activity: Activity, messenger: BinaryMessenger) {
         }
         result.success(answer.takeUnless { it is Unit || it is ComponentName })
     }
-
-    private fun canCoverLockScreen() = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
-        activity.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
     private fun pickSound(current: String?, result: MethodChannel.Result) {
         val chosen = when (current) {
