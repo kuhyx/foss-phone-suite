@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Its own process: a crash in a test never closes the app kuhy has open.
+             It answers apps signed with the same key only: see HiddenScreenProvider.call. -->
+        <provider
+            android:name=".HiddenScreenProvider"
+            android:authorities="${applicationId}.hidden"
+            android:exported="true"
+            android:process=":hidden"
+            tools:ignore="ExportedContentProvider" />
+    </application>
+</manifest>

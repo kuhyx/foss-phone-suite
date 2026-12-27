@@ -9,6 +9,10 @@ share: theme, About page, permissions, sharing and saving files, formatting.
 `calculator`, `clock` and `recorder` also run in a browser (kuhy.duckdns.org/apps): `APP/site/main.dart`
 answers the channels that Kotlin answers on a phone, then starts the unchanged app. `packages/suite_site`
 is the part they share. Logic goes to `APP/lib/src/site/`, where tests reach it; `site/` only talks to the browser.
+`packages/hidden_screen` runs an app a second time on a display nobody sees, for tests on mobile data without adb:
+`~/.claude/scripts/phone_test.sh "hidden com.kuhy.phone start"` (`--help`). Focuser passes the orders on. An app that takes it
+needs the dependency and a `HiddenApp` named in its manifest, which answers the app's channels READ-ONLY: it shows
+kuhy's real data (model: `phone/android/.../HiddenPhone.kt`, its list is held by `phone/test/app/hidden_phone_test.dart`).
 
 ## Commands
 

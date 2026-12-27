@@ -1,0 +1,18 @@
+name: hidden_screen
+description: "Shows an app on a display nobody sees, so the PC can test it on mobile data."
+publish_to: 'none'
+version: 1.0.0
+environment:
+  sdk: ^3.14.3
+  flutter: '>=3.50.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  very_good_analysis: 11.1.0
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.kuhy.hidden_screen
+        pluginClass: HiddenScreenPlugin

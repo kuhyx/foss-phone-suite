@@ -172,6 +172,10 @@
             android:name="com.klinker.android.send_message.MmsFileProvider"
             android:authorities="${applicationId}.MmsFileProvider"
             tools:node="remove"/>
+        <!-- Lets the PC test the app out of sight, on mobile data too: packages/hidden_screen. -->
+        <meta-data
+            android:name="com.kuhy.hidden_screen.app"
+            android:value="com.kuhy.phone.HiddenPhone" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

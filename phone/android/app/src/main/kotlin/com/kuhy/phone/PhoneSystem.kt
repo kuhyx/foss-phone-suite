@@ -13,17 +13,15 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 
-/** Placing calls, the SIMs and other parts of Android this app hands over to. */
+/** What can be read without a window; the hidden screen uses only this. */
 @SuppressLint("MissingPermission") // Dart asks first; a refusal arrives as an error.
-class PhoneSystem(private val activity: Activity) {
-    private val telecom = activity.getSystemService(TelecomManager::class.java)
-    private val telephony = activity.getSystemService(TelephonyManager::class.java)
-    private val roles = activity.getSystemService(RoleManager::class.java)
-    val flags = activity.getSharedPreferences("flags", Context.MODE_PRIVATE)!!
+open class PhoneState(context: Context) {
+    protected val telecom = context.getSystemService(TelecomManager::class.java)!!
+    protected val telephony = context.getSystemService(TelephonyManager::class.java)!!
+    protected val roles = context.getSystemService(RoleManager::class.java)!!
+    val flags = context.getSharedPreferences("flags", Context.MODE_PRIVATE)!!
 
     fun isDefaultDialer() = roles.isRoleHeld(RoleManager.ROLE_DIALER)
-
-    fun requestDialerRole(): Intent = roles.createRequestRoleIntent(RoleManager.ROLE_DIALER)
 
     fun sims(): List<Map<String, Any?>> {
         val default = telecom.userSelectedOutgoingPhoneAccount
@@ -37,6 +35,12 @@ class PhoneSystem(private val activity: Activity) {
     }
 
     fun isEmergency(number: String) = telephony.isEmergencyNumber(number)
+}
+
+/** Placing calls and other parts of Android this app hands over to. */
+@SuppressLint("MissingPermission") // Dart asks first; a refusal arrives as an error.
+class PhoneSystem(private val activity: Activity) : PhoneState(activity) {
+    fun requestDialerRole(): Intent = roles.createRequestRoleIntent(RoleManager.ROLE_DIALER)
 
     fun placeCall(number: String, simId: String?) {
         val extras = Bundle()
