@@ -11,11 +11,13 @@ answers the channels that Kotlin answers on a phone, then starts the unchanged a
 is the part they share. Logic goes to `APP/lib/src/site/`, where tests reach it; `site/` only talks to the browser.
 `packages/hidden_screen` runs an app a second time on a display nobody sees, for tests on mobile data without adb:
 `~/.claude/scripts/phone_test.sh "hidden com.kuhy.phone start"` (`--help`). Focuser passes the orders on. It shows kuhy's
-real data, so it is READ-ONLY. `phone`, `calculator`, `clock` and `recorder` have it. An app that takes it needs:
-the dependency, a `HiddenApp` named in its manifest that answers only what reads (model: `clock/android/.../HiddenClock.kt`)
-and a test that holds the list of answers (`clock/test/hidden_clock_test.dart`). No plugin registers by itself there; a blank
-picture means Dart waits for one that is missing (`adb logcat`). Not `files`: its Dart deletes real files itself.
-Not `camera` and `diagnostics`: they need the real camera and sensors. Test these three on the emulator.
+real data, so it is READ-ONLY. All seven have it. A new app that takes it needs: the dependency, a `HiddenApp` named in its
+manifest that answers only what reads (model: `clock/android/.../HiddenClock.kt`) and a test that holds the list of answers
+(`clock/test/hidden_clock_test.dart`). No plugin registers by itself there; a blank picture means Dart waits for one that is
+missing (`adb logcat`). Dart code that changes things without Kotlin gets a guard: `main()` receives `hidden`, see
+`files/lib/src/hidden_disk.dart`; new disk access in `files` must be allowed there. `camera` shows a drawn picture and
+`diagnostics` neither sounds nor shakes: the speaker and the like need the emulator, a real photo one with a camera, which
+`emulator_run.sh` does not give.
 
 ## Commands
 

@@ -45,7 +45,10 @@ class HiddenScreenProvider : ContentProvider() {
             }
             "shot" -> ok.putByteArray("bytes", onMain { open().shot() })
             "tap" -> numbers(arg, 2).let { (x, y) -> swipe(x, y, x, y, steps = 1) }
-            "swipe" -> numbers(arg, 4).let { (x, y, toX, toY) -> swipe(x, y, toX, toY, steps = 20) }
+            "swipe" -> numbers(arg, 4).let { (x, y, toX, toY) ->
+                val holds = x == toX && y == toY // a long press, like `adb shell input swipe` has it
+                swipe(x, y, toX, toY, steps = if (holds) 50 else 20)
+            }
             "type" -> onMain { open().type(arg) }
             "back" -> onMain { open().back() }
             else -> error("unknown order $method")

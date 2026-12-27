@@ -56,7 +56,8 @@ internal class HiddenScreen(context: Context, app: HiddenApp) {
         window.setContentView(view)
         window.show()
         view.attachToFlutterEngine(engine)
-        engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
+        // Dart's main() hears of it, for an app whose Dart code could change things by itself: Files.
+        engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault(), listOf("hidden"))
         engine.lifecycleChannel.appIsResumed()
         engine.lifecycleChannel.aWindowIsFocused()
     }

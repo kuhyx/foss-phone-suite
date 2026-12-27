@@ -31,8 +31,6 @@ class Phone(private val context: Context) {
         "android" to Build.VERSION.RELEASE,
         "patch" to Build.VERSION.SECURITY_PATCH,
         "cache" to context.cacheDir.path,
-        // The one folder that adb can read as well.
-        "records" to context.getExternalFilesDir("records")?.path,
         "app" to context.packageManager.getPackageInfo(context.packageName, 0).versionName,
     )
 

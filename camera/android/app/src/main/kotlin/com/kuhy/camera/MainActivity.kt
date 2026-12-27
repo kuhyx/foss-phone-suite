@@ -22,6 +22,15 @@ import java.util.concurrent.Executors
 private const val PERMISSION_REQUEST = 1
 private const val DELETE_REQUEST = 2
 
+internal fun permissions(name: String): Array<String> = when (name) {
+    "camera" -> arrayOf(Manifest.permission.CAMERA)
+    "microphone" -> arrayOf(Manifest.permission.RECORD_AUDIO)
+    else -> arrayOf(
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION,
+    )
+}
+
 /** A thin pass-through: every decision is made in Dart. */
 open class MainActivity : FlutterFragmentActivity() {
     protected open val secure = false
@@ -172,15 +181,6 @@ open class MainActivity : FlutterFragmentActivity() {
         true
     } catch (_: ActivityNotFoundException) {
         false
-    }
-
-    private fun permissions(name: String): Array<String> = when (name) {
-        "camera" -> arrayOf(Manifest.permission.CAMERA)
-        "microphone" -> arrayOf(Manifest.permission.RECORD_AUDIO)
-        else -> arrayOf(
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-        )
     }
 
     private fun granted(name: String) = permissions(name).any {

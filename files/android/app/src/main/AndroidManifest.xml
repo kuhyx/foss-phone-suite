@@ -26,6 +26,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Lets the PC test the app out of sight, on mobile data too: packages/hidden_screen. -->
+        <meta-data
+            android:name="com.kuhy.hidden_screen.app"
+            android:value="com.kuhy.files.HiddenFiles" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

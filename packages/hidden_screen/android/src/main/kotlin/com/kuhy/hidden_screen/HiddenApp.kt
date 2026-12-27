@@ -2,6 +2,7 @@ package com.kuhy.hidden_screen
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Environment
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -21,6 +22,8 @@ fun answer(engine: FlutterEngine, name: String, read: (MethodCall) -> Any?) =
             result.success(read(call))
         } catch (e: Refused) {
             result.error("refused", e.message, null)
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            result.error("failed", e.message, null) // a photo that is gone, say
         }
     }
 
@@ -28,6 +31,10 @@ fun answer(engine: FlutterEngine, name: String, read: (MethodCall) -> Any?) =
 fun answerPermissions(context: Context, engine: FlutterEngine) = answer(engine, "suite_kit/system") { call ->
     if (call.method != "has" && call.method != "request") throw Refused()
     call.argument<List<String>>("permissions")!!.all {
-        context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
+        if (it == "all_files") {
+            Environment.isExternalStorageManager()
+        } else {
+            context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
+        }
     }
 }

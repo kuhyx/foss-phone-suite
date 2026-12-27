@@ -74,7 +74,8 @@ class MainActivity : FlutterActivity() {
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "info" -> result.success(phone.info())
+            // The one folder that adb can read as well.
+            "info" -> result.success(phone.info() + ("records" to getExternalFilesDir("records")?.path))
             "battery" -> result.success(phone.battery())
             "radio" -> result.success(phone.radio(call.argument<String>("name")!!))
             "samples" -> sensors.samples(
