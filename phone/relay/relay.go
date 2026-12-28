@@ -31,8 +31,6 @@ type Listener interface {
 }
 
 const (
-	// StatePaired: the code was scanned.
-	StatePaired = "paired"
 	// StateUnpaired: Google Messages does not know this app any more.
 	StateUnpaired = "unpaired"
 	// StateSilent: Google Messages does not answer.
@@ -43,8 +41,6 @@ const (
 
 // client is the part of libgm.Client that the relay uses.
 type client interface {
-	StartLogin(ctx context.Context) (string, error)
-	RefreshPhoneRelay() (string, error)
 	Connect(ctx context.Context) error
 	Disconnect()
 	Unpair(ctx context.Context) error
@@ -68,12 +64,17 @@ type Relay struct {
 
 	lock      sync.Mutex
 	connected bool
-	pairing   bool
 	// readyWait is how long a request waits for the connection to be set up.
 	readyWait time.Duration
+
+	// saving guards over: a link that has ended is never stored again, since the
+	// session holds the user's Google login. It may be taken while lock is held.
+	saving sync.Mutex
+	over   bool
 }
 
-// Open continues a stored pairing, or prepares a new one when session is "".
+// Open continues a stored pairing. When session is "" there is none, and only
+// Paired is of use.
 func Open(session string, listener Listener) (*Relay, error) {
 	auth := libgm.NewAuthData()
 	if session != "" {
@@ -90,28 +91,6 @@ func Open(session string, listener Listener) (*Relay, error) {
 
 // Paired tells whether Google Messages has accepted this app.
 func (r *Relay) Paired() bool { return r.client.IsLoggedIn() }
-
-// Pair returns the text of the QR code to scan with Google Messages. A code
-// lasts about half a minute; call it again for the next one.
-func (r *Relay) Pair() (string, error) {
-	r.lock.Lock()
-	defer r.lock.Unlock()
-	if r.client.IsLoggedIn() {
-		return "", failure(codeFailed, "This app is linked already", nil)
-	}
-	var code string
-	var err error
-	if r.pairing {
-		code, err = r.client.RefreshPhoneRelay()
-	} else {
-		code, err = r.client.StartLogin(context.Background())
-	}
-	if err != nil {
-		return "", notSent(err)
-	}
-	r.pairing = true
-	return code, nil
-}
 
 // Connect starts listening for answers. It does nothing when connected.
 func (r *Relay) Connect() error {
@@ -130,21 +109,23 @@ func (r *Relay) Connect() error {
 	return nil
 }
 
-// Disconnect stops listening, also for the scan of a code. Connect or Pair
-// continue later.
+// Disconnect stops listening. Connect continues later.
 func (r *Relay) Disconnect() {
 	r.lock.Lock()
 	defer r.lock.Unlock()
 	r.client.Disconnect()
 	r.connected = false
-	r.pairing = false
 }
 
 // Unpair ends the pairing on both sides.
 func (r *Relay) Unpair() error {
-	err := r.client.Unpair(context.Background())
+	// Being connected also renews a key that is too old to say goodbye with.
+	err := r.ready()
+	if err == nil {
+		err = r.client.Unpair(context.Background())
+	}
 	r.Disconnect()
-	r.listener.OnSession("")
+	r.forget()
 	if err != nil {
 		return notSent(err)
 	}
@@ -153,20 +134,9 @@ func (r *Relay) Unpair() error {
 
 func (r *Relay) onEvent(event any) {
 	switch event := event.(type) {
-	case *events.PairSuccessful:
-		// The library connects by itself right after this.
-		r.lock.Lock()
-		r.connected = true
-		r.pairing = false
-		r.lock.Unlock()
+	case *events.AuthTokenRefreshed, *events.CookiesUpdated:
 		r.save()
-		r.listener.OnState(StatePaired)
-	case *events.AuthTokenRefreshed:
-		// While a code is on screen there is nothing worth storing yet.
-		if r.client.IsLoggedIn() {
-			r.save()
-		}
-	case *gmproto.RevokePairData:
+	case *gmproto.RevokePairData, *events.GaiaLoggedOut:
 		r.ended()
 	case *events.ListenFatalError:
 		if isUnpaired(event.Error) {
@@ -185,16 +155,31 @@ func (r *Relay) onEvent(event any) {
 }
 
 func (r *Relay) save() {
+	r.saving.Lock()
+	defer r.saving.Unlock()
+	if r.over {
+		return
+	}
 	if stored, err := json.Marshal(r.auth); err == nil {
 		r.listener.OnSession(string(stored))
 	}
+}
+
+func (r *Relay) forget() {
+	r.saving.Lock()
+	defer r.saving.Unlock()
+	if r.over {
+		return
+	}
+	r.over = true
+	r.listener.OnSession("")
 }
 
 func (r *Relay) ended() {
 	r.lock.Lock()
 	r.connected = false
 	r.lock.Unlock()
-	r.listener.OnSession("")
+	r.forget()
 	r.listener.OnState(StateUnpaired)
 }
 

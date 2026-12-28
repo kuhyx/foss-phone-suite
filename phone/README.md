@@ -32,13 +32,19 @@ other apps only SMS and MMS, so there are two ways:
 
 - **Without Google Messages:** make this your SMS app. Turn RCS off in Google Messages before, so that
   people's messages come as SMS.
-- **With it:** leave Google Messages as the SMS app and link this app to it in Settings > RCS chats.
-  Google Messages scans a code from there (tap your picture > Device pairing). The code has to be on
-  another screen than the phone's own. From then on you read and write here, and Google Messages
-  sends: as a chat where the other side has RCS, otherwise as SMS or MMS.
-  **This works only while Google Messages still has the scanner.** Google is removing it; version
-  20261203 pairs through a Google account only, which this app cannot do. Look for "QR code scanner"
-  under Device pairing before you change the SMS app.
+- **With it:** leave Google Messages as the SMS app and link this app to it in Settings > RCS chats:
+  sign in with the Google account that Google Messages uses, then tap the emoji you are shown there
+  in Google Messages. From then on you read and write here, and Google Messages sends: as a chat
+  where the other side has RCS, otherwise as SMS or MMS.
+
+Know this before you link:
+
+- **The app then keeps a login to your whole Google account**, not only to your messages, as Google
+  has no smaller one for this. It goes only to Google, and lies in a folder that other apps cannot
+  read and that Android leaves out of backups.
+- "Unlink" deletes it from the phone. To end it at Google too, sign this device out at
+  [Your devices](https://myaccount.google.com/device-activity).
+- Google does not offer this to other apps. It can stop working at any time.
 
 Linked, the app talks to Google Messages over a Google server, encrypted, the way Messages for web
 does. That needs the internet; without it a text to one person can go as a plain SMS. Google Messages

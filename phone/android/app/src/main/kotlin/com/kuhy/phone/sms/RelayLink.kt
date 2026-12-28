@@ -3,6 +3,7 @@ package com.kuhy.phone.sms
 import android.content.Context
 import android.util.AtomicFile
 import com.kuhy.phone.relay.Listener
+import com.kuhy.phone.relay.Pairing
 import com.kuhy.phone.relay.Relay
 import com.kuhy.phone.relay.Relay_
 import java.io.File
@@ -10,7 +11,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * The one link to Google Messages, shared by the app's windows. It is connected while a window is on screen and used,
- * and until the last request is done or the code on screen was scanned.
+ * and until the last request is done.
  */
 object RelayLink : Listener {
     /** They hear `paired`, `unpaired`, `silent` and `back`, on any thread. */
@@ -20,10 +21,10 @@ object RelayLink : Listener {
     private var windows = 0
     private var busy = 0
 
-    /** A code waits to be scanned, which the user may do with this app out of sight. */
-    @Volatile private var pairing = false
+    /** It waits for the user's tap in Google Messages, with a connection of its own. */
+    @Volatile private var pairing: Pairing? = null
 
-    /** The keys of the link stay on this phone: Android never backs this folder up. */
+    /** The keys of the link and the Google login stay on this phone: Android never backs this folder up. */
     @Synchronized
     private fun open(context: Context): Relay_ {
         file = AtomicFile(File(context.noBackupFilesDir, "google_messages_link.json"))
@@ -39,15 +40,25 @@ object RelayLink : Listener {
             Relay.open("", this)
         }
 
-    fun pair(relay: Relay_): String {
-        pairing = true
-        return relay.pair()
+    /** Returns the emoji to tap in Google Messages, for which [confirm] waits. */
+    fun pair(login: SignInActivity.Login): String {
+        stopPairing()
+        return Relay.pair(login.cookies, login.token).also { pairing = it }.emoji()
     }
 
-    /** Whoever sends over a link that is there already is not disturbed. */
-    fun stopPairing(relay: Relay_) {
-        pairing = false
-        if (!relay.paired()) relay.disconnect()
+    fun confirm() {
+        val session = (pairing ?: throw SmsError("failed", "Sign in to Google first.")).finish()
+        synchronized(this) {
+            onSession(session)
+            // The next request opens the new link.
+            relay = null
+        }
+        onState("paired")
+    }
+
+    fun stopPairing() {
+        pairing?.cancel()
+        pairing = null
     }
 
     fun isPaired(context: Context): Boolean = open(context).paired()
@@ -81,7 +92,7 @@ object RelayLink : Listener {
 
     /** Lets go of the connection when nobody needs it. Not on the main thread. */
     fun rest() {
-        val idle = synchronized(this) { relay.takeIf { windows <= 0 && busy == 0 && !pairing } }
+        val idle = synchronized(this) { relay.takeIf { windows <= 0 && busy == 0 } }
         idle?.disconnect()
     }
 
@@ -98,8 +109,5 @@ object RelayLink : Listener {
         }
     }
 
-    override fun onState(state: String) {
-        if (state == Relay.StatePaired || state == Relay.StateUnpaired) pairing = false
-        listeners.forEach { it(state) }
-    }
+    override fun onState(state: String) = listeners.forEach { it(state) }
 }

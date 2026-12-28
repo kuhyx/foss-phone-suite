@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/sms/relay/link_page.dart';
-import 'package:suite_phone/sms/relay/qr_view.dart';
-import 'package:suite_phone/sms/sms.dart';
 
 import '../support/pump.dart';
 import 'support/bench.dart';
 
 void main() {
-  const lifetime = Duration(seconds: 25);
+  /// Google Messages has the SMS role, so it can be linked.
+  Bench ready() => Bench(isDefault: false);
 
   Future<void> open(
     WidgetTester tester,
@@ -18,44 +17,47 @@ void main() {
     Look look = Look.portrait,
   }) => tester.openSms(bench, (sms) => LinkPage(sms: sms), look: look);
 
-  String code(WidgetTester tester) =>
-      tester.widget<QrView>(find.byType(QrView)).text;
-
-  int asked(Bench bench) => bench.relay.log.where((l) => l == 'pair').length;
-
-  /// Ends the renewal of the code.
-  Future<void> close(WidgetTester tester) =>
-      tester.pumpWidget(const SizedBox());
-
-  testWidgets('shows a new code before the old one ends', (tester) async {
-    final bench = Bench();
-    await open(tester, bench);
-    expect(code(tester), 'code 1');
-    await tester.pump(lifetime);
+  /// As far as the emoji. Its progress bar never settles.
+  Future<void> signIn(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Sign in to Google'));
+    await tester.tap(find.text('Sign in to Google'));
     await tester.pump();
-    expect(code(tester), 'code 2');
-    await close(tester);
-    expect(bench.relay.log.last, 'stopPairing');
-    await tester.pump(lifetime);
-    expect(asked(bench), 2);
-  });
+    await tester.pump();
+  }
 
-  testWidgets('leads on once the code is scanned', (tester) async {
+  testWidgets('needs Google Messages as the SMS app first', (tester) async {
     final bench = Bench();
     await open(tester, bench);
-    bench.relay.scan();
-    await tester.pumpAndSettle();
-    expect(find.byType(QrView), findsNothing);
-    expect(find.textContaining('One step is left'), findsOneWidget);
+    expect(find.text('Sign in to Google'), findsNothing);
     await tester.tapText('Choose the SMS app');
-    expect(bench.relay.log.last, 'openDefaultApps');
-    // The user makes Google Messages the default there.
+    expect(bench.relay.log, ['openDefaultApps']);
     bench.sms.isRole = false;
     await tester.leaveAndReturn();
     expect(find.text('Choose the SMS app'), findsNothing);
+    expect(find.text('Sign in to Google'), findsOneWidget);
+    expect(find.textContaining('your whole Google account'), findsOneWidget);
+  });
+
+  testWidgets('links once the emoji is tapped', (tester) async {
+    final bench = ready();
+    await open(tester, bench);
+    await signIn(tester);
+    expect(find.text('🦊'), findsOneWidget);
+    bench.relay.tapEmoji();
+    await tester.pumpAndSettle();
+    expect(find.text('🦊'), findsNothing);
     expect(find.textContaining('Google Messages sends what'), findsOneWidget);
-    await tester.pump(lifetime);
-    expect(asked(bench), 1);
+    expect(bench.relay.log, ['signIn', 'confirm']);
+  });
+
+  testWidgets('closing the page of Google changes nothing', (tester) async {
+    final bench = ready();
+    bench.relay.emoji = null;
+    await open(tester, bench);
+    await signIn(tester);
+    expect(find.text('Sign in to Google'), findsOneWidget);
+    expect(find.textContaining('Could not link'), findsNothing);
+    expect(bench.relay.log, ['signIn']);
   });
 
   testWidgets('says when the default apps do not open', (tester) async {
@@ -69,69 +71,51 @@ void main() {
     );
   });
 
-  testWidgets('keeps a photographed code good while out of sight', (
-    tester,
-  ) async {
-    final bench = Bench();
+  testWidgets('says why it did not work, until the next try', (tester) async {
+    final bench = ready();
+    bench.relay.failing['signIn'] = ('offline', 'There is no internet.');
     await open(tester, bench);
-    [
-      AppLifecycleState.inactive,
-      AppLifecycleState.hidden,
-      AppLifecycleState.paused,
-    ].forEach(tester.binding.handleAppLifecycleStateChanged);
-    await tester.pump(lifetime * 3);
-    expect(asked(bench), 1);
-    [
-      AppLifecycleState.hidden,
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await signIn(tester);
+    expect(find.text('Could not link. There is no internet.'), findsOneWidget);
+    bench.relay.failing.clear();
+    await signIn(tester);
+    expect(find.textContaining('Could not link'), findsNothing);
+    bench.relay.refuse('That was another emoji.');
     await tester.pumpAndSettle();
-    expect(code(tester), 'code 2');
-    await close(tester);
-  });
-
-  testWidgets('asks again after a failure when told to', (tester) async {
-    final bench = Bench();
-    bench.relay.failing['pair'] = ('offline', 'There is no internet.');
-    await open(tester, bench);
     expect(
-      find.text('Could not get a code. There is no internet.'),
+      find.text('Could not link. That was another emoji.'),
       findsOneWidget,
     );
-    await tester.pump(lifetime);
-    expect(asked(bench), 1);
-    bench.relay.failing.clear();
-    await tester.tapText('Try again');
-    expect(find.textContaining('Could not get'), findsNothing);
-    expect(code(tester), 'code 1');
-    await close(tester);
   });
 
-  testWidgets('a code that comes too late is not shown', (tester) async {
-    final bench = Bench();
-    final slow = Completer<void>();
-    late Sms sms;
-    await tester.openSms(bench, (made) {
-      sms = made;
-      return const Text('below');
-    });
-    bench.relay.slow = slow.future;
-    unawaited(pushPage(tester.element(find.text('below')), LinkPage(sms: sms)));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    bench.relay.scan();
-    slow.complete();
+  testWidgets('can be cancelled while the emoji waits', (tester) async {
+    final bench = ready();
+    await open(tester, bench);
+    await signIn(tester);
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Unlink'), findsOneWidget);
-    expect(find.byType(QrView), findsNothing);
-    await tester.pump(lifetime);
-    expect(asked(bench), 1);
+    expect(bench.relay.log.last, 'stopPairing');
+    expect(find.text('Sign in to Google'), findsOneWidget);
+    expect(find.textContaining('Could not link'), findsNothing);
+  });
+
+  testWidgets('leaving stops a try, also one that is not that far', (
+    tester,
+  ) async {
+    final bench = ready();
+    final slow = Completer<void>();
+    bench.relay.slow = slow.future;
+    await open(tester, bench);
+    await signIn(tester);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    slow.complete();
+    await tester.pump();
+    expect(bench.relay.log, ['signIn', 'stopPairing', 'stopPairing']);
   });
 
   group('unlinking', () {
-    testWidgets('asks first, then offers a new code', (tester) async {
+    testWidgets('asks first, then offers to link again', (tester) async {
       final bench = Bench(isDefault: false, isPaired: true);
       await open(tester, bench);
       await tester.tapText('Unlink');
@@ -140,9 +124,8 @@ void main() {
       await tester.tapText('Unlink');
       await tester.tap(find.widgetWithText(FilledButton, 'Unlink'));
       await tester.pumpAndSettle();
-      expect(bench.relay.log, ['unpair', 'pair']);
-      expect(code(tester), 'code 1');
-      await close(tester);
+      expect(bench.relay.log, ['unpair']);
+      expect(find.text('Sign in to Google'), findsOneWidget);
     });
 
     testWidgets('works also when Google Messages does not hear of it', (
@@ -158,23 +141,25 @@ void main() {
         find.text('Could not tell Google Messages. It did not answer.'),
         findsOneWidget,
       );
-      expect(find.byType(QrView), findsOneWidget);
-      await close(tester);
+      expect(find.text('Sign in to Google'), findsOneWidget);
     });
   });
 
   for (final look in Look.values) {
     testWidgets('everything can be reached in ${look.name}', (tester) async {
-      final bench = Bench();
+      final bench = ready();
       await open(tester, bench, look: look);
-      await tester.ensureVisible(find.byType(QrView));
-      expect(tester.takeException(), isNull);
-      bench.relay.scan();
-      await tester.pumpAndSettle();
+      await signIn(tester);
+      await tester.ensureVisible(find.text('Cancel'));
+      expect(find.text('Cancel').hitTestable(), findsOneWidget);
+      bench.relay.tapEmoji();
+      bench.sms.isRole = true;
+      await tester.leaveAndReturn();
       for (final way in ['Choose the SMS app', 'Unlink']) {
         await tester.ensureVisible(find.text(way));
         expect(find.text(way).hitTestable(), findsOneWidget);
       }
+      expect(tester.takeException(), isNull);
     });
   }
 }

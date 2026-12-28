@@ -21,7 +21,10 @@ class ChannelRelay implements RelayAndroid {
       (await _channel.invokeMethod<bool>('isPaired'))!;
 
   @override
-  Future<String> pair() async => (await _channel.invokeMethod<String>('pair'))!;
+  Future<String?> signIn() => _channel.invokeMethod('signIn');
+
+  @override
+  Future<void> confirm() => _channel.invokeMethod('confirm');
 
   @override
   Future<void> stopPairing() => _channel.invokeMethod('stopPairing');

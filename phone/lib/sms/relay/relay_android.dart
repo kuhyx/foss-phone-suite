@@ -26,13 +26,18 @@ abstract interface class RelayAndroid {
   /// Method `isPaired`, no arguments, returns bool.
   Future<bool> isPaired();
 
-  /// The text of the QR code that links this app when Google Messages scans
-  /// it. It lasts about half a minute; asked again, there is a new one.
+  /// Opens Google's sign-in page and asks Google Messages to accept this app.
+  /// Returns the emoji to tap there, or null when the user closed the page.
   ///
-  /// Method `pair`, no arguments, returns String.
-  Future<String> pair();
+  /// Method `signIn`, no arguments, returns String?.
+  Future<String?> signIn();
 
-  /// Stops waiting for the scan. Method `stopPairing`, no arguments.
+  /// Waits until the user has tapped the emoji of [signIn], which links the
+  /// app. Method `confirm`, no arguments.
+  Future<void> confirm();
+
+  /// Ends the waiting of [confirm] with an error. Method `stopPairing`, no
+  /// arguments.
   Future<void> stopPairing();
 
   /// Ends the link on both sides. Method `unpair`, no arguments.

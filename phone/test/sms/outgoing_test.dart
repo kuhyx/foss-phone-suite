@@ -184,7 +184,7 @@ void main() {
       sms.isRole = false;
       await access.check();
       expect((access.linked, access.canWrite), (false, false));
-      relay.scan();
+      relay.tapEmoji();
       await pumpEventQueue();
       expect((access.linked, access.canWrite), (true, true));
       await access.allowReading();

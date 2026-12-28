@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:suite_phone/sms/relay/relay_android.dart';
 import 'package:suite_phone/sms/sms_android.dart';
 
-/// Google Messages as a test wants it. Codes are `code 1`, `code 2`...
+/// Google Messages as a test wants it.
 class FakeRelay implements RelayAndroid {
   final log = <String>[];
 
@@ -13,9 +13,12 @@ class FakeRelay implements RelayAndroid {
   bool paired = false;
   final sentFiles = <List<MmsPart>>[];
 
-  /// Asking for a code takes until this is done.
+  /// What signing in gives; null when the user closes Google's page.
+  String? emoji = '🦊';
+
+  /// Signing in takes until this is done.
   Future<void>? slow;
-  int _codes = 0;
+  Completer<void>? _tap;
 
   final stateController = StreamController<String>.broadcast(sync: true);
 
@@ -26,24 +29,38 @@ class FakeRelay implements RelayAndroid {
     }
   }
 
-  /// Google Messages scans the code.
-  void scan() {
+  /// The user taps the emoji in Google Messages.
+  void tapEmoji() {
     paired = true;
     stateController.add('paired');
+    _tap?.complete();
   }
+
+  /// The try ends without a link.
+  void refuse(String message) =>
+      _tap!.completeError(PlatformException(code: 'failed', message: message));
 
   @override
   Future<bool> isPaired() async => paired;
 
   @override
-  Future<String> pair() async {
-    _note('pair');
+  Future<String?> signIn() async {
+    _note('signIn');
     await slow;
-    return 'code ${++_codes}';
+    return emoji;
   }
 
   @override
-  Future<void> stopPairing() async => _note('stopPairing');
+  Future<void> confirm() {
+    _note('confirm');
+    return (_tap = Completer<void>()).future;
+  }
+
+  @override
+  Future<void> stopPairing() async {
+    _note('stopPairing');
+    if (_tap case final tap? when !tap.isCompleted) refuse('It was stopped.');
+  }
 
   @override
   Future<void> unpair() async {

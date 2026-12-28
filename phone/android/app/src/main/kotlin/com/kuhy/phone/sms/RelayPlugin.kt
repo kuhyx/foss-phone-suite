@@ -1,5 +1,6 @@
 package com.kuhy.phone.sms
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
@@ -24,6 +25,8 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private val worker = Executors.newCachedThreadPool()
     private lateinit var context: Context
     private lateinit var channel: MethodChannel
+    private var window: Activity? = null
+    private var signIn: MethodChannel.Result? = null
     private val tell: (String) -> Unit = { state -> main.post { channel.invokeMethod("state", state) } }
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -38,14 +41,19 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         channel.setMethodCallHandler(null)
     }
 
-    override fun onAttachedToActivity(binding: ActivityPluginBinding) =
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        window = binding.activity
+        binding.addActivityResultListener(::signedIn)
         (binding.lifecycle as HiddenLifecycleReference).lifecycle.addObserver(this)
+    }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
 
-    override fun onDetachedFromActivity() = Unit
+    override fun onDetachedFromActivity() {
+        window = null
+    }
 
-    override fun onDetachedFromActivityForConfigChanges() = Unit
+    override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
 
     override fun onStart(owner: LifecycleOwner) = RelayLink.shown()
 
@@ -54,8 +62,25 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         worker.execute(RelayLink::rest)
     }
 
-    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) = worker.execute {
-        val outcome = runCatching { answer(call) }
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        val from = window
+        if (call.method != "signIn" || from == null) return reply(result) { answer(call) }
+        signIn?.success(null)
+        signIn = result
+        from.startActivityForResult(Intent(from, SignInActivity::class.java), SIGN_IN)
+    }
+
+    /** The user is through with Google's page, or has closed it. */
+    private fun signedIn(request: Int, code: Int, data: Intent?): Boolean {
+        val result = signIn.takeIf { request == SIGN_IN } ?: return false
+        signIn = null
+        val login = if (code == Activity.RESULT_OK) SignInActivity.login else null
+        reply(result) { login?.let { RelayLink.use(context) { _ -> RelayLink.pair(it) } } }
+        return true
+    }
+
+    private fun reply(result: MethodChannel.Result, work: () -> Any?) = worker.execute {
+        val outcome = runCatching(work)
         main.post {
             outcome.fold(result::success) {
                 when (it) {
@@ -70,13 +95,12 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         if (call.method == "isPaired") return RelayLink.isPaired(context)
         if (call.method == "sendPlain") return sendPlain(call)
         if (call.method == "openDefaultApps") return openDefaultApps()
-        return RelayLink.use(context) { relay ->
-            if (call.method == "pair") RelayLink.pair(relay) else null.also { change(relay, call) }
-        }
+        return RelayLink.use(context) { relay -> null.also { change(relay, call) } }
     }
 
     private fun change(relay: Relay_, call: MethodCall) = when (call.method) {
-        "stopPairing" -> RelayLink.stopPairing(relay)
+        "confirm" -> RelayLink.confirm()
+        "stopPairing" -> RelayLink.stopPairing()
         "unpair" -> relay.unpair()
         "send" -> {
             val message = Relay.newMessage(call.argument<String>("text")!!)
@@ -109,5 +133,9 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
             manager.sendMultipartTextMessage(it, null, parts, null, null)
         }
         return null
+    }
+
+    private companion object {
+        const val SIGN_IN = 7100
     }
 }

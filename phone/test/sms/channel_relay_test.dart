@@ -24,6 +24,14 @@ void main() {
     );
   });
 
+  // Other tests in the same program start the whole app.
+  tearDown(
+    () => messenger.setMockMethodCallHandler(
+      const MethodChannel(RelayAndroid.channelName),
+      null,
+    ),
+  );
+
   void expectAsked(String method, [Object? args]) {
     expect(asked.single.method, method);
     expect(asked.single.arguments, args);
@@ -34,10 +42,14 @@ void main() {
     answer = true;
     expect(await relay.isPaired(), isTrue);
     expectAsked('isPaired');
-    answer = 'https://code';
-    expect(await relay.pair(), 'https://code');
-    expectAsked('pair');
+    answer = '🦊';
+    expect(await relay.signIn(), '🦊');
+    expectAsked('signIn');
     answer = null;
+    expect(await relay.signIn(), isNull);
+    expectAsked('signIn');
+    await relay.confirm();
+    expectAsked('confirm');
     await relay.stopPairing();
     expectAsked('stopPairing');
     await relay.unpair();

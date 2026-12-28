@@ -90,7 +90,7 @@ void main() {
       expect(find.text('Delivery reports'), findsOneWidget);
       await tester.tapText('RCS chats');
       expect(find.byType(LinkPage), findsOneWidget);
-      bench.relay.scan();
+      bench.relay.tapEmoji();
       bench.sms.isRole = false;
       await sms.access.check();
       await tester.pumpAndSettle();

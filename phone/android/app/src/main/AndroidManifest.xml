@@ -86,6 +86,14 @@
                 <data android:mimeType="image/*"/>
             </intent-filter>
         </activity>
+        <!-- Google's sign-in page, for the link to Google Messages. -->
+        <activity
+            android:name=".sms.SignInActivity"
+            android:exported="false"
+            android:label="Sign in to Google"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
         <activity
             android:name=".CallActivity"
             android:exported="false"

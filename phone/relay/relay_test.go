@@ -27,17 +27,16 @@ type fake struct {
 	wantsRCS      bool
 	listErr       error
 	sendErr       error
+	unpairErr     error
 }
 
 func (f *fake) did(call string) { f.calls = append(f.calls, call) }
 
-func (f *fake) StartLogin(context.Context) (string, error) { f.did("start"); return "first", nil }
-func (f *fake) RefreshPhoneRelay() (string, error)         { f.did("refresh"); return "next", nil }
-func (f *fake) Connect(context.Context) error              { f.did("connect"); return nil }
-func (f *fake) Disconnect()                                { f.did("disconnect") }
-func (f *fake) Unpair(context.Context) error               { f.did("unpair"); return nil }
-func (f *fake) IsLoggedIn() bool                           { return !f.out }
-func (f *fake) CurrentSessionID() string                   { return f.session }
+func (f *fake) Connect(context.Context) error { f.did("connect"); return nil }
+func (f *fake) Disconnect()                   { f.did("disconnect") }
+func (f *fake) Unpair(context.Context) error  { f.did("unpair"); return f.unpairErr }
+func (f *fake) IsLoggedIn() bool              { return !f.out }
+func (f *fake) CurrentSessionID() string      { return f.session }
 
 func (f *fake) ListConversations(context.Context, *gmproto.ListConversationsRequest) (*gmproto.ListConversationsResponse, error) {
 	return &gmproto.ListConversationsResponse{Conversations: f.conversations}, f.listErr
@@ -210,54 +209,57 @@ func TestReadAndDelete(t *testing.T) {
 	wantCode(t, r.DeleteConversation(people("1")), "not_found")
 }
 
-func TestPairing(t *testing.T) {
-	f := &fake{out: true}
-	r, h := relayWith(f)
-	first, _ := r.Pair()
-	next, _ := r.Pair()
-	if first != "first" || next != "next" {
-		t.Fatalf("codes %q, %q", first, next)
-	}
+func TestWhatGoogleMessagesTells(t *testing.T) {
+	r, h := relayWith(&fake{})
 	r.onEvent(&events.AuthTokenRefreshed{})
-	if h.sessions != nil {
-		t.Fatal("stored a link that does not exist yet")
-	}
-	f.out = false
-	r.onEvent(&events.PairSuccessful{})
-	if err := r.Connect(); err != nil || slices.Contains(f.calls, "connect") {
-		t.Fatalf("connected twice: %v %q", err, f.calls)
-	}
-	// Another login would throw away the keys of this one.
-	_, err := r.Pair()
-	wantCode(t, err, "failed")
-	r.onEvent(&events.PhoneNotResponding{})
-	r.onEvent(&events.PhoneRespondingAgain{})
-	r.onEvent(&events.ListenFatalError{Error: errors.New("odd")})
-	r.onEvent(&events.ListenFatalError{Error: libgm.ErrPairingKeysRejected})
-	if want := []string{StatePaired, StateSilent, StateBack, StateSilent, StateUnpaired}; !slices.Equal(h.states, want) {
-		t.Fatalf("states %q, want %q", h.states, want)
-	}
-	if len(h.sessions) != 2 || h.sessions[1] != "" {
-		t.Fatalf("sessions %q", h.sessions)
+	r.onEvent(&events.CookiesUpdated{})
+	if len(h.sessions) != 2 {
+		t.Fatalf("a new key and a new login are stored: %q", h.sessions)
 	}
 	if again, err := Open(h.sessions[0], h); err != nil || again.auth.RequestCrypto == nil {
 		t.Fatalf("a stored link does not open: %v", err)
 	}
-	_, err = Open("{", h)
+	_, err := Open("{", h)
 	wantCode(t, err, "unpaired")
+	r.onEvent(&events.PhoneNotResponding{})
+	r.onEvent(&events.PhoneRespondingAgain{})
+	r.onEvent(&events.ListenFatalError{Error: errors.New("odd")})
+	if want := []string{StateSilent, StateBack, StateSilent}; !slices.Equal(h.states, want) {
+		t.Fatalf("states %q, want %q", h.states, want)
+	}
 }
 
-func TestLeavingTheCodeStartsOver(t *testing.T) {
-	f := &fake{out: true}
-	r, _ := relayWith(f)
-	for _, want := range []string{"first", "next"} {
-		if code, err := r.Pair(); err != nil || code != want {
-			t.Fatalf("code %q, error %v, want %q", code, err, want)
-		}
-	}
-	r.Disconnect()
-	if code, _ := r.Pair(); code != "first" {
-		t.Fatalf("nobody listens for the scan of %q", code)
+func TestAnEndedLinkIsForgottenForGood(t *testing.T) {
+	for name, event := range map[string]any{
+		"unlinked there":  &gmproto.RevokePairData{},
+		"signed out":      &events.GaiaLoggedOut{},
+		"keys refused":    &events.ListenFatalError{Error: libgm.ErrPairingKeysRejected},
+		"unlinked here":   nil,
+		"unlinked unsaid": errors.New("dial"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := &fake{session: "s"}
+			r, h := relayWith(f)
+			switch event := event.(type) {
+			case nil:
+				if err := r.Unpair(); err != nil || !slices.Equal(f.calls, []string{"connect", "unpair", "disconnect"}) {
+					t.Fatalf("%v %q", err, f.calls)
+				}
+			case error:
+				f.unpairErr = event
+				wantCode(t, r.Unpair(), "offline")
+			default:
+				r.onEvent(event)
+				if !slices.Equal(h.states, []string{StateUnpaired}) {
+					t.Fatalf("states %q", h.states)
+				}
+			}
+			// An answer that was still on its way must not bring the login back.
+			r.onEvent(&events.CookiesUpdated{})
+			if !slices.Equal(h.sessions, []string{""}) {
+				t.Fatalf("sessions %q", h.sessions)
+			}
+		})
 	}
 }
 
