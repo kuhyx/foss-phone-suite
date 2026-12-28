@@ -31,7 +31,8 @@ void main() {
       'jpeg',
       'prefs',
       'setOpenThread',
+      'isPaired',
     });
-    expect('else -> throw Refused()'.allMatches(source), hasLength(2));
+    expect('else -> throw Refused()'.allMatches(source), hasLength(3));
   });
 }

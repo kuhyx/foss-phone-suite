@@ -42,6 +42,13 @@ class HiddenPhone : HiddenApp {
                 else -> throw Refused()
             }
         }
+        // The link sends and marks read, so the hidden screen acts as if there were none.
+        answer(engine, "suite_phone/relay") { call ->
+            when (call.method) {
+                "isPaired" -> false
+                else -> throw Refused()
+            }
+        }
         answer(engine, "suite_phone/sms") { call ->
             when (call.method) {
                 "isDefault" -> holdsSmsRole(context)

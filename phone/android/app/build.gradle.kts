@@ -65,7 +65,17 @@ android {
     }
 }
 
+// Sends through Google Messages; written in Go, see phone/relay.
+val relay = layout.projectDirectory.file("libs/relay.aar")
+val buildRelay = tasks.register<Exec>("buildRelay") {
+    val source = rootProject.file("../relay")
+    inputs.files(fileTree(source) { include("*.go", "go.mod", "go.sum", "build.sh") })
+    outputs.file(relay)
+    commandLine(source.resolve("build.sh").path, relay.asFile.path)
+}
+
 dependencies {
+    implementation(files(relay).builtBy(buildRelay))
     // Reads and writes MMS messages. Its own way of sending, which needs okhttp, is not used.
     implementation("com.klinkerapps:android-smsmms:5.2.6") {
         exclude(group = "com.squareup.okhttp")
