@@ -99,7 +99,7 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     }
 
     private fun change(relay: Relay_, call: MethodCall) = when (call.method) {
-        "confirm" -> RelayLink.confirm()
+        "confirm" -> RelayLink.confirm(context)
         "stopPairing" -> RelayLink.stopPairing()
         "unpair" -> relay.unpair()
         "send" -> {

@@ -46,8 +46,9 @@ object RelayLink : Listener {
         return Relay.pair(login.cookies, login.token).also { pairing = it }.emoji()
     }
 
-    fun confirm() {
-        val session = (pairing ?: throw SmsError("failed", "Sign in to Google first.")).finish()
+    fun confirm(context: Context) {
+        val waiting = pairing ?: throw SmsError("failed", "Sign in to Google first.")
+        val session = LinkingService.around(context, waiting.emoji()) { waiting.finish() }
         synchronized(this) {
             onSession(session)
             // The next request opens the new link.

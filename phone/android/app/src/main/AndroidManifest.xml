@@ -17,6 +17,7 @@
     <uses-permission android:name="android.permission.READ_PHONE_NUMBERS"/>
     <!-- Only for the link to Google Messages (phone/relay), which goes over Google's server. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <application
         android:label="Phone"
@@ -94,6 +95,11 @@
             android:theme="@android:style/Theme.DeviceDefault.DayNight"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:windowSoftInputMode="adjustResize"/>
+        <!-- Keeps the internet while the user taps the emoji in Google Messages. -->
+        <service
+            android:name=".sms.LinkingService"
+            android:exported="false"
+            android:foregroundServiceType="shortService"/>
         <activity
             android:name=".CallActivity"
             android:exported="false"
