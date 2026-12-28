@@ -36,6 +36,9 @@ other apps only SMS and MMS, so there are two ways:
   Google Messages scans a code from there (tap your picture > Device pairing). The code has to be on
   another screen than the phone's own. From then on you read and write here, and Google Messages
   sends: as a chat where the other side has RCS, otherwise as SMS or MMS.
+  **This works only while Google Messages still has the scanner.** Google is removing it; version
+  20261203 pairs through a Google account only, which this app cannot do. Look for "QR code scanner"
+  under Device pairing before you change the SMS app.
 
 Linked, the app talks to Google Messages over a Google server, encrypted, the way Messages for web
 does. That needs the internet; without it a text to one person can go as a plain SMS. Google Messages
