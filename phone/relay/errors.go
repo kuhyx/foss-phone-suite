@@ -3,6 +3,8 @@ package relay
 import (
 	"errors"
 	"fmt"
+	"log"
+	"net"
 	"net/http"
 
 	"go.mau.fi/mautrix-gmessages/pkg/libgm"
@@ -25,16 +27,17 @@ type relayError struct {
 	cause      error
 }
 
+// Error leaves the cause to Android's log: users can do nothing with it.
 func (e *relayError) Error() string {
-	if e.cause == nil {
-		return fmt.Sprintf("%s: %s.", e.code, e.text)
-	}
-	return fmt.Sprintf("%s: %s (%s).", e.code, e.text, e.cause)
+	return fmt.Sprintf("%s: %s.", e.code, e.text)
 }
 
 func (e *relayError) Unwrap() error { return e.cause }
 
 func failure(code, text string, cause error) error {
+	if cause != nil {
+		log.Printf("relay: %s: %v", code, cause)
+	}
 	return &relayError{code: code, text: text, cause: cause}
 }
 
@@ -65,7 +68,11 @@ func notSent(err error) error {
 	case unanswered(err):
 		return failure(codeOffline, "Google Messages does not answer. Open it once and try again", err)
 	}
-	return failure(codeOffline, "Google Messages cannot be reached. Check the internet connection", err)
+	var network net.Error
+	if errors.As(err, &network) {
+		return failure(codeOffline, "Google Messages cannot be reached. Check the internet connection", err)
+	}
+	return failure(codeOffline, fmt.Sprintf("Google Messages cannot be reached (%s)", err), err)
 }
 
 // afterSending words an error of the sending itself. The message may be on its

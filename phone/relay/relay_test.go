@@ -3,7 +3,9 @@ package relay
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -266,5 +268,17 @@ func TestNumbers(t *testing.T) {
 		if got := key(number); got != want {
 			t.Errorf("key(%q) = %q, want %q", number, got, want)
 		}
+	}
+}
+
+func TestOfflineIsSaidWithoutDetails(t *testing.T) {
+	down := &url.Error{Op: "Post", URL: "https://example.org/x", Err: &net.DNSError{Err: "no such host"}}
+	want := "offline: Google Messages cannot be reached. Check the internet connection."
+	if got := notSent(down).Error(); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	// Anything else might not be the connection.
+	if got := notSent(errors.New("odd answer")).Error(); !strings.Contains(got, "odd answer") {
+		t.Errorf("%q hides the cause", got)
 	}
 }
