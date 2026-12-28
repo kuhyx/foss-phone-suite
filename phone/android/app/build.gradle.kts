@@ -63,6 +63,11 @@ android {
                 ?: signingConfigs.getByName("debug")
         }
     }
+
+    // The relay brings its library for every processor, 10 MB each: only the wanted one is packed.
+    val wanted = findProperty("target-platform")?.toString() ?: "android-arm64,android-x64"
+    if ("android-x64" !in wanted) packaging.jniLibs.excludes += "lib/x86_64/libgojni.so"
+    if ("android-arm64" !in wanted) packaging.jniLibs.excludes += "lib/arm64-v8a/libgojni.so"
 }
 
 // Sends through Google Messages; written in Go, see phone/relay.
