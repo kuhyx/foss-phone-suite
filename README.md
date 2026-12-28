@@ -1,7 +1,7 @@
 # foss-phone-suite
 
 Free replacements for the apps a phone comes with, written in Flutter and
-licensed under the MIT licence.
+licensed under the MIT licence, except for `phone/relay`, which is AGPL-3.0.
 
 | App | What it is for |
 | --- | --- |

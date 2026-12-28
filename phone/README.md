@@ -25,16 +25,33 @@ Messages work the same way: the "Messages" tab asks to become the SMS app before
 
 Emergency numbers are never blocked, changed or held back.
 
-## What it cannot do
+## RCS chats
 
-RCS chats, the ones in Google Messages with typing indicators and read receipts, do not reach this
-app: Android gives other apps only SMS and MMS. Turn RCS off in Google Messages before you make this
-your SMS app, so that people's messages come as SMS.
+RCS chats are the ones in Google Messages with typing indicators and read receipts. Android gives
+other apps only SMS and MMS, so there are two ways:
+
+- **Without Google Messages:** make this your SMS app. Turn RCS off in Google Messages before, so that
+  people's messages come as SMS.
+- **With it:** leave Google Messages as the SMS app and link this app to it in Settings > RCS chats.
+  Google Messages scans a code from there (tap your picture > Device pairing). The code has to be on
+  another screen than the phone's own. From then on you read and write here, and Google Messages
+  sends: as a chat where the other side has RCS, otherwise as SMS or MMS.
+
+Linked, the app talks to Google Messages over a Google server, encrypted, the way Messages for web
+does. That needs the internet; without it a text to one person can go as a plain SMS. Google Messages
+still announces new messages. Reactions, typing indicators and read receipts are not shown here.
 
 ## How it is built
 
 Kotlin passes Android's calls, contacts and call log through one channel (`suite_phone/android`) and
-messages through another (`suite_phone/sms`); the decisions are in Dart, in `lib/`. The coverage check
-counts only Dart, so the Kotlin in `android/app/src/main/kotlin` is checked by hand on an emulator.
+messages through another (`suite_phone/sms`); the decisions are in Dart, in `lib/`. A third one
+(`suite_phone/relay`) leads to the Go library in `relay/`, which Gradle builds with `relay/build.sh`: that
+needs Go and the Android NDK. The coverage check counts only Dart, so the Kotlin in `android/app/src/main/kotlin` is checked by hand on an emulator.
 
 `../tool/check.sh phone` runs every check.
+
+## Licence
+
+The code here is MIT, except for `relay/`, the link to Google Messages. That is AGPL-3.0-or-later, as
+is the [libgm](https://github.com/mautrix/gmessages) it is built on. The built app contains both, so
+the APK as a whole is under the AGPL.
