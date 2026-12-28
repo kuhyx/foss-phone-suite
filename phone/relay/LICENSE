@@ -1,0 +1,10 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+The code in this folder is free software under the GNU Affero General Public
+License, version 3 or (at your option) any later version. It comes WITHOUT ANY
+WARRANTY. It is built on libgm of https://github.com/mautrix/gmessages, which
+is under the same licence.
+
+The full text of the licence is in license/, unchanged and cut into three files
+to be read one after the other: agpl-3.0-part1.txt, part2 and part3. It is also
+at https://www.gnu.org/licenses/agpl-3.0.txt
