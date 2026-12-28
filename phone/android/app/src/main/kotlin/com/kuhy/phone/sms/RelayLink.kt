@@ -10,7 +10,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * The one link to Google Messages, shared by the app's windows. It is connected while a window is on screen and used,
- * and until the last request is done.
+ * and until the last request is done or the code on screen was scanned.
  */
 object RelayLink : Listener {
     /** They hear `paired`, `unpaired`, `silent` and `back`, on any thread. */
@@ -20,12 +20,34 @@ object RelayLink : Listener {
     private var windows = 0
     private var busy = 0
 
+    /** A code waits to be scanned, which the user may do with this app out of sight. */
+    @Volatile private var pairing = false
+
     /** The keys of the link stay on this phone: Android never backs this folder up. */
     @Synchronized
     private fun open(context: Context): Relay_ {
         file = AtomicFile(File(context.noBackupFilesDir, "google_messages_link.json"))
-        return relay ?: Relay.open(if (file.baseFile.exists()) file.readFully().decodeToString() else "", this)
-            .also { relay = it }
+        return relay ?: stored().also { relay = it }
+    }
+
+    /** Keys that cannot be read are of no use: the user has to link the app again. */
+    private fun stored(): Relay_ =
+        try {
+            Relay.open(if (file.baseFile.exists()) file.readFully().decodeToString() else "", this)
+        } catch (_: Exception) {
+            file.delete()
+            Relay.open("", this)
+        }
+
+    fun pair(relay: Relay_): String {
+        pairing = true
+        return relay.pair()
+    }
+
+    /** Whoever sends over a link that is there already is not disturbed. */
+    fun stopPairing(relay: Relay_) {
+        pairing = false
+        if (!relay.paired()) relay.disconnect()
     }
 
     fun isPaired(context: Context): Boolean = open(context).paired()
@@ -59,7 +81,7 @@ object RelayLink : Listener {
 
     /** Lets go of the connection when nobody needs it. Not on the main thread. */
     fun rest() {
-        val idle = synchronized(this) { relay.takeIf { windows <= 0 && busy == 0 } }
+        val idle = synchronized(this) { relay.takeIf { windows <= 0 && busy == 0 && !pairing } }
         idle?.disconnect()
     }
 
@@ -76,5 +98,8 @@ object RelayLink : Listener {
         }
     }
 
-    override fun onState(state: String) = listeners.forEach { it(state) }
+    override fun onState(state: String) {
+        if (state == Relay.StatePaired || state == Relay.StateUnpaired) pairing = false
+        listeners.forEach { it(state) }
+    }
 }

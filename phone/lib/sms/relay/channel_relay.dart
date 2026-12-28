@@ -67,5 +67,8 @@ class ChannelRelay implements RelayAndroid {
       _channel.invokeMethod('sendPlain', {'numbers': numbers, 'text': text});
 
   @override
+  Future<void> openDefaultApps() => _channel.invokeMethod('openDefaultApps');
+
+  @override
   Stream<String> get states => _states.stream;
 }

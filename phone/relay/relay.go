@@ -96,6 +96,9 @@ func (r *Relay) Paired() bool { return r.client.IsLoggedIn() }
 func (r *Relay) Pair() (string, error) {
 	r.lock.Lock()
 	defer r.lock.Unlock()
+	if r.client.IsLoggedIn() {
+		return "", failure(codeFailed, "This app is linked already", nil)
+	}
 	var code string
 	var err error
 	if r.pairing {

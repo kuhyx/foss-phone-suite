@@ -100,7 +100,10 @@ class Bubble extends StatelessWidget {
           MmsNote(
             message: message,
             now: actions.sms.store.now(),
-            onDownload: () => actions.download(message),
+            // While linked, Google Messages gets it.
+            onDownload: actions.sms.access.linked
+                ? null
+                : () => actions.download(message),
           ),
         for (final attachment in attachments)
           AttachmentView(

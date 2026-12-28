@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:suite_phone/sms/outgoing.dart';
+import 'package:suite_phone/sms/relay/relay_android.dart';
 import 'package:suite_phone/sms/sms_prefs.dart';
 
 /// What is typed and attached in a conversation but not sent yet.
@@ -20,6 +21,12 @@ class Draft extends ChangeNotifier {
   /// What went wrong last, shown next to the text. A message at the bottom
   /// of the screen would cover the buttons to try again with.
   String? problem;
+  String? _problemCode;
+
+  /// The text can go as a plain SMS, past Google Messages that is out of
+  /// reach.
+  bool get canGoPlain =>
+      problem != null && files.isEmpty && plainInstead(_problemCode);
 
   /// Runs [action] and keeps why Android refused it.
   Future<bool> attempt(String what, Future<void> Function() action) async {
@@ -28,6 +35,7 @@ class Draft extends ChangeNotifier {
       return true;
     } on PlatformException catch (e) {
       problem = 'Could not $what. ${e.message ?? 'Try again.'}';
+      _problemCode = e.code;
       notifyListeners();
       return false;
     }

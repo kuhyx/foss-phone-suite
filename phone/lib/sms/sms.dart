@@ -2,29 +2,33 @@ import 'dart:async';
 
 import 'package:suite_phone/app/services.dart';
 import 'package:suite_phone/sms/drafts.dart';
+import 'package:suite_phone/sms/edits.dart';
 import 'package:suite_phone/sms/inbox.dart';
 import 'package:suite_phone/sms/message_store.dart';
 import 'package:suite_phone/sms/outgoing.dart';
 import 'package:suite_phone/sms/people.dart';
+import 'package:suite_phone/sms/relay/relay_android.dart';
 import 'package:suite_phone/sms/sms_access.dart';
 import 'package:suite_phone/sms/sms_android.dart';
 import 'package:suite_phone/sms/sms_prefs.dart';
 
 /// What the pages of Messages work with.
 class Sms {
-  new(this.services, this.android)
+  new(this.services, this.android, this.relay)
     : store = MessageStore(services.android),
       prefs = SmsPrefs(android),
       people = People(services.directory),
-      access = SmsAccess(services.android, android);
+      access = SmsAccess(services.android, android, relay);
 
   final Services services;
   final SmsAndroid android;
+  final RelayAndroid relay;
   final MessageStore store;
   final SmsPrefs prefs;
   final People people;
   final SmsAccess access;
-  late final outgoing = Outgoing(services.android, android, prefs);
+  late final outgoing = Outgoing(this);
+  late final edits = Edits(this);
   late final inbox = Inbox(store, prefs);
   late final drafts = Drafts(prefs);
 

@@ -13,7 +13,7 @@ void main() {
     final bench = Bench()..sms.failing['fileInfo'] = 'Choose it again.';
     var files = <OutgoingFile>[];
     await tester.openAction(bench.android, (context, services) async {
-      final sms = Sms(services, bench.sms);
+      final sms = Sms(services, bench.sms, bench.relay);
       files = await describeFiles(context, sms, ['content://p/1']);
       bench.sms.failing.clear();
       files += await describeFiles(context, sms, ['content://p/2']);

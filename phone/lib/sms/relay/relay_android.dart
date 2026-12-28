@@ -1,5 +1,10 @@
 import 'package:suite_phone/sms/sms_android.dart';
 
+/// Whether a plain SMS can go instead after the error [code]: nothing was sent,
+/// and Google Messages is out of reach.
+bool plainInstead(String? code) =>
+    const {'offline', 'unpaired', 'not_default'}.contains(code);
+
 /// The link to Google Messages, which sends for this app.
 ///
 /// Android lets no other app send RCS, but Google Messages sends for a "web
@@ -70,6 +75,10 @@ abstract interface class RelayAndroid {
   ///
   /// Method `sendPlain`, `{numbers: List<String>, text: String}`.
   Future<void> sendPlain(List<String> numbers, String text);
+
+  /// Opens Android's list of default apps, where Google Messages can become
+  /// the messages app. Method `openDefaultApps`, no arguments.
+  Future<void> openDefaultApps();
 
   /// Event `state` with a String: `paired`, `unpaired`, `silent` (Google
   /// Messages stopped answering) or `back`.

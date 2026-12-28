@@ -81,16 +81,17 @@ class Conversation extends ChangeNotifier {
   /// Marks everything read and removes the notification. Without [always] only
   /// when there are unread messages it was not tried for yet: one that stays
   /// unread must not keep this and Android's news about it going forever.
+  /// Google Messages, while linked, is asked only when something is unread.
   Future<void> markRead({bool always = false}) async {
     final unread = [
       for (final message in messages)
         if (message.unread) message.id,
     ];
     if (!always && _markedRead.containsAll(unread)) return;
+    if (_sms.access.linked && unread.isEmpty) return;
     _markedRead.addAll(unread);
     try {
-      await _sms.store.markRead(threadId);
-      await _sms.android.clearNotification(threadId);
+      await _sms.edits.markRead(threadId);
     } on PlatformException {
       // Nothing the user could do; opening the conversation tries again.
     }

@@ -1,8 +1,10 @@
 package com.kuhy.phone.sms
 
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.kuhy.phone.relay.People
@@ -67,13 +69,14 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private fun answer(call: MethodCall): Any? {
         if (call.method == "isPaired") return RelayLink.isPaired(context)
         if (call.method == "sendPlain") return sendPlain(call)
+        if (call.method == "openDefaultApps") return openDefaultApps()
         return RelayLink.use(context) { relay ->
-            if (call.method == "pair") relay.pair() else null.also { change(relay, call) }
+            if (call.method == "pair") RelayLink.pair(relay) else null.also { change(relay, call) }
         }
     }
 
     private fun change(relay: Relay_, call: MethodCall) = when (call.method) {
-        "stopPairing" -> relay.disconnect()
+        "stopPairing" -> RelayLink.stopPairing(relay)
         "unpair" -> relay.unpair()
         "send" -> {
             val message = Relay.newMessage(call.argument<String>("text")!!)
@@ -91,6 +94,12 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
 
     private fun people(call: MethodCall): People =
         Relay.newPeople().apply { call.argument<List<String>>("numbers")!!.forEach(::add) }
+
+    private fun openDefaultApps(): Any? {
+        val list = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(list)
+        return null
+    }
 
     /** Any app may do this; Android itself writes the message into its database. */
     private fun sendPlain(call: MethodCall): Any? {

@@ -68,7 +68,7 @@ class Composer extends StatelessWidget {
         ),
       );
     }
-    if (sms.access.isDefault) return _Writer(this, isLow: isLow);
+    if (sms.access.canWrite) return _Writer(this, isLow: isLow);
     final text = sms.drafts.of(threadId).field.text;
     return SingleChildScrollView(
       child: RoleNote(
@@ -121,6 +121,8 @@ class _WriterState extends State<_Writer> {
     if (mounted) setState(() {});
   }
 
+  bool get _linked => _sms.access.linked;
+
   /// The SIM to send from, null when there is nothing to choose.
   SmsSim? get _sim {
     if (_sims.length < 2) return null;
@@ -130,18 +132,24 @@ class _WriterState extends State<_Writer> {
         _sims.first;
   }
 
-  Future<void> _send() async {
-    final sent = await _draft.send(() async {
-      await _simsKnown;
-      await _sms.outgoing.send(
-        threadId: _threadId,
-        numbers: widget.of.numbers,
-        text: _draft.field.text,
-        files: _draft.files,
-        simId: _sim?.id,
-      );
-    });
-    if (!sent) return;
+  Future<void> _send() => _sendBy(() async {
+    await _simsKnown;
+    await _sms.outgoing.send(
+      threadId: _threadId,
+      numbers: widget.of.numbers,
+      text: _draft.field.text,
+      files: _draft.files,
+      simId: _sim?.id,
+    );
+  });
+
+  /// Without Google Messages, which did not take it.
+  Future<void> _sendPlain() => _sendBy(
+    () => _sms.outgoing.sendPlain(widget.of.numbers, _draft.field.text),
+  );
+
+  Future<void> _sendBy(Future<void> Function() action) async {
+    if (!await _draft.send(action)) return;
     if (mounted) widget.of.onSent?.call();
     await _sms.drafts.save(_threadId);
   }
@@ -179,6 +187,9 @@ class _WriterState extends State<_Writer> {
               ),
             ),
           ),
+          // To several people it would be one SMS each, not a group.
+          if (_linked && _draft.canGoPlain && widget.of.numbers.length == 1)
+            TextButton(onPressed: _sendPlain, child: const Text('Send as SMS')),
           IconButton(
             tooltip: 'Hide',
             onPressed: _draft.forgetProblem,
@@ -189,7 +200,8 @@ class _WriterState extends State<_Writer> {
     );
   }
 
-  /// What goes along with the text, and what it costs.
+  /// What goes along with the text, and what it costs. Google Messages chooses
+  /// the SIM itself, and does not tell before what a message will be.
   Widget _strip(double height) {
     final sim = _sim;
     return Padding(
@@ -216,13 +228,13 @@ class _WriterState extends State<_Writer> {
               ),
             ),
           ),
-          if (sim != null)
+          if (sim != null && !_linked)
             SimButton(
               sims: _sims,
               chosen: sim,
               onChosen: (id) => _sms.prefs.setSim(_threadId, id),
             ),
-          if (!_draft.isEmpty)
+          if (!_draft.isEmpty && !_linked)
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.sm),
               child: MessageCost(
@@ -252,7 +264,9 @@ class _WriterState extends State<_Writer> {
             if (_draft.sending)
               TextInputFormatter.withFunction((old, _) => old),
           ],
-          decoration: const InputDecoration(hintText: 'Text message'),
+          decoration: InputDecoration(
+            hintText: _linked ? 'Message' : 'Text message',
+          ),
         ),
       ),
       IconButton(

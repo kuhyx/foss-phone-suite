@@ -1,14 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:suite_phone/app/services.dart';
 import 'package:suite_phone/contacts/directory.dart';
 import 'package:suite_phone/sms/outgoing.dart';
 import 'package:suite_phone/sms/people.dart';
+import 'package:suite_phone/sms/sms.dart';
 import 'package:suite_phone/sms/sms_access.dart';
 import 'package:suite_phone/sms/sms_android.dart';
 import 'package:suite_phone/sms/sms_prefs.dart';
 
 import '../support/fake_android.dart';
 import '../support/sample.dart';
+import 'support/fake_relay.dart';
 import 'support/fake_sms_android.dart';
 
 OutgoingFile _file(String type, String name) =>
@@ -17,14 +20,19 @@ OutgoingFile _file(String type, String name) =>
 void main() {
   late FakeAndroid android;
   late FakeSmsAndroid sms;
+  late FakeRelay relay;
+  late SmsAccess access;
   late SmsPrefs prefs;
   late Outgoing outgoing;
 
   setUp(() {
     android = FakeAndroid();
     sms = FakeSmsAndroid();
-    prefs = SmsPrefs(sms);
-    outgoing = Outgoing(android, sms, prefs);
+    relay = FakeRelay();
+    final all = Sms(Services(android), sms, relay);
+    access = all.access;
+    prefs = all.prefs;
+    outgoing = all.outgoing;
   });
 
   Future<void> send(
@@ -104,10 +112,57 @@ void main() {
     expect(people.titleOf([]), 'Unknown sender');
   });
 
+  group('linked to Google Messages', () {
+    setUp(() async {
+      sms.isRole = false;
+      relay.paired = true;
+      await access.check();
+    });
+
+    test('leaves the choice between RCS, MMS and SMS to it', () async {
+      android.files['content://f/v.mp4'] = Uint8List(900000);
+      await send(['111']);
+      await send(
+        ['111', '222'],
+        [_file('image/png', 'a.png'), _file('video/mp4', 'v.mp4')],
+      );
+      expect(relay.log, [
+        'send 111 "hi" []',
+        'send 111,222 "hi" [image/jpeg a.jpg,video/mp4 v.mp4]',
+      ]);
+      expect(sms.log, ['jpeg content://f/a.png 2560 85']);
+    });
+
+    test('says what is too large for it', () async {
+      android.files['content://f/v.mp4'] = Uint8List(10 * 1024 * 1024 + 1);
+      await expectLater(
+        send(['1'], [_file('video/mp4', 'v.mp4')]),
+        problem('v.mp4 is too large to be sent here.'),
+      );
+      expect(relay.log, isEmpty);
+    });
+
+    test('sends a plain SMS past it, once Android allows that', () async {
+      android.grantsRequests = false;
+      await expectLater(
+        outgoing.sendPlain(['111'], 'hi'),
+        problem('Android does not let Phone send SMS.'),
+      );
+      expect(relay.log, isEmpty);
+      android.grantsRequests = true;
+      await outgoing.sendPlain(['111'], 'hi');
+      await outgoing.sendPlain(['111'], 'again');
+      expect(relay.log, ['sendPlain 111 "hi"', 'sendPlain 111 "again"']);
+      expect(
+        android.log.where((line) => line == 'requestPermissions $sendSms'),
+        hasLength(2),
+      );
+    });
+  });
+
   group('access', () {
     test('comes with the role', () async {
       sms.isRole = false;
-      final access = SmsAccess(android, sms);
       await access.check();
       expect((access.known, access.isDefault), (true, false));
       await access.becomeDefault();
@@ -117,12 +172,26 @@ void main() {
 
     test('to read only can be refused and given later', () async {
       android.grantsRequests = false;
-      final access = SmsAccess(android, sms);
       await access.allowReading();
       expect((access.canRead, access.refused), (false, true));
       android.grantsRequests = true;
       await access.allowReading();
       expect((access.canRead, access.refused), (true, false));
+      expect(android.log, isNot(contains(contains(sendSms))));
+    });
+
+    test('hears of the link to Google Messages', () async {
+      sms.isRole = false;
+      await access.check();
+      expect((access.linked, access.canWrite), (false, false));
+      relay.scan();
+      await pumpEventQueue();
+      expect((access.linked, access.canWrite), (true, true));
+      await access.allowReading();
+      expect(android.log, contains('requestPermissions $readSms,$sendSms'));
+      sms.isRole = true;
+      await access.check();
+      expect((access.linked, access.canWrite), (false, true));
     });
   });
 }

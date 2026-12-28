@@ -9,6 +9,7 @@ import 'package:suite_phone/sms/sms_access.dart';
 import '../../support/fake_android.dart';
 import '../../support/pump.dart';
 import '../../support/sample.dart';
+import 'fake_relay.dart';
 import 'fake_sms_android.dart';
 import 'messages.dart';
 
@@ -22,20 +23,22 @@ Finder mark(String label) => find.byWidgetPredicate(
 
 /// A phone with contacts and a message database.
 class Bench {
-  new({bool isDefault = true, bool canRead = true}) {
+  new({bool isDefault = true, bool canRead = true, bool isPaired = false}) {
     android.granted.addAll([
       'android.permission.READ_CONTACTS',
       'android.permission.WRITE_CONTACTS',
       if (canRead) readSms,
     ]);
     sms.isRole = isDefault;
+    relay.paired = isPaired;
     messages = FakeMessages(android);
   }
 
   final android = FakeAndroid()..sampleContacts();
   final sms = FakeSmsAndroid();
+  final relay = FakeRelay();
   late final FakeMessages messages;
-  late final Messaging messaging = smsMessaging(sms);
+  late final Messaging messaging = smsMessaging(sms, relay);
 }
 
 extension OpenSms on WidgetTester {
@@ -63,7 +66,7 @@ extension OpenSms on WidgetTester {
     Look look = Look.portrait,
   }) async {
     final services = Services(bench.android, messaging: bench.messaging);
-    final sms = Sms(services, bench.sms);
+    final sms = Sms(services, bench.sms, bench.relay);
     await sms.prepare();
     await services.directory.reload();
     await open(bench.android, (_) => page(sms), look: look);

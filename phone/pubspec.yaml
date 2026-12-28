@@ -23,6 +23,8 @@ dependencies:
   hidden_screen:
     path: ../packages/hidden_screen
   material_ui: 1.14.0
+  # Draws the code that links the app to Google Messages (BSD licence).
+  qr: 3.0.3
 
 dev_dependencies:
   flutter_launcher_icons: 0.14.4

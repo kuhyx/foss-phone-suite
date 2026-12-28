@@ -16,8 +16,8 @@ class MmsNote extends StatelessWidget {
   final Message message;
   final DateTime now;
 
-  /// Also called to try again.
-  final VoidCallback onDownload;
+  /// Also called to try again. Null when only another app can.
+  final VoidCallback? onDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +75,7 @@ class MmsNote extends StatelessWidget {
               for (final line in [hint, details])
                 if (line.isNotEmpty)
                   Text(line, style: theme.textTheme.bodyMedium),
-              if (action != null)
+              if (action != null && onDownload != null)
                 Tooltip(
                   message: 'Get this message from the network',
                   child: OutlinedButton(

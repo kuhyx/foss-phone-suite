@@ -1,5 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/sms/relay/link_page.dart';
 import 'package:suite_phone/sms/sms.dart';
 
 /// Shown instead of the conversations while they may not be read.
@@ -14,26 +15,35 @@ class AskAccess extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const EmptyState(
+          EmptyState(
             icon: Icons.message_outlined,
             title: 'Your messages',
-            message:
-                'Make Phone your default messages app to read, send and '
-                'receive them here. Or only read them, and keep your '
-                'other messages app.',
+            message: sms.access.paired
+                ? 'Allow Phone to read them. Google Messages sends and '
+                      'receives them.'
+                : 'Make Phone your default messages app to read, send and '
+                      'receive them here. Or only read them, and keep your '
+                      'other messages app.',
           ),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: AppSpacing.sm,
             children: [
-              OutlinedButton(
-                onPressed: sms.allowReading,
-                child: const Text('Only read'),
-              ),
-              FilledButton(
-                onPressed: sms.becomeDefault,
-                child: const Text('Set as default'),
-              ),
+              if (sms.access.paired)
+                FilledButton(
+                  onPressed: sms.allowReading,
+                  child: const Text('Allow'),
+                )
+              else ...[
+                OutlinedButton(
+                  onPressed: sms.allowReading,
+                  child: const Text('Only read'),
+                ),
+                FilledButton(
+                  onPressed: sms.becomeDefault,
+                  child: const Text('Set as default'),
+                ),
+              ],
             ],
           ),
           if (sms.access.refused) _OpenSettings(sms),
@@ -44,7 +54,8 @@ class AskAccess extends StatelessWidget {
   );
 }
 
-/// Says what does not work until this is the default messages app.
+/// Says what does not work until this is the default messages app, or linked
+/// to it.
 class RoleNote extends StatelessWidget {
   const new({required this.sms, this.onOther, super.key});
 
@@ -64,7 +75,8 @@ class RoleNote extends StatelessWidget {
         children: [
           const Text(
             'Phone can only show your messages. Make it your default '
-            'messages app to send, receive and delete them here.',
+            'messages app to send, receive and delete them here. Or link it '
+            'to Google Messages, which also sends RCS chats.',
           ),
           OverflowBar(
             alignment: MainAxisAlignment.end,
@@ -77,6 +89,13 @@ class RoleNote extends StatelessWidget {
                   child: const Text('Open in other app'),
                 ),
               if (sms.access.refused) _OpenSettings(sms),
+              TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => LinkPage(sms: sms)),
+                ),
+                child: const Text('Link'),
+              ),
               FilledButton(
                 onPressed: sms.becomeDefault,
                 child: const Text('Set as default'),

@@ -102,8 +102,7 @@ class ConversationBar extends StatelessWidget implements PreferredSizeWidget {
             label: 'Unblock',
             run: () => _unblock(context, blocked),
           ),
-      // Android lets only the default app delete.
-      if (sms.access.isDefault)
+      if (sms.access.canWrite)
         (
           icon: Icons.delete,
           label: 'Delete conversation',
@@ -164,7 +163,7 @@ class ConversationBar extends StatelessWidget implements PreferredSizeWidget {
             onPressed: () => _call(context, _number),
             icon: const Icon(Icons.call),
           ),
-        if (_number.isNotEmpty || sms.access.isDefault)
+        if (_number.isNotEmpty || sms.access.canWrite)
           IconButton(
             tooltip: 'More',
             onPressed: () => _openMenu(context),

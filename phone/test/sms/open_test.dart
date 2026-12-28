@@ -28,7 +28,7 @@ void main() {
     Future<void> Function(BuildContext context) action,
   ) async {
     await tester.openAction(bench.android, (context, services) {
-      sms = Sms(services, bench.sms);
+      sms = Sms(services, bench.sms, bench.relay);
       return action(context);
     });
     await tester.tapText('go');

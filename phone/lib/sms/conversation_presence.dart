@@ -76,7 +76,7 @@ class _ConversationPresenceState extends State<ConversationPresence> {
       null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
       _ => false,
     };
-    if (!_current || !visible || !_sms.access.isDefault) return;
+    if (!_current || !visible || !_sms.access.canWrite) return;
     unawaited(_conversation.markRead(always: always));
   }
 

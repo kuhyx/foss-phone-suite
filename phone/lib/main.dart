@@ -4,9 +4,12 @@ import 'package:suite_phone/app/channel_android.dart';
 import 'package:suite_phone/app/services.dart';
 import 'package:suite_phone/sms/channel_sms_android.dart';
 import 'package:suite_phone/sms/messaging.dart';
+import 'package:suite_phone/sms/relay/channel_relay.dart';
 
-Services _services() =>
-    Services(ChannelAndroid(), messaging: smsMessaging(ChannelSmsAndroid()));
+Services _services() => Services(
+  ChannelAndroid(),
+  messaging: smsMessaging(ChannelSmsAndroid(), ChannelRelay()),
+);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

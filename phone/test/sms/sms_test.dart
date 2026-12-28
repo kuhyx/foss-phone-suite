@@ -11,7 +11,11 @@ void main() {
   setUp(() {
     bench = Bench();
     bench.messages.addThread(7, [anna, jan]);
-    sms = Sms(Services(bench.android, messaging: bench.messaging), bench.sms);
+    sms = Sms(
+      Services(bench.android, messaging: bench.messaging),
+      bench.sms,
+      bench.relay,
+    );
   });
 
   /// The conversations Android was told not to announce.
@@ -82,7 +86,11 @@ void main() {
 
   test('nothing is read while that is not allowed', () async {
     bench = Bench(isDefault: false, canRead: false);
-    sms = Sms(Services(bench.android, messaging: bench.messaging), bench.sms);
+    sms = Sms(
+      Services(bench.android, messaging: bench.messaging),
+      bench.sms,
+      bench.relay,
+    );
     await sms.refresh();
     expect(sms.access.known, isTrue);
     expect(bench.messages.queries, isEmpty);

@@ -11,11 +11,11 @@ Future<bool> deleteThread(BuildContext context, Sms sms, int threadId) async {
     message: 'All its messages are removed from this phone for good.',
   );
   if (!sure || !context.mounted) return false;
-  final gone = await attempt(context, 'delete the conversation', () async {
-    await sms.store.deleteThreads([threadId]);
-    await sms.android.clearNotification(threadId);
-    await sms.drafts.forget(threadId);
-  });
+  final gone = await attempt(
+    context,
+    'delete the conversation',
+    () => sms.edits.deleteThreads([threadId]),
+  );
   // So that the list below does not show it for a moment.
   if (gone) await sms.refresh();
   return gone;

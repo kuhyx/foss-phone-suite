@@ -19,7 +19,7 @@ const _smsColumns = [
 ];
 const _mmsColumns = [
   '_id', 'thread_id', 'date', 'date_sent', 'msg_box', 'm_type', 'sub', //
-  'sub_cs', 'read', 'st', 'exp', 'm_size', 'sub_id',
+  'sub_cs', 'read', 'st', 'exp', 'm_size', 'sub_id', 'tr_id',
 ];
 
 // Drafts of other apps are hidden: they are not messages yet.
@@ -315,6 +315,7 @@ class MessageStore {
               _ => DownloadState.waiting,
             },
       isMms: true,
+      isRcs: '${row['tr_id']}'.startsWith('proto:'),
       unread: state == MessageState.received && _int(row['read'], 1) == 0,
       simId: _sim(row),
       sentDate: _seconds(row['date_sent']),

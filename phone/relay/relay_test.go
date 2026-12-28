@@ -225,6 +225,9 @@ func TestPairing(t *testing.T) {
 	if err := r.Connect(); err != nil || slices.Contains(f.calls, "connect") {
 		t.Fatalf("connected twice: %v %q", err, f.calls)
 	}
+	// Another login would throw away the keys of this one.
+	_, err := r.Pair()
+	wantCode(t, err, "failed")
 	r.onEvent(&events.PhoneNotResponding{})
 	r.onEvent(&events.PhoneRespondingAgain{})
 	r.onEvent(&events.ListenFatalError{Error: errors.New("odd")})
@@ -238,7 +241,7 @@ func TestPairing(t *testing.T) {
 	if again, err := Open(h.sessions[0], h); err != nil || again.auth.RequestCrypto == nil {
 		t.Fatalf("a stored link does not open: %v", err)
 	}
-	_, err := Open("{", h)
+	_, err = Open("{", h)
 	wantCode(t, err, "unpaired")
 }
 

@@ -88,6 +88,7 @@ class FakeMessages {
     String? sender,
     String? subject,
     bool unread = false,
+    String? transaction,
   }) {
     final id = ++_id;
     mms.add({
@@ -105,6 +106,7 @@ class FakeMessages {
       'exp': (expires?.millisecondsSinceEpoch ?? 0) ~/ 1000,
       'm_size': size,
       'sub_id': 1,
+      'tr_id': transaction,
     });
     if (sender != null) senders[id] = sender;
     for (final (type, value) in parts) {

@@ -10,9 +10,9 @@ import 'package:suite_phone/sms/message.dart';
 import 'package:suite_phone/sms/message_details.dart';
 import 'package:suite_phone/sms/new_message_page.dart';
 import 'package:suite_phone/sms/open.dart';
+import 'package:suite_phone/sms/outgoing.dart';
 import 'package:suite_phone/sms/picture_page.dart';
 import 'package:suite_phone/sms/sms.dart';
-import 'package:suite_phone/sms/sms_android.dart';
 
 /// What the user can do with a message and the things in it. The context is
 /// the one of the page, because a bubble may be gone when a question is
@@ -60,11 +60,18 @@ class MessageActions {
   Future<void> retry(Message message) async {
     // A second tap would send, and cost, twice.
     if (!_retrying.add(message.id)) return;
-    await attempt(_context, 'send the message', () async {
-      for (final copy in message.copies) {
-        if (copy.state == .failed) await sms.android.retry(copy.uri);
-      }
-    });
+    final again = await attempt(
+      _context,
+      'send the message',
+      () => sms.edits.sendAgain(message),
+    );
+    if (again && sms.access.linked && _context.mounted) {
+      await attempt(
+        _context,
+        'remove the failed message',
+        () => sms.edits.deleteMessage(message),
+      );
+    }
     await _conversation.reload();
     _retrying.remove(message.id);
   }
@@ -146,8 +153,7 @@ class MessageActions {
         label: 'Details',
         run: () => showDetails(_context, sms, message, _conversation.numbers),
       ),
-      // Android lets only the default app delete.
-      if (sms.access.isDefault)
+      if (sms.access.canWrite)
         (icon: Icons.delete, label: 'Delete', run: () => _delete(message)),
     ]);
   }
@@ -161,14 +167,7 @@ class MessageActions {
   }
 
   void _forward(Message message) => _push(
-    NewMessagePage(
-      sms: sms,
-      text: message.text,
-      files: [
-        for (final Attachment(:uri, :type, :name) in message.attachments)
-          (uri: uri, info: FileInfo(type: type, name: name, size: -1)),
-      ],
-    ),
+    NewMessagePage(sms: sms, text: message.text, files: filesOf(message)),
   );
 
   Future<void> _delete(Message message) async {
@@ -181,7 +180,7 @@ class MessageActions {
     await attempt(
       _context,
       'delete the message',
-      () => sms.store.deleteMessages([message]),
+      () => sms.edits.deleteMessage(message),
     );
     await _conversation.reload();
   }

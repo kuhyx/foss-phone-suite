@@ -123,11 +123,6 @@ class _ThreadsPageState extends State<ThreadsPage> {
     await _sms.refresh();
   }
 
-  Future<void> _markRead(int id) async {
-    await _sms.store.markRead(id);
-    await _sms.android.clearNotification(id);
-  }
-
   Future<void> _markUnread(int id) async {
     if (await _sms.store.markUnread(id) || !mounted) return;
     showToast(context, 'There is no received message to mark as unread.');
@@ -136,7 +131,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
   Future<void> _markAllRead() async {
     await attempt(context, 'mark the messages as read', () async {
       for (final thread in _sms.inbox.threads.where((t) => t.unread)) {
-        await _markRead(thread.id);
+        await _sms.edits.markRead(thread.id);
       }
     });
     await _sms.refresh();
@@ -151,13 +146,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
       message: 'All their messages are removed from this phone for good.',
     );
     if (!sure || !mounted) return;
-    await _finish('delete the messages', (ids) async {
-      await _sms.store.deleteThreads(ids);
-      for (final id in ids) {
-        await _sms.android.clearNotification(id);
-        await _sms.drafts.forget(id);
-      }
-    });
+    await _finish('delete the messages', _sms.edits.deleteThreads);
   }
 
   AppBar _selectionBar() {
@@ -165,6 +154,8 @@ class _ThreadsPageState extends State<ThreadsPage> {
     final pinned = _selected.every(prefs.isPinned);
     final muted = _selected.every(prefs.isMuted);
     final unread = _selected.any((id) => _sms.inbox.byId(id)?.unread ?? false);
+    // Google Messages cannot be told this, and it is the one that announces.
+    final linked = _sms.access.linked;
     return AppBar(
       leading: IconButton(
         tooltip: 'Stop selecting',
@@ -188,18 +179,20 @@ class _ThreadsPageState extends State<ThreadsPage> {
           tooltip: 'More',
           onSelected: (action) => action(),
           itemBuilder: (_) => [
-            PopupMenuItem(
-              value: () => _forChosen(
-                'mark the messages',
-                unread ? _markRead : _markUnread,
+            if (unread || !linked)
+              PopupMenuItem(
+                value: () => _forChosen(
+                  'mark the messages',
+                  unread ? _sms.edits.markRead : _markUnread,
+                ),
+                child: Text(unread ? 'Mark as read' : 'Mark as unread'),
               ),
-              child: Text(unread ? 'Mark as read' : 'Mark as unread'),
-            ),
-            PopupMenuItem(
-              value: () =>
-                  _forChosen('mute it', (id) => prefs.mute(id, on: !muted)),
-              child: Text(muted ? 'Unmute' : 'Mute'),
-            ),
+            if (!linked)
+              PopupMenuItem(
+                value: () =>
+                    _forChosen('mute it', (id) => prefs.mute(id, on: !muted)),
+                child: Text(muted ? 'Unmute' : 'Mute'),
+              ),
             PopupMenuItem(
               value: () => setState(
                 () => _selected.addAll(_sms.inbox.threads.map((t) => t.id)),
@@ -219,7 +212,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
         tooltip: 'More',
         onSelected: (action) => action(),
         itemBuilder: (_) => [
-          if (_sms.access.isDefault)
+          if (_sms.access.canWrite)
             PopupMenuItem(
               value: _markAllRead,
               child: const Text('Mark all as read'),
@@ -255,12 +248,12 @@ class _ThreadsPageState extends State<ThreadsPage> {
     }
     final threads = inbox.threads;
     final top = [
-      if (!_sms.access.isDefault) RoleNote(sms: _sms),
+      if (!_sms.access.canWrite) RoleNote(sms: _sms),
       if (threads.isEmpty)
         EmptyState(
           icon: Icons.message_outlined,
           title: 'No messages yet',
-          message: _sms.access.isDefault
+          message: _sms.access.canWrite
               ? 'Write one with the button below.'
               : 'The ones you get will be here.',
         ),
@@ -277,8 +270,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
           onTap: () => _selected.isEmpty
               ? openThread(context, _sms, thread.id, thread.numbers)
               : _toggle(thread.id),
-          // Only the default app may delete and mark messages.
-          onLongPress: _sms.access.isDefault ? () => _toggle(thread.id) : null,
+          onLongPress: _sms.access.canWrite ? () => _toggle(thread.id) : null,
         );
       },
     );

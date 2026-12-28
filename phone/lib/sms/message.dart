@@ -41,6 +41,7 @@ class Message {
     this.attachments = const [],
     this.download,
     this.isMms = false,
+    this.isRcs = false,
     this.unread = false,
     this.simId,
     this.sentDate,
@@ -57,7 +58,12 @@ class Message {
 
   /// Not null while the message is only announced.
   final DownloadState? download;
+
+  /// How Android stores it, also when it is a chat message.
   final bool isMms;
+
+  /// Google Messages sent or received it as a chat message.
+  final bool isRcs;
   final bool unread;
   final int? simId;
 

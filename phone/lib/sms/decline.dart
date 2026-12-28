@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/sms/open.dart';
+import 'package:suite_phone/sms/relay/relay_android.dart';
 import 'package:suite_phone/sms/sms.dart';
 import 'package:suite_phone/sms/text_dialog.dart';
 
@@ -27,7 +28,7 @@ Future<void> declineWithText(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!sms.access.isDefault)
+            if (!sms.access.canWrite)
               const ListTile(
                 title: Text(
                   'Your messages app opens with the text. Send it there.',
@@ -66,8 +67,18 @@ Future<void> declineWithText(
 }
 
 Future<void> _send(Sms sms, String number, String text) async {
-  if (!sms.access.isDefault) {
+  if (!sms.access.canWrite) {
     await openInOtherApp(sms, [number], text);
+    return;
+  }
+  if (sms.access.linked) {
+    try {
+      await sms.relay.send(numbers: [number], text: text);
+    } on PlatformException catch (e) {
+      if (!plainInstead(e.code)) rethrow;
+      // The caller does not wait until Google Messages is back.
+      await sms.outgoing.sendPlain([number], text);
+    }
     return;
   }
   await sms.outgoing.send(

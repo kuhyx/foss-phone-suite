@@ -74,7 +74,14 @@ List<(String, String)> _details(
 
   final others = mine || message.number.isEmpty ? numbers : [message.number];
   return [
-    ('Type', message.isMms ? 'Multimedia message (MMS)' : 'Text message (SMS)'),
+    (
+      'Type',
+      switch (message) {
+        Message(isRcs: true) => 'Chat message (RCS)',
+        Message(isMms: true) => 'Multimedia message (MMS)',
+        _ => 'Text message (SMS)',
+      },
+    ),
     if (message.subject.isNotEmpty) ('Subject', message.subject),
     (mine ? 'To' : 'From', others.map(who).join(', ')),
     if (sentDate != null) ('Sent', when(sentDate)),

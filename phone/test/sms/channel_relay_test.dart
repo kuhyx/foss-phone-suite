@@ -81,6 +81,8 @@ void main() {
       'numbers': ['1'],
       'text': 'hi',
     });
+    await relay.openDefaultApps();
+    expectAsked('openDefaultApps');
   });
 
   test('passes on what happens to the link', () async {
