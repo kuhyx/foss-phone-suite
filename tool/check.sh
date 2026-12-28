@@ -31,6 +31,8 @@ check() {
     wait $! || failed=1
     # The part of an app that runs on the computer.
     [[ ! -d pc ]] || python3 -m unittest discover -s pc || failed=1
+    # The part of the phone app that is written in Go.
+    [[ ! -d relay || -n $part && $part != rest ]] || (cd relay && test -z "$(gofmt -l .)" && go vet ./... && go test ./...) || failed=1
     cat "$analysis"
     rm "$analysis"
     [[ $failed == 0 ]] || return 1

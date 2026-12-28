@@ -30,6 +30,7 @@ missing (`adb logcat`). Dart code that changes things without Kotlin gets a guar
 - lint: `cd calculator && flutter analyze`
 - coverage: `tool/check.sh calculator` (format, lint, tests, 100 % coverage)
 - alarm maths (Kotlin, JUnit): `cd clock && flutter build apk --config-only && cd android && ./gradlew :app:logicTest`
+- link to Google Messages (Go, AGPL): `cd phone/relay && go test ./...`; `tool/check.sh phone` runs it too, Gradle builds it
 - coverage-gaps: `coverage-gaps calculator/coverage/lcov.info`
 - browser-build: `SITE_NAME=calculator scripts/build_site_app.sh` (into `build/site/calculator`)
 - browser-deploy: `python3 ~/src/utils/site_app/publish.py --repo .` (`--check` first: it only builds and tests)
