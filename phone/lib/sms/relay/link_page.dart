@@ -156,11 +156,14 @@ class _LinkPageState extends State<LinkPage> {
   ];
 
   List<Widget> _confirm(String emoji) => [
-    const Text(
-      'Open Google Messages now and tap this emoji there. Then come back.',
-    ),
+    const Text('Tap this emoji in Google Messages now. Then come back.'),
     Center(child: Text(emoji, style: const TextStyle(fontSize: 96))),
     const LinearProgressIndicator(),
+    FilledButton(
+      onPressed: () =>
+          attempt(context, 'open Google Messages', _relay.openGoogleMessages),
+      child: const Text('Open Google Messages'),
+    ),
     OutlinedButton(
       onPressed: () => setState(_stop),
       child: const Text('Cancel'),

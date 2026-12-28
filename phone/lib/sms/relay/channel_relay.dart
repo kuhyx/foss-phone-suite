@@ -73,5 +73,9 @@ class ChannelRelay implements RelayAndroid {
   Future<void> openDefaultApps() => _channel.invokeMethod('openDefaultApps');
 
   @override
+  Future<void> openGoogleMessages() =>
+      _channel.invokeMethod('openGoogleMessages');
+
+  @override
   Stream<String> get states => _states.stream;
 }

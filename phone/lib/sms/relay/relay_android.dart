@@ -85,6 +85,10 @@ abstract interface class RelayAndroid {
   /// the messages app. Method `openDefaultApps`, no arguments.
   Future<void> openDefaultApps();
 
+  /// Opens Google Messages, where the emoji of [signIn] waits for a tap.
+  /// Method `openGoogleMessages`, no arguments.
+  Future<void> openGoogleMessages();
+
   /// Event `state` with a String: `paired`, `unpaired`, `silent` (Google
   /// Messages stopped answering) or `back`.
   Stream<String> get states;

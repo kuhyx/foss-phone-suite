@@ -50,6 +50,18 @@ void main() {
     expect(bench.relay.log, ['signIn', 'confirm']);
   });
 
+  testWidgets('leads to Google Messages while the emoji waits', (tester) async {
+    final bench = ready();
+    await open(tester, bench);
+    await signIn(tester);
+    await tester.tap(find.text('Open Google Messages'));
+    await tester.pump();
+    expect(bench.relay.log, ['signIn', 'confirm', 'openGoogleMessages']);
+    expect(find.text('🦊'), findsOneWidget);
+    bench.relay.tapEmoji();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('closing the page of Google changes nothing', (tester) async {
     final bench = ready();
     bench.relay.emoji = null;
@@ -150,8 +162,10 @@ void main() {
       final bench = ready();
       await open(tester, bench, look: look);
       await signIn(tester);
-      await tester.ensureVisible(find.text('Cancel'));
-      expect(find.text('Cancel').hitTestable(), findsOneWidget);
+      for (final way in ['Open Google Messages', 'Cancel']) {
+        await tester.ensureVisible(find.text(way));
+        expect(find.text(way).hitTestable(), findsOneWidget);
+      }
       bench.relay.tapEmoji();
       bench.sms.isRole = true;
       await tester.leaveAndReturn();

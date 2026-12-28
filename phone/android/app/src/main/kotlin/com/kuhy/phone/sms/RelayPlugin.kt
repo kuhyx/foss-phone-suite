@@ -95,6 +95,7 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         if (call.method == "isPaired") return RelayLink.isPaired(context)
         if (call.method == "sendPlain") return sendPlain(call)
         if (call.method == "openDefaultApps") return openDefaultApps()
+        if (call.method == "openGoogleMessages") return openGoogleMessages()
         return RelayLink.use(context) { relay -> null.also { change(relay, call) } }
     }
 
@@ -122,6 +123,13 @@ class RelayPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private fun openDefaultApps(): Any? {
         val list = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(list)
+        return null
+    }
+
+    private fun openGoogleMessages(): Any? {
+        val app = context.packageManager.getLaunchIntentForPackage("com.google.android.apps.messaging")
+            ?: throw SmsError("failed", "It is not installed, or switched off.")
+        context.startActivity(app)
         return null
     }
 

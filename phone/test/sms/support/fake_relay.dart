@@ -103,5 +103,8 @@ class FakeRelay implements RelayAndroid {
   Future<void> openDefaultApps() async => _note('openDefaultApps');
 
   @override
+  Future<void> openGoogleMessages() async => _note('openGoogleMessages');
+
+  @override
   Stream<String> get states => stateController.stream;
 }

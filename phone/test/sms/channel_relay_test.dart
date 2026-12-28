@@ -95,6 +95,8 @@ void main() {
     });
     await relay.openDefaultApps();
     expectAsked('openDefaultApps');
+    await relay.openGoogleMessages();
+    expectAsked('openGoogleMessages');
   });
 
   test('passes on what happens to the link', () async {
