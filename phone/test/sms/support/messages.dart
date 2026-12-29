@@ -20,6 +20,7 @@ class FakeMessages {
   /// Every query as `uri selection args`.
   final queries = <String>[];
 
+  /// [count] and [errors] are what Android counted, which can be wrong.
   void addThread(
     int id,
     List<String> numbers, {
@@ -27,7 +28,7 @@ class FakeMessages {
     String snippet = '',
     bool unread = false,
     int count = 1,
-    bool failed = false,
+    int errors = 0,
   }) {
     final ids = <int>[];
     for (final number in numbers) {
@@ -42,7 +43,7 @@ class FakeMessages {
       'snippet': snippet.isEmpty ? null : snippet,
       'snippet_cs': 0,
       'read': unread ? 0 : 1,
-      'error': failed ? 1 : 0,
+      'error': errors,
     });
   }
 

@@ -29,7 +29,7 @@ void main() {
   }
 
   Iterable<String> searches(Bench bench) => bench.messages.queries.where(
-    (query) => query.startsWith('content://sms '),
+    (query) => query.startsWith('content://sms ') && query.contains('LIKE'),
   );
 
   Future<void> search(WidgetTester tester, String query) async {

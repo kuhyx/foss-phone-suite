@@ -79,7 +79,8 @@ void main() {
       final bench = three();
       bench.sms.stored.addAll({'draft.8': 'On my\nway', 'draft.11': 'Hey'});
       bench.messages
-        ..addThread(10, [anna, jan], snippet: 'Hi all', failed: true)
+        ..addThread(10, [anna, jan], snippet: 'Hi all')
+        ..addSms(10, 'Hi all', type: 5)
         ..addThread(11, ['+48800'], count: 0)
         ..addThread(12, ['+48900'], count: 0);
       await tester.openInbox(bench);
@@ -136,9 +137,12 @@ void main() {
     testWidgets('scrolls clear of the keyboard', (tester) async {
       final bench = Bench();
       for (var i = 0; i < 30; i++) {
-        bench.messages.addThread(i, [
-          'Sender $i',
-        ], date: DateTime(2026, 3, 30 - i));
+        bench.messages.addThread(
+          i,
+          ['Sender $i'],
+          date: DateTime(2026, 3, 30 - i),
+          snippet: 'Hi',
+        );
       }
       await tester.openInbox(bench, look: Look.landscape);
       tester.view.viewInsets = const FakeViewPadding(bottom: 200);

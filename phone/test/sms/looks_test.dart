@@ -26,10 +26,10 @@ void main() {
             [_longName],
             snippet: 'A long message ' * 20,
             unread: true,
-            failed: true,
           )
           ..addThread(8, [jan, anna, '+48111222333'], snippet: 'Hi')
-          ..addSms(7, 'A long message ' * 20, from: _longName);
+          ..addSms(7, 'A long message ' * 20, from: _longName)
+          ..addSms(7, 'Not sent', from: _longName, type: 5);
         bench.sms.stored.addAll({'pinned.7': '1', 'muted.7': '1'});
         return bench;
       }

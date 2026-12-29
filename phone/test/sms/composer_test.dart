@@ -161,7 +161,7 @@ void main() {
     tester,
   ) async {
     final bench = Bench();
-    bench.messages.addThread(7, [anna]);
+    bench.messages.addThread(7, [anna], snippet: 'Hi');
     await tester.openSms(bench, _Page.new);
     expect(tester.testTextInput.isVisible, isTrue);
     await tester.pumpWidget(const SizedBox());

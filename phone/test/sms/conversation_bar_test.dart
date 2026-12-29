@@ -267,7 +267,7 @@ void main() {
       expect(bench.android.ops, isEmpty);
       expect(find.text('the messages'), findsOneWidget);
 
-      bench.messages.addThread(8, [jan]);
+      bench.messages.addThread(8, [jan], snippet: 'Hi');
       await ask(tester);
       await tester.tapText('Delete');
       expect(bench.android.ops.map((op) => (op.type, op.uri)), [

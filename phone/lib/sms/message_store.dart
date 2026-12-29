@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:suite_phone/app/android.dart';
+import 'package:suite_phone/sms/cells.dart';
 import 'package:suite_phone/sms/message.dart';
 
 const smsUri = 'content://sms';
@@ -43,10 +43,31 @@ class MessageStore {
 
   /// All conversations, newest first.
   Future<List<Thread>> threads() async {
-    final [rows, addresses] = await Future.wait([
+    final [rows, addresses, unsentSms, unsentMms] = await Future.wait([
       _android.query('$conversationsUri?simple=true', sort: 'date DESC'),
       _android.query(addressesUri),
+      _android.query(
+        smsUri,
+        projection: const ['thread_id', 'type', 'date'],
+        selection: 'type IN (4, 5, 6)',
+      ),
+      _android.query(
+        mmsUri,
+        projection: const ['thread_id', 'msg_box', 'date'],
+        selection: 'msg_box IN (4, 5)',
+      ),
     ]);
+    // Not Android's own count of errors: chats that Google Messages has sent
+    // stay in it.
+    final failed = {
+      for (final row in unsentSms)
+        if (_unsent(intOf(row['type']), dateOf(row)) == MessageState.failed)
+          intOf(row['thread_id']),
+      for (final row in unsentMms)
+        if (_unsent(intOf(row['msg_box']), mmsDateOf(row)) ==
+            MessageState.failed)
+          intOf(row['thread_id']),
+    };
     final numbers = {
       for (final row in addresses) '${row['_id']}': '${row['address']}',
     };
@@ -55,15 +76,21 @@ class MessageStore {
         _thread(row, [
           for (final id in '${row['recipient_ids'] ?? ''}'.split(' '))
             ?numbers[id],
-        ]),
+        ], failed),
     ]);
   }
 
-  Future<Thread> _thread(DbRow row, List<String> numbers) async {
-    final id = _int(row['_id']);
-    final date = DateTime.fromMillisecondsSinceEpoch(_int(row['date']));
-    final count = _int(row['message_count']);
-    final snippet = _decoded(row['snippet'], row['snippet_cs']);
+  Future<Thread> _thread(
+    DbRow row,
+    List<String> numbers,
+    Set<int> failed,
+  ) async {
+    final id = intOf(row['_id']);
+    final date = dateOf(row);
+    final snippet = decoded(row['snippet'], row['snippet_cs']);
+    var count = intOf(row['message_count']);
+    // Android can count messages that are gone.
+    if (snippet.isEmpty && count > 0 && await _isEmpty(id)) count = 0;
     return Thread(
       id: id,
       numbers: numbers,
@@ -71,10 +98,24 @@ class MessageStore {
       snippet: snippet.isEmpty && count > 0
           ? await _mmsSnippet(id, date)
           : snippet,
-      unread: _int(row['read'], 1) == 0,
-      failed: _int(row['error']) > 0,
+      unread: intOf(row['read'], 1) == 0,
+      failed: failed.contains(id),
       count: count,
     );
+  }
+
+  Future<bool> _isEmpty(int threadId) async {
+    for (final (uri, real) in const [(mmsUri, _realMms), (smsUri, _realSms)]) {
+      final rows = await _android.query(
+        uri,
+        projection: const ['_id'],
+        selection: 'thread_id = ? AND $real',
+        args: ['$threadId'],
+        sort: 'date DESC LIMIT 1',
+      );
+      if (rows.isNotEmpty) return false;
+    }
+    return true;
   }
 
   /// Android leaves the snippet empty for an MMS without a subject.
@@ -89,7 +130,7 @@ class MessageStore {
       sort: 'date DESC LIMIT 1',
     );
     if (rows.isEmpty) return '';
-    if (_int(rows.first['m_type']) == _announced) return 'New MMS';
+    if (intOf(rows.first['m_type']) == _announced) return 'New MMS';
     final parts = await _parts(['${rows.first['_id']}']);
     final (text, attachments) =
         parts.values.firstOrNull ?? ('', const <Attachment>[]);
@@ -224,37 +265,39 @@ class MessageStore {
   }
 
   Message _fromSms(DbRow row) {
-    final date = DateTime.fromMillisecondsSinceEpoch(_int(row['date']));
-    final state = switch (_int(row['type'])) {
+    final date = dateOf(row);
+    final state = switch (intOf(row['type'])) {
       1 => MessageState.received,
-      5 => MessageState.failed,
-      4 || 6 => _pending(date),
-      _ => switch (_int(row['status'], -1)) {
+      final type && (4 || 5 || 6) => _unsent(type, date),
+      _ => switch (intOf(row['status'], -1)) {
         0 => MessageState.delivered,
         64 => MessageState.undelivered,
         _ => MessageState.sent,
       },
     };
-    final sent = _int(row['date_sent']);
+    final sent = intOf(row['date_sent']);
     return Message(
       copies: [
         Copy(
           '$smsUri/${row['_id']}',
           '${row['address'] ?? ''}',
           state,
-          error: state == MessageState.failed ? _int(row['error_code']) : 0,
+          error: state == MessageState.failed ? intOf(row['error_code']) : 0,
         ),
       ],
-      threadId: _int(row['thread_id']),
+      threadId: intOf(row['thread_id']),
       date: date,
       text: '${row['body'] ?? ''}',
-      unread: state == MessageState.received && _int(row['read'], 1) == 0,
-      simId: _sim(row),
+      unread: state == MessageState.received && intOf(row['read'], 1) == 0,
+      simId: simOf(row),
       sentDate: sent == 0 ? null : DateTime.fromMillisecondsSinceEpoch(sent),
     );
   }
 
-  MessageState _pending(DateTime date) => now().difference(date) > sendingLimit
+  /// For a message in [box], Android's number for where it is. In 5 it has
+  /// failed, elsewhere it waits to be sent.
+  MessageState _unsent(int box, DateTime date) =>
+      box == 5 || now().difference(date) > sendingLimit
       ? MessageState.failed
       : MessageState.sending;
 
@@ -285,14 +328,13 @@ class MessageStore {
     required bool withSender,
   }) async {
     final id = '${row['_id']}';
-    final date = _seconds(row['date']) ?? DateTime(1970);
-    final state = switch (_int(row['msg_box'])) {
+    final date = mmsDateOf(row);
+    final state = switch (intOf(row['msg_box'])) {
       1 => MessageState.received,
       2 => MessageState.sent,
-      5 => MessageState.failed,
-      _ => _pending(date),
+      final box => _unsent(box, date),
     };
-    final announced = _int(row['m_type']) == _announced;
+    final announced = intOf(row['m_type']) == _announced;
     return Message(
       copies: [
         Copy(
@@ -301,14 +343,14 @@ class MessageStore {
           state,
         ),
       ],
-      threadId: _int(row['thread_id']),
+      threadId: intOf(row['thread_id']),
       date: date,
       text: parts?.$1 ?? '',
-      subject: _decoded(row['sub'], row['sub_cs']),
+      subject: decoded(row['sub'], row['sub_cs']),
       attachments: parts?.$2 ?? const [],
       download: !announced
           ? null
-          : switch (_int(row['st'])) {
+          : switch (intOf(row['st'])) {
               129 => DownloadState.running,
               130 => DownloadState.failed,
               135 => DownloadState.gone,
@@ -316,11 +358,11 @@ class MessageStore {
             },
       isMms: true,
       isRcs: '${row['tr_id']}'.startsWith('proto:'),
-      unread: state == MessageState.received && _int(row['read'], 1) == 0,
-      simId: _sim(row),
-      sentDate: _seconds(row['date_sent']),
-      expires: announced ? _seconds(row['exp']) : null,
-      size: _int(row['m_size']),
+      unread: state == MessageState.received && intOf(row['read'], 1) == 0,
+      simId: simOf(row),
+      sentDate: secondsOf(row['date_sent']),
+      expires: announced ? secondsOf(row['exp']) : null,
+      size: intOf(row['m_size']),
     );
   }
 
@@ -333,16 +375,6 @@ class MessageStore {
         );
         return '${rows.firstOrNull?['address'] ?? ''}';
       }();
-
-  /// Whether a text part is a file somebody attached and not what they wrote.
-  /// This app calls attached files `file0.txt`, `file1.txt`... on their way
-  /// (MmsSender.kt); others can say it with a disposition and a file name.
-  /// When in doubt it is text: words must never hide in a file. Unread.kt
-  /// follows the same rule.
-  static bool _isTextFile(Map<String, Object?> row) =>
-      RegExp(r'^file\d+(\.|$)').hasMatch('${row['cl'] ?? ''}') ||
-      '${row['cd']}'.toLowerCase() == 'attachment' &&
-          '${row['fn'] ?? ''}'.isNotEmpty;
 
   /// Text and files of each of these MMS.
   Future<Map<String, (String, List<Attachment>)>> _parts(
@@ -360,7 +392,7 @@ class MessageStore {
       if (type == 'application/smil') continue; // Only the layout.
       final key = '${row['mid']}';
       final (text, files) = found[key] ?? ('', const <Attachment>[]);
-      if (type == 'text/plain' && !_isTextFile(row)) {
+      if (type == 'text/plain' && !isTextFile(row)) {
         final more = '${row['text'] ?? ''}';
         found[key] = (text.isEmpty ? more : '$text\n$more', files);
         continue;
@@ -421,28 +453,5 @@ class MessageStore {
       ];
       if (ops.isNotEmpty) await _android.batch(authority, ops);
     }
-  }
-
-  static int _int(Object? value, [int missing = 0]) =>
-      value is int ? value : int.tryParse('$value') ?? missing;
-
-  /// MMS dates count seconds.
-  static DateTime? _seconds(Object? value) => _int(value) == 0
-      ? null
-      : DateTime.fromMillisecondsSinceEpoch(_int(value) * 1000);
-
-  static int? _sim(DbRow row) {
-    final id = _int(row['sub_id'], -1);
-    return id < 0 ? null : id;
-  }
-
-  /// Subjects are stored byte by byte with the number of their charset;
-  /// 106 is UTF-8.
-  static String _decoded(Object? value, Object? charset) {
-    final text = '${value ?? ''}';
-    if (_int(charset) != 106 || text.codeUnits.any((unit) => unit > 0xff)) {
-      return text;
-    }
-    return utf8.decode(latin1.encode(text), allowMalformed: true);
   }
 }

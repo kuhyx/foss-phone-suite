@@ -21,21 +21,62 @@ void main() {
   test('lists conversations with their people, newest first', () async {
     phone
       ..addThread(1, ['111'], date: DateTime(2026), snippet: 'old')
-      ..addThread(
-        2,
-        ['222', '333'],
-        snippet: 'new',
-        unread: true,
-        failed: true,
-      );
+      ..addThread(2, ['222', '333'], snippet: 'new', unread: true);
     final threads = await store.threads();
     expect(threads.map((thread) => thread.id), [2, 1]);
     expect(threads.first.numbers, ['222', '333']);
     expect(threads.first.isGroup, isTrue);
     expect(threads.first.unread, isTrue);
-    expect(threads.first.failed, isTrue);
     expect(threads.last.snippet, 'old');
     expect(threads.last.unread, isFalse);
+  });
+
+  group('a conversation has failed', () {
+    final old = now.subtract(const Duration(hours: 1));
+
+    Future<bool> failed() async => (await store.threads()).single.failed;
+
+    test('with a text that was not sent', () async {
+      phone
+        ..addThread(1, ['111'], snippet: 'Hi')
+        ..addSms(1, 'Hi', type: 5);
+      expect(await failed(), isTrue);
+    });
+
+    test('with an MMS that was not sent', () async {
+      phone
+        ..addThread(1, ['111'], snippet: 'Hi')
+        ..addMms(1, [('text/plain', 'Hi')], box: 5, messageType: 128);
+      expect(await failed(), isTrue);
+    });
+
+    test('with one that is stuck, but not while it is sent', () async {
+      phone
+        ..addThread(1, ['111'], snippet: 'Hi')
+        ..addSms(1, 'Hi', type: 4, date: now)
+        ..addMms(1, [('text/plain', 'Hi')], box: 4, date: now);
+      expect(await failed(), isFalse);
+      phone.addSms(1, 'Hi', type: 6, date: old);
+      expect(await failed(), isTrue);
+      phone.sms.clear();
+      phone.addMms(1, [('text/plain', 'Hi')], box: 4, date: old);
+      expect(await failed(), isTrue);
+    });
+
+    test('but not because Android counts errors of sent chats', () async {
+      phone
+        ..addThread(1, ['111'], snippet: 'Hej', count: 3, errors: 2)
+        ..addMms(1, [('text/plain', 'Hej')], box: 2, messageType: 128);
+      expect(await failed(), isFalse);
+    });
+  });
+
+  test('a conversation is empty without messages, whatever Android counted, '
+      'but not with an empty text', () async {
+    phone.addThread(1, ['111'], count: 2);
+    expect((await store.threads()).single.count, 0);
+    phone.addSms(1, '');
+    expect((await store.threads()).single.count, 2);
   });
 
   group('the snippet of an MMS', () {
@@ -53,7 +94,11 @@ void main() {
       );
       phone.queries.clear();
       expect((await store.threads()).single.snippet, 'Look');
-      expect(phone.queries, hasLength(2), reason: 'The text was kept.');
+      expect(
+        phone.queries.where((query) => query.contains('mms/part')),
+        isEmpty,
+        reason: 'The text was kept.',
+      );
     });
 
     test('or says what is in it', () async {

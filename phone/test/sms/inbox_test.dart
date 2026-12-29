@@ -22,9 +22,9 @@ void main() {
 
   test('pinned conversations come first, then the newest', () async {
     bench.messages
-      ..addThread(1, [anna], date: DateTime(2026, 12))
-      ..addThread(2, [jan], date: DateTime(2026, 12, 2))
-      ..addThread(3, [anna, jan], date: DateTime(2026, 12, 3));
+      ..addThread(1, [anna], date: DateTime(2026, 12), snippet: 'Hi')
+      ..addThread(2, [jan], date: DateTime(2026, 12, 2), snippet: 'Hi')
+      ..addThread(3, [anna, jan], date: DateTime(2026, 12, 3), snippet: 'Hi');
     await inbox.reload();
     expect(shown(), [3, 2, 1]);
     await prefs.pin(1, on: true);
@@ -43,13 +43,13 @@ void main() {
   test('news during a reading are read as well', () async {
     final slow = Completer<void>();
     bench.android.waitFor['query'] = slow.future;
-    bench.messages.addThread(1, [anna]);
+    bench.messages.addThread(1, [anna], snippet: 'Hi');
     var told = 0;
     inbox.addListener(() => told++);
     final first = inbox.reload();
     final second = inbox.reload();
     // Comes after the first reading has begun, so that it may miss it.
-    bench.messages.addThread(2, [jan]);
+    bench.messages.addThread(2, [jan], snippet: 'Hi');
     slow.complete();
     await Future.wait([first, second]);
     expect(shown(), unorderedEquals([1, 2]));
@@ -61,7 +61,7 @@ void main() {
   });
 
   test('a failure is told and leaves the list as it was', () async {
-    bench.messages.addThread(1, [anna]);
+    bench.messages.addThread(1, [anna], snippet: 'Hi');
     await inbox.reload();
     bench.android.failing.add('query');
     await inbox.reload();
