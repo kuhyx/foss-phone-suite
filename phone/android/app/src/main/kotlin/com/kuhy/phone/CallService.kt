@@ -30,6 +30,10 @@ class CallService : InCallService() {
         if (Calls.status(call) != "ringing" || !Notifications.canRing(this) || isScreenHeld()) {
             startActivity(CallActivity.intent(this))
         }
+        val number = Calls.number(call)
+        if (Calls.status(call) == "ringing" && !number.isNullOrBlank() && call.details.contactDisplayName == null) {
+            CallerCheck.start(this, number)
+        }
     }
 
     private fun isScreenHeld(): Boolean =

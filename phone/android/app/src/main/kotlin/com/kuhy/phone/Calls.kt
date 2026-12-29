@@ -10,6 +10,7 @@ import android.telecom.Call.Details
 import android.telecom.CallAudioState
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
+import java.util.concurrent.ConcurrentHashMap
 
 /** The calls Android told [CallService] about, as `call_state.dart` reads them. */
 @Suppress("DEPRECATION") // CallEndpoint, the replacement, starts with Android 14.
@@ -19,6 +20,9 @@ object Calls {
 
     private val calls = LinkedHashMap<String, Call>()
     private val postDial = mutableMapOf<Call, String>()
+
+    /** What speaks against a number that rang; the notice of a missed call reads it from another thread. */
+    private val warnings = ConcurrentHashMap<String, String>()
     private var next = 0
     private val main = Handler(Looper.getMainLooper())
 
@@ -39,6 +43,15 @@ object Calls {
         postDial[call] = digits
         changed()
     }
+
+    /** The call may be over by now, and with it the service. */
+    fun warn(context: Context, number: String, warning: String?) {
+        if (warning == null) warnings.remove(number) else warnings[number] = warning
+        changed()
+        Notifications.warnOfMissed(context, number)
+    }
+
+    fun warning(number: String?): String? = number?.let(warnings::get)
 
     fun all(): Map<String, Call> = calls
 
@@ -74,6 +87,7 @@ object Calls {
             "number" to number(call),
             "name" to details.callerDisplayName
                 ?.takeIf { details.callerDisplayNamePresentation == TelecomManager.PRESENTATION_ALLOWED },
+            "warning" to warning(number(call)),
             "connectedAt" to details.connectTimeMillis,
             "parentId" to call.parent?.let { parent -> calls.entries.firstOrNull { it.value == parent }?.key },
             "conference" to details.hasProperty(Details.PROPERTY_CONFERENCE),

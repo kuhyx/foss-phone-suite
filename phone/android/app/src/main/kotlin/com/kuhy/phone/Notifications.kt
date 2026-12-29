@@ -26,6 +26,10 @@ object Notifications {
     private const val RINGING_ID = 3
     private const val FIXED = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
+    /** The number in the notice of missed calls, and how to show that notice again without a sound. */
+    private var missedNumber: String? = null
+    private var showMissedAgain: () -> Unit = {}
+
     private fun manager(context: Context): NotificationManager {
         val manager = context.getSystemService(NotificationManager::class.java)
         // Android itself plays the ringtone.
@@ -93,6 +97,7 @@ object Notifications {
         val caller = Person.Builder().setName(name(call)).setImportant(true).build()
         return base(context, RINGING)
             .setFullScreenIntent(openCall(context), true)
+            .setContentText(Calls.warning(Calls.number(call)))
             .setStyle(
                 Notification.CallStyle.forIncomingCall(
                     caller,
@@ -128,15 +133,38 @@ object Notifications {
             .build()
     }
 
+    @Synchronized // With the warning, which may come at the same time.
     fun showMissed(context: Context, count: Int, missed: MissedCall, name: String?, onDismiss: PendingIntent?) {
+        missedNumber = missed.number
+        showMissedAgain = { notifyMissed(context, count, missed, name, onDismiss, again = true) }
+        notifyMissed(context, count, missed, name, onDismiss, again = false)
+    }
+
+    /** What speaks against a caller who rang only once is known after the notice of his call. */
+    @Synchronized
+    fun warnOfMissed(context: Context, number: String) {
+        if (number == missedNumber) showMissedAgain()
+    }
+
+    private fun notifyMissed(
+        context: Context,
+        count: Int,
+        missed: MissedCall,
+        name: String?,
+        onDismiss: PendingIntent?,
+        again: Boolean,
+    ) {
         val number = missed.number
         val log = Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_CALL_LOG)
         val caller = name ?: number?.takeIf { it.isNotBlank() }?.let { spaced(context, it) } ?: "Hidden number"
+        val text = listOfNotNull(if (count == 1) caller else "Last: $caller", Calls.warning(number)).joinToString("\n")
         val builder = Notification.Builder(context, MISSED)
+            .setOnlyAlertOnce(again)
             .setSmallIcon(R.drawable.ic_missed)
             .setCategory(Notification.CATEGORY_MISSED_CALL)
             .setContentTitle(if (count == 1) "Missed call" else "$count missed calls")
-            .setContentText(if (count == 1) caller else "Last: $caller")
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
             .setContentIntent(PendingIntent.getActivity(context, 2, log, FIXED))
             .setDeleteIntent(onDismiss)
             .setAutoCancel(true)
@@ -172,5 +200,10 @@ object Notifications {
             PendingIntent.getActivity(context, code, intent, FIXED),
         ).build()
 
-    fun cancelMissed(context: Context) = manager(context).cancel(MISSED_ID)
+    @Synchronized
+    fun cancelMissed(context: Context) {
+        missedNumber = null
+        showMissedAgain = {}
+        manager(context).cancel(MISSED_ID)
+    }
 }

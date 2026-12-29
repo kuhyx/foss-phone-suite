@@ -4,17 +4,12 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import com.kuhy.hidden_screen.HiddenApp
 import com.kuhy.hidden_screen.Refused
 import com.kuhy.phone.sms.SmsWork
 import com.kuhy.phone.sms.holdsSmsRole
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodCall
-import io.flutter.plugin.common.MethodChannel
 import java.io.FileNotFoundException
-import java.util.concurrent.Executors
 
 /**
  * Phone on the hidden screen. It shows the real calls, messages and contacts, so it answers only what reads them:
@@ -57,18 +52,6 @@ class HiddenPhone : HiddenApp {
                 // It keeps the notice of the open conversation away; here there is nobody to see one.
                 "initialLaunch", "setOpenThread" -> null
                 else -> throw Refused()
-            }
-        }
-    }
-
-    private fun answer(engine: FlutterEngine, name: String, work: (MethodCall) -> Any?) {
-        val main = Handler(Looper.getMainLooper())
-        val worker = Executors.newCachedThreadPool()
-        MethodChannel(engine.dartExecutor.binaryMessenger, name).setMethodCallHandler { call, result ->
-            val reply = Reply(result)
-            worker.execute {
-                val outcome = runCatching { work(call) }
-                main.post { outcome.fold(reply::success, reply::failure) }
             }
         }
     }

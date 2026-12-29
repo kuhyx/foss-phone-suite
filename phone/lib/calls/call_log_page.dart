@@ -11,10 +11,12 @@ import 'package:suite_phone/calls/call_log_store.dart';
 import 'package:suite_phone/calls/dial_pad_page.dart';
 import 'package:suite_phone/calls/dialer.dart';
 import 'package:suite_phone/calls/history_page.dart';
+import 'package:suite_phone/calls/ratings.dart';
 import 'package:suite_phone/calls/spam.dart';
 import 'package:suite_phone/contacts/avatar.dart';
 import 'package:suite_phone/contacts/contact.dart';
 import 'package:suite_phone/contacts/contact_page.dart';
+import 'package:suite_phone/contacts/directory.dart';
 import 'package:suite_phone/contacts/empty.dart';
 import 'package:suite_phone/contacts/fold.dart';
 
@@ -42,6 +44,10 @@ class CallLogPage extends StatefulWidget {
 class _CallLogPageState extends State<CallLogPage> {
   List<LoggedCall>? _calls;
   SpamList? _spam;
+
+  /// Whether strangers may be looked up; null until the user chose.
+  bool? _lookup;
+  var _rating = false;
   var _onlySpam = false;
   var _query = '';
   String? _error;
@@ -56,6 +62,8 @@ class _CallLogPageState extends State<CallLogPage> {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(_load()));
     _changes = _services.android.changes.listen((_) => _load());
+    // Until the contacts are known nobody counts as a stranger.
+    _services.directory.addListener(_rate);
   }
 
   @override
@@ -68,6 +76,7 @@ class _CallLogPageState extends State<CallLogPage> {
 
   @override
   void dispose() {
+    _services.directory.removeListener(_rate);
     _lifecycle.dispose();
     unawaited(_changes?.cancel());
     super.dispose();
@@ -77,14 +86,13 @@ class _CallLogPageState extends State<CallLogPage> {
     final android = _services.android;
     List<LoggedCall>? calls;
     SpamList? spam;
+    bool? lookup;
     String? error;
     try {
       if (!await android.hasPermissions([readCallLog])) return;
       calls = await _services.log.all();
-      spam = await _services.spam.list(
-        calls,
-        isContact: (n) => _services.directory.byNumber(n) != null,
-      );
+      spam = await _spamAmong(calls);
+      lookup = await _services.ratings.wanted();
     } on PlatformException catch (e) {
       error = e.message ?? e.code;
     }
@@ -92,10 +100,53 @@ class _CallLogPageState extends State<CallLogPage> {
       setState(() {
         _calls = calls;
         _spam = spam;
+        _lookup = lookup;
         _error = error;
       });
+      unawaited(_rate());
     }
     if (error == null) await _clearNotice();
+  }
+
+  Future<SpamList> _spamAmong(List<LoggedCall> calls) =>
+      _services.spam.list(calls, isContact: _services.directory.has);
+
+  /// Looks up the strangers of the last month, then shows what is new.
+  Future<void> _rate() async {
+    final (calls, spam) = (_calls, _spam);
+    if (_rating || _lookup != true || calls == null || spam == null) return;
+    _rating = true;
+    final now = DateTime.now();
+    final recent = calls.where(
+      (call) => now.difference(call.at) < const Duration(days: 30),
+    );
+    try {
+      await _services.ratings.keepOnly({
+        for (final call in calls) ?polishNumber(call.number),
+      });
+      await _services.spam.rate(spam, recent.map((call) => call.number), now);
+      final news = await _spamAmong(_calls ?? calls);
+      if (mounted) setState(() => _spam = news);
+    } on PlatformException {
+      // The list stays as it is.
+    } finally {
+      _rating = false;
+    }
+  }
+
+  Future<void> _setLookup({required bool on}) async {
+    final android = _services.android;
+    await attempt(context, 'remember this', () async {
+      if (on && !await android.requestPermissions([readContacts])) {
+        throw PlatformException(
+          code: 'denied',
+          message: 'Phone has to know your contacts, to leave them out.',
+        );
+      }
+      await _services.ratings.want(on: on);
+      await _services.directory.reload();
+    });
+    await _load();
   }
 
   /// Seeing the list is seeing the missed calls. It is also loaded behind
@@ -220,6 +271,55 @@ class _CallLogPageState extends State<CallLogPage> {
     onTap: () => _open(ContactPage(services: _services, id: contact.id)),
   );
 
+  Widget _question() => Padding(
+    padding: const EdgeInsets.all(AppSpacing.md),
+    child: AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Warn of unknown spam callers?',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          const Text(
+            'When a stranger with a Polish number calls, Phone can look the '
+            'number up on odebractelefon.pl, where people rate callers. The '
+            'site sees the number and your IP address. Your contacts and '
+            'whoever you talked to are never looked up.',
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OverflowBar(
+              spacing: AppSpacing.sm,
+              children: [
+                TextButton(
+                  onPressed: () => _setLookup(on: false),
+                  child: const Text('No'),
+                ),
+                FilledButton(
+                  onPressed: () => _setLookup(on: true),
+                  child: const Text('Turn on'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _switch() => SwitchListTile(
+    title: const Text('Look up strangers'),
+    subtitle: const Text(
+      'odebractelefon.pl tells who is rated badly. It sees the number and '
+      'your IP address.',
+    ),
+    value: _lookup ?? false,
+    onChanged: (on) => _setLookup(on: on),
+  );
+
   Widget _filter(String label, {required bool spam}) => ChoiceChip(
     label: Text(label),
     selected: _onlySpam == spam,
@@ -248,17 +348,26 @@ class _CallLogPageState extends State<CallLogPage> {
         .where((g) => !_onlySpam || _spam?.reasonFor(g.number) != null)
         .toList();
     if (all.isEmpty && _onlySpam) {
-      return const Empty(
-        icon: Icons.verified_user,
-        title: 'No spam',
-        message:
-            'Numbers you report or block come here, their neighbours, callers '
-            'your network warns of, and strangers who call on several days '
-            'without a talk.',
+      return ListView(
+        children: [
+          _switch(),
+          const Empty(
+            icon: Icons.verified_user,
+            title: 'No spam',
+            message:
+                'Numbers you report or block come here, their neighbours, '
+                'callers your network warns of, and strangers who call on '
+                'several days without a talk.',
+          ),
+        ],
       );
     }
     final (people, groups) = _search(all);
     final top = [
+      if (_query.isEmpty && _onlySpam)
+        _switch()
+      else if (_query.isEmpty && _lookup == null)
+        _question(),
       if (_isNumber)
         ListTile(
           leading: const Icon(Icons.call),
@@ -340,7 +449,10 @@ class _CallLogPageState extends State<CallLogPage> {
                 ],
               ),
             ),
-            Expanded(child: _list()),
+            // Each filter starts at its top, however far the other scrolled.
+            Expanded(
+              child: KeyedSubtree(key: ValueKey(_onlySpam), child: _list()),
+            ),
           ],
         ),
       ),

@@ -74,6 +74,9 @@ abstract interface class Android {
   Future<List<String?>> batch(String authority, List<Op> ops);
   Future<Uint8List?> readBytes(String uri);
 
+  /// The text of a web page, also of one that says there is no such page.
+  Future<String> fetch(String url);
+
   Future<bool> hasPermissions(List<String> names);
   Future<bool> requestPermissions(List<String> names);
   Future<void> openAppSettings();
@@ -108,6 +111,10 @@ abstract interface class Android {
     Map<String, Object?> args = const {},
   ]);
   Future<void> closeCallScreen();
+
+  /// The answer about the stranger who rings; null when nothing speaks
+  /// against [number].
+  Future<void> warnOfCaller(String number, String? warning);
   Future<void> setProximity({required bool on});
 
   Future<Launch> initialLaunch();

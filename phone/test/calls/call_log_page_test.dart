@@ -5,10 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/calls/call_log_page.dart';
 import 'package:suite_phone/calls/call_log_store.dart';
 import 'package:suite_phone/calls/dialer.dart';
+import 'package:suite_phone/calls/ratings.dart';
 import 'package:suite_phone/contacts/contact_page.dart';
+import 'package:suite_phone/contacts/directory.dart';
 
 import '../support/fake_android.dart';
 import '../support/pump.dart';
+import '../support/rating_page.dart';
 import '../support/sample.dart';
 
 void main() {
@@ -249,5 +252,92 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('No spam'), findsOneWidget);
+  });
+
+  group('strangers', () {
+    const card = 'Warn of unknown spam callers?';
+    const ratedBadly = 'Suspected spam · Missed';
+
+    setUp(() {
+      allow();
+      android
+        ..granted.add(readContacts)
+        ..pages['${ratingSite}158000100'] = ratingPage(bad: 10)
+        ..tables[callsUri] = [
+          {
+            '_id': 1,
+            'number': '+48158000100',
+            'type': 3,
+            'date': DateTime.now().millisecondsSinceEpoch,
+          },
+        ];
+    });
+
+    Iterable<String> fetched() =>
+        android.log.where((line) => line.startsWith('fetch'));
+
+    Future<void> showWithContacts(WidgetTester tester) =>
+        tester.open(android, (services) {
+          unawaited(services.directory.reload());
+          return CallLogPage(services: services);
+        });
+
+    testWidgets('are looked up only after a yes', (tester) async {
+      await showWithContacts(tester);
+      expect(find.text(card), findsOneWidget);
+      expect(fetched(), isEmpty);
+      await tester.tapText('Turn on');
+      expect(find.text(card), findsNothing);
+      expect(fetched(), hasLength(1));
+      expect(find.textContaining(ratedBadly), findsOneWidget);
+      await tester.leaveAndReturn();
+      expect(fetched(), hasLength(1));
+    });
+
+    testWidgets('stay unknown after a no, until the switch', (tester) async {
+      await showWithContacts(tester);
+      await tester.tapText('No');
+      expect(find.text(card), findsNothing);
+      expect(fetched(), isEmpty);
+      await tester.tapText('Spam');
+      expect(find.text('No spam'), findsOneWidget);
+      await tester.tapText('Look up strangers');
+      expect(find.text('No spam'), findsNothing);
+      expect(find.textContaining(ratedBadly), findsOneWidget);
+      await tester.tapText('Look up strangers');
+      expect(find.text('No spam'), findsOneWidget);
+    });
+
+    testWidgets('need the contacts, to leave those out', (tester) async {
+      android
+        ..granted.remove(readContacts)
+        ..grantsRequests = false;
+      await showWithContacts(tester);
+      await tester.tapText('Turn on');
+      expect(find.textContaining('leave them out'), findsOneWidget);
+      expect(find.text(card), findsOneWidget);
+      android.grantsRequests = true;
+      await tester.tapText('Turn on');
+      expect(find.textContaining(ratedBadly), findsOneWidget);
+    });
+
+    testWidgets('are forgotten with the log', (tester) async {
+      await showWithContacts(tester);
+      await tester.tapText('Turn on');
+      expect(android.lists['ratings'], hasLength(1));
+      android.tables[callsUri] = [];
+      await tester.leaveAndReturn();
+      expect(android.lists['ratings'], isEmpty);
+    });
+
+    testWidgets('stay as they are when nothing can be saved', (tester) async {
+      android.lists['lookup'] = ['on'];
+      // Of a number that is no longer in the log, so it has to go.
+      android.lists['ratings'] = ['158000199|2026-01-01|0|5|5||'];
+      android.failing.add('setList');
+      await showWithContacts(tester);
+      expect(find.textContaining('Missed'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

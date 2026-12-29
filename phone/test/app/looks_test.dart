@@ -60,7 +60,29 @@ void main() {
         await reach(tester, find.text('Contacts'));
       });
 
+      testWidgets('the question about strangers and its switch', (
+        tester,
+      ) async {
+        android.granted.addAll([readCallLog, writeCallLog]);
+        await tester.open(
+          android,
+          (services) => CallLogPage(services: services),
+          look: look,
+        );
+        await reach(tester, find.text('Turn on'));
+        await tester.tapText('No');
+        await tester.tapText('Spam');
+        await reach(tester, find.text('Look up strangers'));
+        await tester.drag(
+          find.text('Look up strangers'),
+          const Offset(0, -100),
+        );
+        await tester.pumpAndSettle();
+        await reach(tester, find.text('No spam'));
+      });
+
       testWidgets('home with the call log', (tester) async {
+        android.lists['lookup'] = ['off'];
         android
           ..isDialer = true
           ..granted.addAll([readCallLog, writeCallLog]);
@@ -164,6 +186,9 @@ void main() {
           Call(
             id: 'r',
             status: CallStatus.ringing,
+            warning:
+                'Suspected spam · 10 of 10 ratings on odebractelefon.pl are '
+                'bad, mostly "Telemarketer".',
             number: '+48 700 111 222',
             name: _longName,
           ),

@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:suite_phone/calls/call_log_store.dart';
+import 'package:suite_phone/calls/ratings.dart';
 import 'package:suite_phone/calls/spam.dart';
 import 'package:suite_phone/contacts/blocked_store.dart';
 
 import '../support/fake_android.dart';
+import '../support/rating_page.dart';
 
 const _stranger = '+48158000100';
 
@@ -22,14 +24,25 @@ LoggedCall _call(
   cachedName: name,
 );
 
+final _now = DateTime(2026, 12, 29);
+
+/// What odebractelefon.pl says about [_stranger].
+Map<String, Rating> _rated(String page) => {
+  '158000100': Rating.parse(page, '158000100', _now),
+};
+
+const _badNear = ['158000101', '158000102', '158000103'];
+
 SpamReason? _reason(
   List<LoggedCall> calls, {
   String number = _stranger,
   SpamMarks marks = const SpamMarks(),
   List<String> blocked = const [],
   bool contact = false,
+  Map<String, Rating> ratings = const {},
 }) => SpamList(
   calls,
+  ratings: ratings,
   marks: marks,
   blocked: blocked,
   isContact: (_) => contact,
@@ -108,10 +121,30 @@ void main() {
     );
   });
 
-  test('every reason is told in words', () {
-    for (final reason in SpamReason.values) {
-      expect(reason.words, endsWith('.'));
-    }
+  test('others know a stranger who calls for the first time', () {
+    final rated = _reason([], ratings: _rated(ratingPage(bad: 9, good: 1)))!;
+    expect(rated.label, 'Suspected spam');
+    expect(
+      rated.words,
+      '9 of 10 ratings on odebractelefon.pl are bad, mostly "Telemarketer".',
+    );
+    final unnamed = _rated(ratingPage(bad: 2, kind: ''));
+    expect(_reason([], ratings: unnamed)!.words, endsWith('are bad.'));
+    final near = _rated(ratingPage(badNear: _badNear));
+    expect(_reason([], ratings: near), SpamReason.neighbours);
+    final firm = _rated(ratingPage(good: 5, badNear: _badNear));
+    expect(_reason([], ratings: firm), isNull);
+  });
+
+  test('what you know outweighs the ratings of others', () {
+    final ratings = _rated(ratingPage(bad: 9));
+    final talk = _call(1, kind: CallKind.incoming, seconds: 30);
+    expect(_reason([talk], ratings: ratings), isNull);
+    expect(_reason([], ratings: ratings, contact: true), isNull);
+    const safe = SpamMarks(safe: {'158000100'});
+    expect(_reason([], ratings: ratings, marks: safe), isNull);
+    // The same digits in another country are another number.
+    expect(_reason([], ratings: ratings, number: '+49158000100'), isNull);
   });
 
   group('SpamStore', () {
@@ -146,6 +179,70 @@ void main() {
       final marks = await store.marks();
       expect(marks.spam, isEmpty);
       expect(marks.safe, {'158000100'});
+    });
+
+    group('asks others', () {
+      late RatingStore ratings;
+
+      setUp(() async {
+        ratings = RatingStore(android);
+        await ratings.want(on: true);
+        for (final digits in ['158000100', '158000200', '158000300']) {
+          android.pages['$ratingSite$digits'] = ratingPage(bad: 9);
+        }
+      });
+
+      Future<Set<String>> asked(
+        List<LoggedCall> calls, {
+        bool? contact = false,
+      }) async {
+        final list = await store.list(calls, isContact: (_) => contact);
+        await store.rate(list, calls.map((call) => call.number), _now);
+        return (await ratings.all()).keys.toSet();
+      }
+
+      test('about every stranger once', () async {
+        expect(
+          await asked([
+            _call(3),
+            _call(2, number: '158 000 100'),
+            _call(1, number: '158000200'),
+          ]),
+          {'158000100', '158000200'},
+        );
+        expect(android.log.where((l) => l.startsWith('fetch')), hasLength(2));
+        final list = await store.list([], isContact: (_) => false);
+        expect(list.reasonFor(_stranger)!.words, startsWith('9 of 9'));
+      });
+
+      test('never about a number you know, or one from abroad', () async {
+        await store.mark('158000200', spam: true);
+        await store.mark('158000300', spam: false);
+        expect(
+          await asked([
+            _call(6, kind: CallKind.outgoing),
+            _call(5, number: '158000200'),
+            _call(4, number: '158000300'),
+            _call(3, number: '158000400', kind: CallKind.blocked),
+            _call(2, number: '+49158000100'),
+            _call(1, number: ''),
+          ]),
+          isEmpty,
+        );
+        expect(await asked([_call(1)], contact: true), isEmpty);
+        expect(android.log.join(), isNot(contains('fetch')));
+      });
+
+      test('never while the contacts cannot be read', () async {
+        expect(await asked([_call(1)], contact: null), isEmpty);
+        expect(android.log.join(), isNot(contains('fetch')));
+      });
+
+      test('and stops without the internet', () async {
+        android.pages.clear();
+        await asked([_call(2), _call(1, number: '158000200')]);
+        expect(android.log.where((l) => l.startsWith('fetch')), hasLength(1));
+      });
     });
   });
 }

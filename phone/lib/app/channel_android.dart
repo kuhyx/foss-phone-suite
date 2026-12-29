@@ -68,6 +68,9 @@ class ChannelAndroid implements Android {
   Future<Uint8List?> readBytes(String uri) => _invoke('readBytes', uri);
 
   @override
+  Future<String> fetch(String url) => _invoke('fetch', url);
+
+  @override
   Future<bool> hasPermissions(List<String> names) =>
       _invoke('hasPermissions', names);
 
@@ -170,6 +173,10 @@ class ChannelAndroid implements Android {
 
   @override
   Future<void> closeCallScreen() => _invoke('closeCallScreen');
+
+  @override
+  Future<void> warnOfCaller(String number, String? warning) =>
+      _invoke('warnOfCaller', {'number': number, 'warning': warning});
 
   @override
   Future<void> setProximity({required bool on}) => _invoke('setProximity', on);

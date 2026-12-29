@@ -98,10 +98,7 @@ class Bridge(private val activity: Activity, messenger: BinaryMessenger) {
             "getFlag" -> reply.success(system.flags.getBoolean(text, false))
             "setFlag" -> reply.run { system.flags.edit().putBoolean(text, true).apply() }
             "getList" -> reply.success(system.list(text))
-            "setList" -> reply.run {
-                val values = call.argument<List<String>>("values")!!.toSet()
-                system.flags.edit().putStringSet(call.argument("key"), values).apply()
-            }
+            "setList" -> reply.run { system.setList(call) }
             "sims" -> reply.success(system.sims())
             "isEmergency" -> reply.success(system.isEmergency(text))
             "placeCall" -> reply.run {
@@ -139,6 +136,7 @@ class Bridge(private val activity: Activity, messenger: BinaryMessenger) {
             "query" -> { -> provider.query(call) }
             "batch" -> { -> provider.batch(call) }
             "readBytes" -> { -> documents.readIfThere(Uri.parse(call.arguments as String)) }
+            "fetch" -> { -> fetch(call.arguments as String) }
             "readOnlyAccountTypes" -> { -> provider.readOnlyAccountTypes() }
             else -> return reply.notImplemented()
         }
@@ -163,7 +161,8 @@ class Bridge(private val activity: Activity, messenger: BinaryMessenger) {
 
 /** A channel result that puts errors in words. */
 class Reply(private val result: MethodChannel.Result) {
-    fun success(value: Any?) = result.success(value)
+    /** Dart knows no [Unit]: sending it would crash the app. */
+    fun success(value: Any?) = result.success(value.takeUnless { it == Unit })
 
     fun notImplemented() = result.notImplemented()
 

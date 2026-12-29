@@ -99,6 +99,7 @@ class _CallScreenState extends State<CallScreen> {
 
   Widget _header(Call call) {
     final theme = Theme.of(context).textTheme;
+    final red = Theme.of(context).colorScheme.error;
     final name = _name(call);
     final connected = call.connectedAt;
     final timer = call.status == CallStatus.active && connected != null
@@ -118,6 +119,12 @@ class _CallScreenState extends State<CallScreen> {
         Text(name, style: theme.headlineMedium, textAlign: TextAlign.center),
         if (name != call.number && call.number.isNotEmpty)
           Text(call.number, style: theme.titleMedium),
+        if (call.warning case final warning?)
+          Text(
+            warning,
+            style: theme.titleMedium?.copyWith(color: red),
+            textAlign: TextAlign.center,
+          ),
         if (timer != null) Text(timer, style: theme.titleLarge),
       ],
     );

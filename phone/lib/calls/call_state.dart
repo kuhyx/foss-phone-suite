@@ -17,6 +17,7 @@ class Call {
     required this.status,
     this.number = '',
     this.name = '',
+    this.warning,
     this.connectedAt,
     this.parentId,
     this.conference = false,
@@ -32,6 +33,7 @@ class Call {
       status: CallStatus.values.asNameMap()[map['status']] ?? CallStatus.ending,
       number: map['number'] as String? ?? '',
       name: map['name'] as String? ?? '',
+      warning: map['warning'] as String?,
       connectedAt: connected > 0
           ? DateTime.fromMillisecondsSinceEpoch(connected)
           : null,
@@ -49,6 +51,9 @@ class Call {
 
   /// The name the network sent, if any.
   final String name;
+
+  /// What speaks against the caller, once known.
+  final String? warning;
   final DateTime? connectedAt;
 
   /// The conference this call is part of.

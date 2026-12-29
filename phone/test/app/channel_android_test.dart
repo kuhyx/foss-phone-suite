@@ -161,6 +161,11 @@ void main() {
         {'action': 'dtmf', 'id': 'c', 'key': '5'},
       ),
       (android.closeCallScreen, 'closeCallScreen', null),
+      (
+        () => android.warnOfCaller('600', 'Spam'),
+        'warnOfCaller',
+        {'number': '600', 'warning': 'Spam'},
+      ),
       (() => android.setProximity(on: true), 'setProximity', true),
     ];
     for (final (order, method, args) in orders) {
@@ -174,6 +179,10 @@ void main() {
     answer = bytes;
     expect(await android.readBytes('content://x'), bytes);
     expectAsked('readBytes', 'content://x');
+    answer = 'page';
+    expect(await android.fetch('https://x'), 'page');
+    expectAsked('fetch', 'https://x');
+    answer = bytes;
     expect(await android.openDocument(['text/vcard']), bytes);
     expectAsked('openDocument', ['text/vcard']);
     expect(await android.pickImage(), bytes);

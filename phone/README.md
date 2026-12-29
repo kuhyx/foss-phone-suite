@@ -10,7 +10,12 @@ Calls, contacts and text messages in one app. Needs Android 12 or newer.
   you type.
 - **Spam:** a list of its own for numbers you report or block, their neighbours (all but the last two
   digits the same), callers your network warns of, and strangers who call on several days without a
-  talk. Each says why it is there, and "Not spam" takes it out. No number is looked up online.
+  talk. Each says why it is there, and "Not spam" takes it out.
+- **Unknown spam callers:** off until you turn it on. While a stranger rings, Phone then looks the
+  number up on [odebractelefon.pl](https://www.odebractelefon.pl), where people rate callers. If the
+  number or most of those next to it are rated badly, it shows a warning; it still rings. The site
+  sees the number and your IP address. Contacts and people you talked to are never looked up, nor
+  are numbers from outside Poland.
 - **Call screen:** answer, decline, mute, speaker or Bluetooth, keypad, hold, a second call, swap
   and merge.
 - **Messages:** SMS and MMS, groups, pictures and files, drafts, search, answers from the

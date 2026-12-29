@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
+import io.flutter.plugin.common.MethodCall
 
 /** What can be read without a window; the hidden screen uses only this. */
 @SuppressLint("MissingPermission") // Dart asks first; a refusal arrives as an error.
@@ -22,6 +23,11 @@ open class PhoneState(context: Context) {
     val flags = context.getSharedPreferences("flags", Context.MODE_PRIVATE)!!
 
     fun list(key: String): List<String> = flags.getStringSet(key, null).orEmpty().toList()
+
+    fun setList(call: MethodCall) {
+        val values = call.argument<List<String>>("values")!!.toSet()
+        flags.edit().putStringSet(call.argument("key"), values).apply()
+    }
 
     fun isDefaultDialer() = roles.isRoleHeld(RoleManager.ROLE_DIALER)
 

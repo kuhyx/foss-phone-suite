@@ -32,6 +32,9 @@ class ContactDirectory extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether [number] is a contact's; null while nobody can tell.
+  bool? has(String number) => loaded ? byNumber(number) != null : null;
+
   ContactSummary? byNumber(String number) => number.isEmpty
       ? null
       : contacts

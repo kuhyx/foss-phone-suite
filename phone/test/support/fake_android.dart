@@ -27,6 +27,10 @@ class FakeAndroid implements Android {
   /// Lets a method answer only once its future is done.
   final waitFor = <String, Future<void>>{};
   final files = <String, Uint8List>{};
+
+  /// Web pages by address; the phone is offline for all others.
+  final pages = <String, String>{};
+  final warnings = <String, String?>{};
   Uint8List? document;
   Uint8List? image;
   bool savesDocument = true;
@@ -75,6 +79,16 @@ class FakeAndroid implements Android {
   }
 
   @override
+  Future<String> fetch(String url) async {
+    _note('fetch', url);
+    return pages[url] ?? (throw PlatformException(code: 'failed'));
+  }
+
+  @override
+  Future<void> warnOfCaller(String number, String? warning) async =>
+      warnings[number] = warning;
+
+  @override
   Future<bool> hasPermissions(List<String> names) async {
     _note('hasPermissions');
     return granted.containsAll(names);
@@ -112,8 +126,10 @@ class FakeAndroid implements Android {
   Future<List<String>> getList(String key) async => lists[key] ?? const [];
 
   @override
-  Future<void> setList(String key, List<String> values) async =>
-      lists[key] = values;
+  Future<void> setList(String key, List<String> values) async {
+    _note('setList', key);
+    lists[key] = values;
+  }
 
   @override
   Future<List<Sim>> sims() async {

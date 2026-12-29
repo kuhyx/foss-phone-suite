@@ -44,6 +44,20 @@ void main() {
       expect(android.log, ['callAction answer r']);
     });
 
+    testWidgets('comes with a warning of its caller', (tester) async {
+      await show(tester, const CallsState(calls: [ringing]));
+      const warned = Call(
+        id: 'r',
+        status: CallStatus.ringing,
+        number: '600',
+        warning: 'Suspected spam',
+      );
+      await change(tester, const CallsState(calls: [warned]));
+      final text = tester.widget<Text>(find.text('Suspected spam'));
+      final context = tester.element(find.text('600'));
+      expect(text.style?.color, Theme.of(context).colorScheme.error);
+    });
+
     testWidgets('is declined', (tester) async {
       await show(tester, const CallsState(calls: [ringing]));
       expect(find.text('Decline with a text'), findsNothing);

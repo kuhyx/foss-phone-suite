@@ -18,7 +18,7 @@ void main() {
               {'id': 'r', 'status': 'ringing', 'number': '600'},
             ],
           },
-          'query' || 'sims' => <Object?>[],
+          'query' || 'sims' || 'getList' => <Object?>[],
           'initialLaunch' => <String, Object?>{},
           _ => false,
         },
@@ -41,6 +41,22 @@ void main() {
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.text('Your call log'), findsOneWidget);
     expect(find.text('Messages'), findsOneWidget);
+  });
+
+  testWidgets('answers who rings without a window', (tester) async {
+    answer(tester);
+    final asked = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.allMessagesHandler =
+        (channel, handler, message) {
+          if (channel == 'suite_phone/android') {
+            asked.add(const StandardMethodCodec().decodeMethodCall(message));
+          }
+          return handler?.call(message);
+        };
+    await app.callerMain(['600']);
+    tester.binding.defaultBinaryMessenger.allMessagesHandler = null;
+    expect(asked.last.method, 'warnOfCaller');
+    expect(asked.last.arguments, {'number': '600', 'warning': null});
   });
 
   testWidgets('opens the call screen in its own window', (tester) async {
