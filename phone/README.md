@@ -48,7 +48,9 @@ Know this before you link:
 
 Linked, the app talks to Google Messages over a Google server, encrypted, the way Messages for web
 does. That needs the internet; without it a text to one person can go as a plain SMS. Google Messages
-still announces new messages. Reactions, typing indicators and read receipts are not shown here.
+still announces new messages. Reactions, typing indicators and read receipts are not shown here, and
+a chat says "Sent" even when it was delivered. If Google Messages was not used for a while, it has to
+wake up first: sending or deleting then takes 10 to 15 seconds.
 
 ## How it is built
 
