@@ -26,7 +26,11 @@ object Calls {
     private var next = 0
     private val main = Handler(Looper.getMainLooper())
 
-    fun add(call: Call): String = "call${next++}".also { calls[it] = call }
+    /** An old warning goes: the caller may be a contact by now, and nobody checks those. */
+    fun add(call: Call): String {
+        number(call)?.let(warnings::remove)
+        return "call${next++}".also { calls[it] = call }
+    }
 
     fun remove(call: Call) {
         calls.values.remove(call)
