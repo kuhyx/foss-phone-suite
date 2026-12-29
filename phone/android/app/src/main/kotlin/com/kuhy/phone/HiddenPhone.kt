@@ -32,6 +32,7 @@ class HiddenPhone : HiddenApp {
                 }
                 "isDefaultDialer" -> phone.isDefaultDialer()
                 "getFlag" -> phone.flags.getBoolean(call.arguments as String, false)
+                "getList" -> phone.list(call.arguments as String)
                 "sims" -> phone.sims()
                 "isEmergency" -> phone.isEmergency(call.arguments as String)
                 "calls" -> Calls.snapshot()

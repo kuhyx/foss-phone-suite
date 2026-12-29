@@ -11,8 +11,12 @@ import 'package:suite_phone/calls/call_log_store.dart';
 import 'package:suite_phone/calls/dial_pad_page.dart';
 import 'package:suite_phone/calls/dialer.dart';
 import 'package:suite_phone/calls/history_page.dart';
+import 'package:suite_phone/calls/spam.dart';
 import 'package:suite_phone/contacts/avatar.dart';
+import 'package:suite_phone/contacts/contact.dart';
+import 'package:suite_phone/contacts/contact_page.dart';
 import 'package:suite_phone/contacts/empty.dart';
+import 'package:suite_phone/contacts/fold.dart';
 
 const readCallLog = 'android.permission.READ_CALL_LOG';
 const writeCallLog = 'android.permission.WRITE_CALL_LOG';
@@ -37,6 +41,9 @@ class CallLogPage extends StatefulWidget {
 
 class _CallLogPageState extends State<CallLogPage> {
   List<LoggedCall>? _calls;
+  SpamList? _spam;
+  var _onlySpam = false;
+  var _query = '';
   String? _error;
   var _inFront = false;
   late final AppLifecycleListener _lifecycle;
@@ -69,16 +76,22 @@ class _CallLogPageState extends State<CallLogPage> {
   Future<void> _load() async {
     final android = _services.android;
     List<LoggedCall>? calls;
+    SpamList? spam;
     String? error;
     try {
       if (!await android.hasPermissions([readCallLog])) return;
       calls = await _services.log.all();
+      spam = await _services.spam.list(
+        calls,
+        isContact: (n) => _services.directory.byNumber(n) != null,
+      );
     } on PlatformException catch (e) {
       error = e.message ?? e.code;
     }
     if (mounted) {
       setState(() {
         _calls = calls;
+        _spam = spam;
         _error = error;
       });
     }
@@ -116,6 +129,8 @@ class _CallLogPageState extends State<CallLogPage> {
     final call = group.latest;
     final name = callerName(_services, call);
     final missed = call.kind == CallKind.missed;
+    final spam = _spam?.reasonFor(call.number);
+    final red = Theme.of(context).colorScheme.error;
     final count = group.calls.length > 1 ? ' (${group.calls.length})' : '';
     return ListTile(
       leading: Avatar(
@@ -125,17 +140,23 @@ class _CallLogPageState extends State<CallLogPage> {
       ),
       title: Text(
         '$name$count',
-        style: missed
-            ? TextStyle(color: Theme.of(context).colorScheme.error)
-            : null,
+        style: missed || spam != null ? TextStyle(color: red) : null,
       ),
       subtitle: Row(
         children: [
-          Icon(callKindIcons[call.kind], size: AppSpacing.md),
+          Icon(
+            spam == null ? callKindIcons[call.kind] : Icons.report,
+            size: AppSpacing.md,
+            color: spam == null ? null : red,
+          ),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              '${callKindNames[call.kind]} · ${timeOf(context, call.at)}',
+              [
+                ?spam?.label,
+                callKindNames[call.kind],
+                timeOf(context, call.at),
+              ].join(' · '),
             ),
           ),
         ],
@@ -151,13 +172,59 @@ class _CallLogPageState extends State<CallLogPage> {
         await Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (_) => HistoryPage(services: _services, group: group),
+            builder: (_) =>
+                HistoryPage(services: _services, group: group, spam: spam),
           ),
         );
         await _load();
       },
     );
   }
+
+  bool get _isNumber => RegExp(r'^\s*\+?[0-9 ()-]{3,}$').hasMatch(_query);
+
+  /// The contacts and calls that fit what is typed, or else the closest ones.
+  (List<ContactSummary>, List<CallGroup>) _search(List<CallGroup> groups) {
+    if (_query.trim().isEmpty) return (const [], groups);
+    final contacts = _onlySpam
+        ? const <ContactSummary>[]
+        : _services.directory.contacts;
+    String nameOf(CallGroup group) => callerName(_services, group.latest);
+    final people = contacts
+        .where((c) => matchesQuery(c.name, c.numbers, _query))
+        .toList();
+    final found = groups
+        .where((g) => matchesQuery(nameOf(g), [g.number], _query))
+        .toList();
+    if (people.isNotEmpty || found.isNotEmpty) return (people, found);
+    return (
+      closestTo(
+        _query,
+        contacts,
+        name: (c) => c.name,
+        numbers: (c) => c.numbers,
+      ),
+      closestTo(_query, groups, name: nameOf, numbers: (g) => [g.number]),
+    );
+  }
+
+  Widget _person(ContactSummary contact) => ListTile(
+    leading: Avatar(
+      android: _services.android,
+      name: contact.name,
+      photoUri: contact.photoUri,
+      version: contact,
+    ),
+    title: Text(contact.name),
+    subtitle: const Text('Contact'),
+    onTap: () => _open(ContactPage(services: _services, id: contact.id)),
+  );
+
+  Widget _filter(String label, {required bool spam}) => ChoiceChip(
+    label: Text(label),
+    selected: _onlySpam == spam,
+    onSelected: (_) => setState(() => _onlySpam = spam),
+  );
 
   Widget _list() {
     if (_error != null) {
@@ -169,7 +236,7 @@ class _CallLogPageState extends State<CallLogPage> {
     }
     final calls = _calls;
     if (calls == null) return const Center(child: CircularProgressIndicator());
-    if (calls.isEmpty) {
+    if (calls.isEmpty && _query.isEmpty) {
       return const Empty(
         icon: Icons.history,
         title: 'No calls yet',
@@ -177,11 +244,35 @@ class _CallLogPageState extends State<CallLogPage> {
       );
     }
     final now = DateTime.now();
-    final groups = groupCalls(calls);
+    final all = groupCalls(calls)
+        .where((g) => !_onlySpam || _spam?.reasonFor(g.number) != null)
+        .toList();
+    if (all.isEmpty && _onlySpam) {
+      return const Empty(
+        icon: Icons.verified_user,
+        title: 'No spam',
+        message:
+            'Numbers you report or block come here, their neighbours, callers '
+            'your network warns of, and strangers who call on several days '
+            'without a talk.',
+      );
+    }
+    final (people, groups) = _search(all);
+    final top = [
+      if (_isNumber)
+        ListTile(
+          leading: const Icon(Icons.call),
+          title: Text('Call ${_query.trim()}'),
+          onTap: () => dial(context, _services.android, _query.trim()),
+        ),
+      ...people.map(_person),
+    ];
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 88),
-      itemCount: groups.length,
-      itemBuilder: (context, i) {
+      itemCount: top.length + groups.length,
+      itemBuilder: (context, row) {
+        if (row < top.length) return top[row];
+        final i = row - top.length;
         final day = dayOf(groups[i].latest.at);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,7 +292,14 @@ class _CallLogPageState extends State<CallLogPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Calls'),
+      // In the bar, so a keyboard in landscape leaves room for the results.
+      title: TextField(
+        decoration: const InputDecoration(
+          prefixIcon: Icon(Icons.search),
+          hintText: 'Search name or number',
+        ),
+        onChanged: (text) => setState(() => _query = text),
+      ),
       actions: [
         if (_calls?.isNotEmpty ?? false)
           IconButton(
@@ -229,7 +327,22 @@ class _CallLogPageState extends State<CallLogPage> {
       },
       child: ListenableBuilder(
         listenable: _services.directory,
-        builder: (context, _) => _list(),
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  _filter('All', spam: false),
+                  _filter('Spam', spam: true),
+                ],
+              ),
+            ),
+            Expanded(child: _list()),
+          ],
+        ),
       ),
     ),
   );

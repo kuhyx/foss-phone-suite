@@ -91,6 +91,14 @@ class ChannelAndroid implements Android {
   Future<void> setFlag(String key) => _invoke('setFlag', key);
 
   @override
+  Future<List<String>> getList(String key) async =>
+      (await _invoke<List<Object?>>('getList', key)).cast();
+
+  @override
+  Future<void> setList(String key, List<String> values) =>
+      _invoke('setList', {'key': key, 'values': values});
+
+  @override
   Future<List<Sim>> sims() async {
     final list = await _invoke<List<Object?>>('sims');
     return [

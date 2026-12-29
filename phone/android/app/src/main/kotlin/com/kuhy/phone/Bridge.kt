@@ -97,6 +97,11 @@ class Bridge(private val activity: Activity, messenger: BinaryMessenger) {
             }
             "getFlag" -> reply.success(system.flags.getBoolean(text, false))
             "setFlag" -> reply.run { system.flags.edit().putBoolean(text, true).apply() }
+            "getList" -> reply.success(system.list(text))
+            "setList" -> reply.run {
+                val values = call.argument<List<String>>("values")!!.toSet()
+                system.flags.edit().putStringSet(call.argument("key"), values).apply()
+            }
             "sims" -> reply.success(system.sims())
             "isEmergency" -> reply.success(system.isEmergency(text))
             "placeCall" -> reply.run {

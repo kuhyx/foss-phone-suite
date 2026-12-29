@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/calls/call_log_page.dart';
 import 'package:suite_phone/calls/call_log_store.dart';
 import 'package:suite_phone/calls/dialer.dart';
+import 'package:suite_phone/contacts/contact_page.dart';
 
 import '../support/fake_android.dart';
 import '../support/pump.dart';
@@ -183,5 +184,70 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('No calls yet'), findsOneWidget);
+  });
+
+  group('search', () {
+    Future<void> search(WidgetTester tester, String text) async {
+      allow();
+      android
+        ..granted.add('android.permission.READ_CONTACTS')
+        ..sampleCalls()
+        ..sampleContacts();
+      await tester.open(android, (services) {
+        unawaited(services.directory.reload());
+        return CallLogPage(services: services);
+      });
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('finds calls and contacts by number, and can call it', (
+      tester,
+    ) async {
+      await search(tester, '600 100');
+      expect(find.text('Contact'), findsOneWidget);
+      expect(find.text('600'), findsNothing);
+      await tester.tapText('Call 600 100');
+      expect(android.log.join(), contains('placeCall 600 100'));
+    });
+
+    testWidgets('opens a contact found by name', (tester) async {
+      await search(tester, 'anna');
+      expect(find.textContaining('Call anna'), findsNothing);
+      await tester.tapText('Contact');
+      expect(find.byType(ContactPage), findsOneWidget);
+    });
+
+    testWidgets('shows the closest when nothing fits', (tester) async {
+      await search(tester, 'annna');
+      expect(find.text('Contact'), findsWidgets);
+    });
+  });
+
+  testWidgets('lists spam on its own once you report it', (tester) async {
+    allow();
+    android.sampleCalls();
+    await show(tester);
+    await tester.tapText('Spam');
+    expect(find.text('No spam'), findsOneWidget);
+    await tester.tapText('All');
+    await tester.tapText('600');
+    await tester.tapText('Report spam');
+    expect(find.text('You reported this number.'), findsOneWidget);
+    expect(find.text('Report spam'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Spam · Outgoing'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Spam'));
+    await tester.pumpAndSettle();
+    expect(find.text('600'), findsOneWidget);
+    expect(find.text('Hidden number'), findsNothing);
+    await tester.tapText('600');
+    await tester.tapText('Not spam');
+    expect(find.text('You reported this number.'), findsNothing);
+    expect(find.text('Report spam'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('No spam'), findsOneWidget);
   });
 }

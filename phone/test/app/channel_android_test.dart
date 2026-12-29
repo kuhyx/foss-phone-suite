@@ -120,9 +120,23 @@ void main() {
     expectAsked('isEmergency', '112');
   });
 
+  test('passes lists through', () async {
+    answer = ['a'];
+    expect(await android.getList('l'), ['a']);
+    expectAsked('getList', 'l');
+  });
+
   test('passes orders through', () async {
     final orders = <(Future<void> Function(), String, Object?)>[
       (() => android.setFlag('f'), 'setFlag', 'f'),
+      (
+        () => android.setList('l', ['a']),
+        'setList',
+        {
+          'key': 'l',
+          'values': ['a'],
+        },
+      ),
       (android.openAppSettings, 'openAppSettings', null),
       (
         () => android.placeCall('1', simId: 's'),

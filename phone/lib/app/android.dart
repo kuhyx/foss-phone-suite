@@ -81,6 +81,8 @@ abstract interface class Android {
   Future<bool> requestDefaultDialer();
   Future<bool> getFlag(String key);
   Future<void> setFlag(String key);
+  Future<List<String>> getList(String key);
+  Future<void> setList(String key, List<String> values);
 
   Future<List<Sim>> sims();
   Future<bool> isEmergency(String number);

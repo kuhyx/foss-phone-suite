@@ -18,6 +18,7 @@ void main() {
       'hasPermissions',
       'isDefaultDialer',
       'getFlag',
+      'getList',
       'sims',
       'isEmergency',
       'calls',

@@ -6,6 +6,11 @@ Calls, contacts and text messages in one app. Needs Android 12 or newer.
 
 - **Calls:** log grouped by number and day, dial pad that also searches your contacts, voicemail on
   a long press of 1, a choice of SIM where there are two.
+- **Search:** the bar above the log finds calls and contacts by name or number, and calls a number
+  you type.
+- **Spam:** a list of its own for numbers you report or block, their neighbours (all but the last two
+  digits the same), callers your network warns of, and strangers who call on several days without a
+  talk. Each says why it is there, and "Not spam" takes it out. No number is looked up online.
 - **Call screen:** answer, decline, mute, speaker or Bluetooth, keypad, hold, a second call, swap
   and merge.
 - **Messages:** SMS and MMS, groups, pictures and files, drafts, search, answers from the

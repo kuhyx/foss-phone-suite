@@ -4,6 +4,7 @@ import 'package:suite_phone/app/attempt.dart';
 import 'package:suite_phone/app/features.dart' as features;
 import 'package:suite_phone/app/features.dart' show Messaging;
 import 'package:suite_phone/calls/call_log_store.dart';
+import 'package:suite_phone/calls/spam.dart';
 import 'package:suite_phone/contacts/blocked_store.dart';
 import 'package:suite_phone/contacts/contact_store.dart';
 import 'package:suite_phone/contacts/directory.dart';
@@ -14,6 +15,7 @@ class Services {
     : contacts = ContactStore(android),
       log = CallLogStore(android),
       blocked = BlockedStore(android),
+      spam = SpamStore(android),
       directory = ContactDirectory(android);
 
   final Android android;
@@ -21,6 +23,7 @@ class Services {
   final ContactStore contacts;
   final CallLogStore log;
   final BlockedStore blocked;
+  final SpamStore spam;
   final ContactDirectory directory;
 
   Future<void> message(BuildContext context, String number) => attempt(

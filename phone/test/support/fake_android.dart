@@ -19,6 +19,7 @@ class FakeAndroid implements Android {
   bool isDialer = false;
   bool acceptsRole = true;
   final flags = <String>{};
+  final lists = <String, List<String>>{};
   List<Sim> simList = const [Sim('a', 'First')];
   final emergencyNumbers = <String>{'112'};
   final failing = <String>{};
@@ -106,6 +107,13 @@ class FakeAndroid implements Android {
 
   @override
   Future<void> setFlag(String key) async => flags.add(key);
+
+  @override
+  Future<List<String>> getList(String key) async => lists[key] ?? const [];
+
+  @override
+  Future<void> setList(String key, List<String> values) async =>
+      lists[key] = values;
 
   @override
   Future<List<Sim>> sims() async {

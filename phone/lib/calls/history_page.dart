@@ -6,16 +6,23 @@ import 'package:suite_phone/app/when.dart';
 import 'package:suite_phone/calls/call_log_page.dart';
 import 'package:suite_phone/calls/call_log_store.dart';
 import 'package:suite_phone/calls/dialer.dart';
+import 'package:suite_phone/calls/spam.dart';
 import 'package:suite_phone/contacts/block.dart';
 import 'package:suite_phone/contacts/contact_page.dart';
 import 'package:suite_phone/contacts/edit_page.dart';
 
 /// The calls behind one row of the log.
 class HistoryPage extends StatefulWidget {
-  const new({required this.services, required this.group, super.key});
+  const new({
+    required this.services,
+    required this.group,
+    this.spam,
+    super.key,
+  });
 
   final Services services;
   final CallGroup group;
+  final SpamReason? spam;
 
   @override
   State<HistoryPage> createState() => _HistoryPageState();
@@ -24,7 +31,20 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   late final List<LoggedCall> _calls = [...widget.group.calls];
 
+  late SpamReason? _spam = widget.spam;
+
   Services get _services => widget.services;
+
+  Future<void> _mark({required bool spam}) async {
+    if (await attempt(
+          context,
+          'remember this',
+          () => _services.spam.mark(widget.group.number, spam: spam),
+        ) &&
+        mounted) {
+      setState(() => _spam = spam ? SpamReason.marked : null);
+    }
+  }
 
   Future<void> _delete(List<LoggedCall> calls) async {
     final sure = await confirmDestructive(
@@ -125,6 +145,24 @@ class _HistoryPageState extends State<HistoryPage> {
                   () => blockNumber(context, _services, number),
                 ),
               ],
+            ),
+          // Not a fifth button: the four just fill a phone's width.
+          if (_spam case final spam?)
+            ListTile(
+              leading: const Icon(Icons.report),
+              iconColor: Theme.of(context).colorScheme.error,
+              title: Text(spam.label),
+              subtitle: Text(spam.words),
+              trailing: TextButton(
+                onPressed: () => _mark(spam: false),
+                child: const Text('Not spam'),
+              ),
+            )
+          else if (number.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.report_outlined),
+              title: const Text('Report spam'),
+              onTap: () => _mark(spam: true),
             ),
           const Divider(),
           for (final call in _calls)

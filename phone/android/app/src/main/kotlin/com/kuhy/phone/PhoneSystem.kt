@@ -21,6 +21,8 @@ open class PhoneState(context: Context) {
     protected val roles = context.getSystemService(RoleManager::class.java)!!
     val flags = context.getSharedPreferences("flags", Context.MODE_PRIVATE)!!
 
+    fun list(key: String): List<String> = flags.getStringSet(key, null).orEmpty().toList()
+
     fun isDefaultDialer() = roles.isRoleHeld(RoleManager.ROLE_DIALER)
 
     fun sims(): List<Map<String, Any?>> {
