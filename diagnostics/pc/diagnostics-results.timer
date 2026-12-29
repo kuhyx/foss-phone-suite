@@ -3,7 +3,8 @@ Description=Fetch new runs of the diagnostics app every 15 minutes
 
 [Timer]
 OnBootSec=5min
-OnUnitActiveSec=15min
+# On the quarter hour, with the other jobs that ask the phone: one wake of its radio for all.
+OnCalendar=*:0/15
 
 [Install]
 WantedBy=timers.target
