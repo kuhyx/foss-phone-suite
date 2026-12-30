@@ -12,6 +12,9 @@ class TopControls extends StatelessWidget {
   final CameraModel model;
   final bool vertical;
 
+  /// Two menu fields side by side have a border each, and these must not touch.
+  static const _between = SizedBox(width: AppSpacing.xs);
+
   Widget _toggle(
     IconData icon,
     String tooltip,
@@ -94,7 +97,8 @@ class TopControls extends StatelessWidget {
           label: (aspect) => aspect.label,
           onSelected: model.setAspect,
         ),
-      if (photo && info.effects.isNotEmpty)
+      if (photo && info.effects.isNotEmpty) ...[
+        _between,
         _menu(
           tooltip: 'Effect',
           value: model.effect,
@@ -102,6 +106,7 @@ class TopControls extends StatelessWidget {
           label: (effect) => effect.label,
           onSelected: model.setEffect,
         ),
+      ],
       if (!photo && info.qualities.isNotEmpty)
         _menu(
           tooltip: 'Video quality',
@@ -113,7 +118,8 @@ class TopControls extends StatelessWidget {
           label: (quality) => quality.label,
           onSelected: model.setQuality,
         ),
-      if (!photo && info.frameRates.length > 1)
+      if (!photo && info.frameRates.length > 1) ...[
+        _between,
         _menu(
           tooltip: 'Frame rate',
           value: info.frameRates.contains(settings.fps) ? settings.fps : 30,
@@ -121,6 +127,7 @@ class TopControls extends StatelessWidget {
           label: (fps) => '$fps fps',
           onSelected: model.setFrameRate,
         ),
+      ],
     ];
   }
 
