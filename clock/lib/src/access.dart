@@ -48,11 +48,13 @@ class AccessCard extends StatelessWidget {
       null => const SizedBox.shrink(),
       final problem => Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: AppBanner(
-          problem.text,
-          tone: AppPillTone.warning,
-          icon: Icons.warning_amber,
-          action: TextButton(onPressed: problem.mend, child: const Text('Allow')),
+        child: AppCard(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            leading: Icon(Icons.warning_amber, color: AppPillTone.warning.color),
+            title: Text(problem.text),
+            trailing: TextButton(onPressed: problem.mend, child: const Text('Allow')),
+          ),
         ),
       ),
     },
