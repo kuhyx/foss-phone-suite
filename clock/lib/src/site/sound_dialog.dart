@@ -22,11 +22,11 @@ Future<({String? sound, String name})?> chooseSound(
               for (final tone in Tone.values) (tone.name, tone.label),
               (Alarm.silent, 'Silent'),
             ])
-              ListTile(
-                leading: Icon(sound == chosen ? Icons.radio_button_checked : Icons.radio_button_off),
+              CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
                 title: Text(name),
-                selected: sound == chosen,
-                onTap: () {
+                value: sound == chosen,
+                onChanged: (_) {
                   setState(() => chosen = sound);
                   play(sound);
                 },

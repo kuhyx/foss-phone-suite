@@ -101,18 +101,14 @@ class _PlayerPanelState extends State<PlayerPanel> {
                 icon: const Icon(Icons.forward_10),
                 onPressed: () => _skipBy(_skip),
               ),
-              PopupMenuButton<double>(
+              AppMenuField<double>.small(
                 tooltip: 'Speed',
                 initialValue: state.speed,
-                onSelected: widget.onSpeed,
-                itemBuilder: (_) => [
+                items: [
                   for (final speed in PlayerPanel.speeds)
-                    PopupMenuItem(value: speed, child: Text(_speedText(speed))),
+                    DropdownMenuItem(value: speed, child: Text(_speedText(speed))),
                 ],
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  child: Center(widthFactor: 1, heightFactor: 1, child: Text(_speedText(state.speed))),
-                ),
+                onChanged: (speed) => widget.onSpeed(speed!),
               ),
             ],
           ),

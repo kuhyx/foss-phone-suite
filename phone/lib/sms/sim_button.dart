@@ -19,34 +19,17 @@ class SimButton extends StatelessWidget {
   String _name(SmsSim sim) => 'SIM ${sims.indexOf(sim) + 1}: ${sim.label}';
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<int>(
-    tooltip: 'Choose the SIM',
-    requestFocus: false,
-    onSelected: onChosen,
-    itemBuilder: (_) => [
-      for (final sim in sims)
-        CheckedPopupMenuItem(
-          value: sim.id,
-          checked: sim == chosen,
-          child: Text(_name(sim)),
-        ),
-    ],
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48, maxWidth: 160),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.xs,
-        children: [
-          const Icon(Icons.sim_card_outlined, size: 20),
-          Flexible(
-            child: Text(
-              _name(chosen),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 160),
+    child: AppMenuField<int>.small(
+      tooltip: 'Choose the SIM',
+      icon: const Icon(Icons.sim_card_outlined),
+      initialValue: chosen.id,
+      items: [
+        for (final sim in sims)
+          DropdownMenuItem(value: sim.id, child: Text(_name(sim))),
+      ],
+      onChanged: (id) => onChosen(id!),
     ),
   );
 }

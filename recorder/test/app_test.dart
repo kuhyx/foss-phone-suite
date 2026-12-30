@@ -225,7 +225,7 @@ void main() {
     expect(format(61000), '01:01');
 
     await tap(tester, find.byTooltip('Speed'));
-    expect(find.byType(PopupMenuItem<double>), findsNWidgets(PlayerPanel.speeds.length));
+    expect(find.byType(MenuItemButton), findsNWidgets(PlayerPanel.speeds.length));
     await tap(tester, find.text('1.5x'));
     expect(calls.last.arguments, {'speed': 1.5});
     await playing(tester, at('talk'), speed: 1.5);

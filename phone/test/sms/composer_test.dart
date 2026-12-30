@@ -216,9 +216,7 @@ void main() {
       await write(tester, 'One');
       await tester.tapTip('Send');
       await tester.tapTip('Choose the SIM');
-      await tester.tapOn(
-        find.widgetWithText(CheckedPopupMenuItem<int>, 'SIM 1: Orange'),
-      );
+      await tester.tapOn(find.widgetWithText(MenuItemButton, 'SIM 1: Orange'));
       expect(find.text('SIM 1: Orange'), findsOneWidget);
       expect(bench.sms.stored['sim.7'], '1');
       await write(tester, 'Two');

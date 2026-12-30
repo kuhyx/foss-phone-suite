@@ -29,26 +29,16 @@ class TopControls extends StatelessWidget {
     required List<T> values,
     required String Function(T) label,
     required Future<void> Function(T) onSelected,
-  }) => PopupMenuButton<T>(
+  }) => AppMenuField<T>.small(
     tooltip: tooltip,
     initialValue: value,
-    enabled: !model.recording,
-    onSelected: (picked) => unawaited(onSelected(picked)),
-    itemBuilder: (_) => [
+    onChanged: model.recording
+        ? null
+        : (picked) => unawaited(onSelected(picked as T)),
+    items: [
       for (final option in values)
-        PopupMenuItem(value: option, child: Text(label(option))),
+        DropdownMenuItem(value: option, child: Text(label(option))),
     ],
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: Text(label(value)),
-        ),
-      ),
-    ),
   );
 
   List<Widget> _items() {
