@@ -402,7 +402,7 @@ class _BrowserPageState extends State<BrowserPage> {
     if (_error case final error?) {
       return EmptyState(icon: Icons.lock_outline, title: 'Cannot open this folder', message: error);
     }
-    if (_entries == null) return const Center(child: CircularProgressIndicator());
+    if (_entries == null) return const Center(child: AppProgress());
     final entries = _visible();
     if (entries.isEmpty) {
       final asks = widget.source._isSearch && _query.text.trim().isEmpty;

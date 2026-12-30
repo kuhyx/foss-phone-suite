@@ -121,7 +121,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   Widget _body(List<MediaItem>? items) {
     if (items == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppProgress());
     }
     if (items.isEmpty) {
       return const EmptyState(

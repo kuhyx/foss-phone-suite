@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/access.dart';
 import 'package:suite_phone/app/services.dart';
@@ -60,7 +61,7 @@ class _ContactsPageState extends State<ContactsPage> {
       );
     }
     if (!directory.loaded) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppProgress());
     }
     final contacts = directory.contacts;
     if (contacts.isEmpty) {

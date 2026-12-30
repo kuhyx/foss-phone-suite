@@ -21,7 +21,7 @@ class SimButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 160),
-    child: AppMenuField<int>.small(
+    child: AppMenuField<int>(
       tooltip: 'Choose the SIM',
       icon: const Icon(Icons.sim_card_outlined),
       initialValue: chosen.id,

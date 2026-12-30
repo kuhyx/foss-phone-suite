@@ -129,7 +129,7 @@ class _LinkPageState extends State<LinkPage> {
     else if (_emoji case final emoji?)
       ..._confirm(emoji)
     else if (_busy)
-      const Center(child: CircularProgressIndicator())
+      const Center(child: AppProgress())
     else
       ..._signIn(),
   ];

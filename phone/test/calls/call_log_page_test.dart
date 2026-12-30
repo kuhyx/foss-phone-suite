@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/calls/call_log_page.dart';
@@ -75,7 +76,7 @@ void main() {
     android.waitFor['query'] = answer.future;
     await show(tester, settle: false);
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     answer.complete();
     await tester.pumpAndSettle();
     expect(find.text('No calls yet'), findsOneWidget);

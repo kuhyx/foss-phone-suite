@@ -226,7 +226,7 @@ class _ContactPageState extends State<ContactPage> {
       body: contact != null
           ? _body(contact)
           : _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : Empty(
               icon: Icons.person_off,
               title: 'Contact not available',

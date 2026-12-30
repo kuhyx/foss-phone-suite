@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:kuhy_diagnostics/src/check.dart';
 import 'package:kuhy_diagnostics/src/device.dart';
@@ -88,7 +89,7 @@ class _CameraPageState extends State<CameraPage> {
       child: switch ((_photo, _view)) {
         (final path?, _) => InteractiveViewer(maxScale: 8, child: Image.file(File(path))),
         (_, final view?) => _Live(view),
-        _ => const CircularProgressIndicator(),
+        _ => const AppProgress(),
       },
     ),
     actions: [

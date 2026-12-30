@@ -74,7 +74,7 @@ class _PhotoState extends State<_Photo> {
     future: _bytes,
     builder: (context, snapshot) {
       if (snapshot.connectionState != ConnectionState.done) {
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: AppProgress());
       }
       final bytes = snapshot.data;
       if (bytes == null) {
@@ -147,7 +147,7 @@ class _VideoState extends State<_Video> {
         message: 'It may have been moved or deleted.',
       );
     }
-    if (!_ready) return const Center(child: CircularProgressIndicator());
+    if (!_ready) return const Center(child: AppProgress());
     return ValueListenableBuilder(
       valueListenable: _player,
       builder: (context, value, _) => Column(

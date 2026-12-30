@@ -98,7 +98,7 @@ void main() {
       await write(tester, 'Hello');
       await tester.tap(find.byTooltip('Send'));
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(AppProgress), findsOneWidget);
       expect(button(tester, 'Send'), isNull);
       await tester.enterText(field, 'Hello again');
       await tester.pump();

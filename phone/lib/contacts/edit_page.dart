@@ -255,9 +255,9 @@ class _EditPageState extends State<EditPage> {
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: AppMenuField<Account>(
-                  key: ValueKey(_accounts.length),
                   initialValue: _account,
-                  decoration: const InputDecoration(labelText: 'Save to'),
+                  tooltip: 'Account',
+                  showsLabel: true,
                   items: [
                     for (final account in _accounts)
                       DropdownMenuItem(
@@ -268,7 +268,7 @@ class _EditPageState extends State<EditPage> {
                         ),
                       ),
                   ],
-                  onChanged: (account) => _account = account!,
+                  onChanged: (account) => setState(() => _account = account!),
                 ),
               ),
             _text(_given, 'First name'),

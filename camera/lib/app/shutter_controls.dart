@@ -64,10 +64,7 @@ class ShutterControls extends StatelessWidget {
       ),
       onPressed: model.info == null ? null : () => unawaited(model.shutter()),
       icon: model.busy && !video
-          ? const SizedBox.square(
-              dimension: AppSpacing.xl,
-              child: CircularProgressIndicator(),
-            )
+          ? const AppProgress.small()
           : Icon(
               model.recording
                   ? Icons.stop_circle

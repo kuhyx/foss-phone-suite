@@ -335,7 +335,7 @@ class _CallLogPageState extends State<CallLogPage> {
       );
     }
     final calls = _calls;
-    if (calls == null) return const Center(child: CircularProgressIndicator());
+    if (calls == null) return const Center(child: AppProgress());
     if (calls.isEmpty && _query.isEmpty) {
       return const Empty(
         icon: Icons.history,

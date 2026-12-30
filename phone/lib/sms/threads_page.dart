@@ -242,9 +242,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
       );
     }
     if (!inbox.loaded) {
-      return const SliverToBoxAdapter(
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const SliverToBoxAdapter(child: Center(child: AppProgress()));
     }
     final threads = inbox.threads;
     final top = [

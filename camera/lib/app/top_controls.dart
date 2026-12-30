@@ -32,7 +32,7 @@ class TopControls extends StatelessWidget {
     required List<T> values,
     required String Function(T) label,
     required Future<void> Function(T) onSelected,
-  }) => AppMenuField<T>.small(
+  }) => AppMenuField<T>(
     tooltip: tooltip,
     initialValue: value,
     onChanged: model.recording

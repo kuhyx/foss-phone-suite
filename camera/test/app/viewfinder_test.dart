@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,9 +15,9 @@ void main() {
 
   testWidgets('waits for the picture, then shows it undistorted', (t) async {
     await t.openCamera(device, preview: false);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     await t.deviceSays(device, const PreviewChanged(portrait));
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgress), findsNothing);
     final shown = t.getSize(viewfinder);
     expect(shown.width / shown.height, closeTo(3 / 4, 0.01));
     expect(t.widget<Texture>(find.byType(Texture)).textureId, 7);

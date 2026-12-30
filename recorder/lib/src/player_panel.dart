@@ -101,7 +101,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                 icon: const Icon(Icons.forward_10),
                 onPressed: () => _skipBy(_skip),
               ),
-              AppMenuField<double>.small(
+              AppMenuField<double>(
                 tooltip: 'Speed',
                 initialValue: state.speed,
                 items: [

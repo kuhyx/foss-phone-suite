@@ -156,7 +156,7 @@ void main() {
     testWidgets('writes only what was typed over', (tester) async {
       await edit(tester, id: 1);
       expect(find.text('Edit contact'), findsOneWidget);
-      expect(find.text('Save to'), findsNothing);
+      expect(find.text('Account'), findsNothing);
       await type(tester, 'Last name', 'Kowalska');
       await tester.tapTip('Save');
       final op = android.ops.single;

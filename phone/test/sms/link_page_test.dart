@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/sms/relay/link_page.dart';
@@ -119,7 +120,7 @@ void main() {
     bench.relay.slow = slow.future;
     await open(tester, bench);
     await signIn(tester);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     slow.complete();
     await tester.pump();

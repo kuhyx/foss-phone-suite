@@ -61,9 +61,7 @@ class CheckList extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       leading: Icon(check.icon, size: 20, color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
       title: Text(check.title, style: TextStyle(color: color)),
-      trailing: check == current
-          ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-          : OutcomeIcon(results[check].outcome),
+      trailing: check == current ? const AppProgress.small() : OutcomeIcon(results[check].outcome),
     );
   }
 }

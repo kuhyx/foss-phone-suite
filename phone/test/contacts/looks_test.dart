@@ -76,7 +76,7 @@ void main() {
       'Set as default',
     ]);
     fits('a new contact', full, (s) => EditPage(services: s), [
-      'Save to',
+      'Account',
       'Note',
     ]);
     fits(

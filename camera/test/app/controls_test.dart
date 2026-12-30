@@ -121,10 +121,10 @@ void main() {
       await t.tap(find.byTooltip('Take photo'));
       await t.pump();
       await t.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(AppProgress), findsOneWidget);
       device.shotGate!.complete();
       await t.settle();
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(AppProgress), findsNothing);
       expect(find.byIcon(Icons.circle), findsOneWidget);
     });
 

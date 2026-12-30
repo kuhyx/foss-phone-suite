@@ -273,10 +273,7 @@ class _WriterState extends State<_Writer> {
         tooltip: 'Send',
         onPressed: _draft.isEmpty || _draft.sending ? null : _send,
         icon: _draft.sending
-            ? const SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const AppProgress.small()
             : const Icon(Icons.send),
       ),
     ],

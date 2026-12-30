@@ -48,7 +48,7 @@ class _PreviewViewState extends State<PreviewView> {
     final info = model.info;
     final geometry = model.geometry;
     if (info == null || geometry == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppProgress());
     }
     return Center(
       child: AspectRatio(
