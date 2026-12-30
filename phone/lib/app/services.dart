@@ -29,9 +29,6 @@ class Services {
   final RatingStore ratings;
   final ContactDirectory directory;
 
-  Future<void> message(BuildContext context, String number) => attempt(
-    context,
-    'write a message',
-    () => messaging.write(context, this, number),
-  );
+  Future<void> message(BuildContext context, String number) =>
+      attempt(context, 'Message', () => messaging.write(context, this, number));
 }

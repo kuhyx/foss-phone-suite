@@ -65,7 +65,7 @@ class _BlockedPageState extends State<BlockedPage> {
           horizontal: AppSpacing.xl,
           vertical: AppSpacing.sm,
         ),
-        title: const Text('Block a number'),
+        title: const Text('Block'),
         content: TextField(
           autofocus: true,
           keyboardType: TextInputType.phone,
@@ -86,7 +86,7 @@ class _BlockedPageState extends State<BlockedPage> {
       ),
     );
     if (number == null || number.trim().isEmpty || !mounted) return;
-    await _change('block the number', () => _services.blocked.block(number));
+    await _change('Block', () => _services.blocked.block(number));
   }
 
   Widget _body() {
@@ -98,15 +98,15 @@ class _BlockedPageState extends State<BlockedPage> {
             children: [
               const EmptyState(
                 icon: Icons.block,
-                title: 'Not the default phone app',
-                message: 'Android lets only that app block numbers.',
+                title: 'Default?',
+                message: '',
               ),
               FilledButton(
                 onPressed: () async {
                   await _services.android.requestDefaultDialer();
                   await _load();
                 },
-                child: const Text('Set as default'),
+                child: const Text('Default'),
               ),
             ],
           ),
@@ -116,16 +116,12 @@ class _BlockedPageState extends State<BlockedPage> {
     if (_error != null) {
       return Empty(
         icon: Icons.error_outline,
-        title: 'The list could not be read',
-        message: '$_error Go back and try again.',
+        title: 'Unreadable',
+        message: '$_error',
       );
     }
     if (_numbers.isEmpty) {
-      return const Empty(
-        icon: Icons.block,
-        title: 'Nothing blocked',
-        message: 'Add a number with +.',
-      );
+      return const Empty(icon: Icons.block, title: 'Empty', message: '');
     }
     return ListView(
       // Room for the last row above the + button.
@@ -137,12 +133,10 @@ class _BlockedPageState extends State<BlockedPage> {
           ListTile(
             title: Text(value),
             trailing: IconButton(
-              tooltip: 'Unblock $value',
+              tooltip: 'Unblock: $value',
               icon: const Icon(Icons.delete),
-              onPressed: () => _change(
-                'unblock the number',
-                () => _services.blocked.unblock(key),
-              ),
+              onPressed: () =>
+                  _change('Unblock', () => _services.blocked.unblock(key)),
             ),
           ),
       ],
@@ -151,11 +145,11 @@ class _BlockedPageState extends State<BlockedPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Blocked numbers')),
+    appBar: AppBar(title: const Text('Blocked')),
     floatingActionButton: _allowed != true
         ? null
         : FloatingActionButton(
-            tooltip: 'Block a number',
+            tooltip: 'Block',
             onPressed: _add,
             child: const Icon(Icons.add),
           ),

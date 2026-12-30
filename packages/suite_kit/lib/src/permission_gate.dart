@@ -73,9 +73,9 @@ class _PermissionGateState extends State<PermissionGate> {
               const SizedBox(height: AppSpacing.md),
               Text(widget.reason, textAlign: TextAlign.center),
               const SizedBox(height: AppSpacing.md),
-              FilledButton(onPressed: _ask, child: const Text('Allow access')),
+              FilledButton(onPressed: _ask, child: const Text('Allow')),
               if (_refused)
-                TextButton(onPressed: widget.system.openAppSettings, child: const Text('Open app settings')),
+                TextButton(onPressed: widget.system.openAppSettings, child: const Text('Settings')),
             ],
           ),
         ),

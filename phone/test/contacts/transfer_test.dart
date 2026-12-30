@@ -46,12 +46,12 @@ void main() {
     testWidgets('asks which account, then adds every contact', (tester) async {
       android.document = file;
       await go(tester);
-      expect(find.text('Save to'), findsOneWidget);
-      expect(find.text('This phone'), findsOneWidget);
+      expect(find.text('Account'), findsOneWidget);
+      expect(find.text('Phone'), findsOneWidget);
       await tester.tapText('me@example.com');
       expect(android.batches, hasLength(2));
       expect(android.ops.first.values['account_type'], 'com.google');
-      expect(find.text('Imported 2 contact(s).'), findsOneWidget);
+      expect(find.text('Imported: 2'), findsOneWidget);
     });
 
     testWidgets('does not ask when there is only the phone', (tester) async {
@@ -74,26 +74,20 @@ void main() {
     testWidgets('takes a file handed over by another app', (tester) async {
       android.files['content://mail/1'] = file;
       await go(tester, uri: 'content://mail/1');
-      await tester.tapText('This phone');
+      await tester.tapText('Phone');
       expect(android.log, isNot(contains('openDocument')));
       expect(android.batches, hasLength(2));
     });
 
     testWidgets('says so when that file is gone', (tester) async {
       await go(tester, uri: 'content://mail/1');
-      expect(
-        find.text('That file is no longer there. Open it again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Missing'), findsOneWidget);
     });
 
     testWidgets('says so when the file holds no contacts', (tester) async {
       android.document = utf8.encode('hello');
       await go(tester);
-      expect(
-        find.text('No contacts in that file. Pick a .vcf file.'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ .vcf'), findsOneWidget);
     });
 
     testWidgets('says so when saving fails', (tester) async {
@@ -101,12 +95,9 @@ void main() {
         ..document = file
         ..failing.add('batch');
       await go(tester);
-      await tester.tapText('This phone');
-      expect(
-        find.text('Could not import the file. batch failed'),
-        findsOneWidget,
-      );
-      expect(find.text('Imported 2 contact(s).'), findsNothing);
+      await tester.tapText('Phone');
+      expect(find.text('✕ Import: batch failed'), findsOneWidget);
+      expect(find.text('Imported: 2'), findsNothing);
     });
 
     testWidgets('one refused card does not stop the others', (tester) async {
@@ -115,13 +106,7 @@ void main() {
         ..granted.addAll([readContacts, writeContacts]);
       await go(tester);
       expect(android.ops.map((op) => op.values['data2']), contains('Ola'));
-      expect(
-        find.text(
-          'Added 1 of 2 contacts, Android refused the rest. '
-          'Importing again would add the same ones twice.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Added: 1/2 ⚠ ↻ ×2'), findsOneWidget);
     });
 
     testWidgets('needs the permission', (tester) async {
@@ -152,19 +137,19 @@ void main() {
     testWidgets('writes every contact into one file', (tester) async {
       await go(tester);
       expect(android.saved, file);
-      expect(find.text('Contacts exported.'), findsOneWidget);
+      expect(find.text('Exported'), findsOneWidget);
     });
 
     testWidgets('claims nothing when no place was picked', (tester) async {
       android.savesDocument = false;
       await go(tester);
-      expect(find.text('Contacts exported.'), findsNothing);
+      expect(find.text('Exported'), findsNothing);
     });
 
     testWidgets('says so when there is nothing to export', (tester) async {
       android.tables.clear();
       await go(tester);
-      expect(find.text('There are no contacts to export.'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
       expect(android.log, isNot(contains('saveDocument contacts.vcf')));
     });
 
@@ -173,7 +158,7 @@ void main() {
     ) async {
       android.granted.clear();
       await go(tester);
-      expect(find.text('There are no contacts to export.'), findsNothing);
+      expect(find.text('Empty'), findsNothing);
       await tester.tapText('Continue');
       expect(android.saved, file);
     });
@@ -183,37 +168,28 @@ void main() {
     ) async {
       android.granted.clear();
       await go(tester);
-      await tester.tapText('Not now');
+      await tester.tapText('Later');
       expect(android.saved, isNull);
-      expect(find.text('There are no contacts to export.'), findsNothing);
+      expect(find.text('Empty'), findsNothing);
     });
 
     testWidgets('says so when the contacts cannot be read', (tester) async {
       android.failing.add('query');
       await go(tester);
-      expect(
-        find.text('Could not export the contacts. query failed'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Export: query failed'), findsOneWidget);
     });
 
     testWidgets('says so when Android gives no file', (tester) async {
       android.files.clear();
       await go(tester);
-      expect(
-        find.text('Android gave no contacts file. Try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ .vcf'), findsOneWidget);
       expect(android.saved, isNull);
     });
 
     testWidgets('says so when the file cannot be written', (tester) async {
       android.failing.add('saveDocument');
       await go(tester);
-      expect(
-        find.text('Could not export the contacts. saveDocument failed'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Export: saveDocument failed'), findsOneWidget);
     });
   });
 }

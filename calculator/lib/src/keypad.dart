@@ -19,7 +19,8 @@ class CalcKey {
 }
 
 CalcKey _digit(String digit) => CalcKey._types(digit, _Look.digit);
-CalcKey _operator(String symbol, String spoken) => CalcKey._types(symbol, _Look.operator, spoken: spoken);
+CalcKey _operator(String symbol, {required String spoken}) =>
+    CalcKey._types(symbol, _Look.operator, spoken: spoken);
 CalcKey _function(String label, {String? text, String? spoken}) =>
     CalcKey._types(label, _Look.function, text: text ?? '$label(', spoken: spoken);
 
@@ -27,12 +28,12 @@ final List<List<CalcKey>> _basic = [
   [
     CalcKey._('AC', _Look.action, (c) => c.clear(), spoken: 'All clear'),
     CalcKey._('( )', _Look.operator, (c) => c.typeBracket(), spoken: 'Bracket'),
-    _operator('%', 'Percent'),
-    _operator('÷', 'Divided by'),
+    _operator('%', spoken: 'Percent'),
+    _operator('÷', spoken: 'Divided by'),
   ],
-  [_digit('7'), _digit('8'), _digit('9'), _operator('×', 'Times')],
-  [_digit('4'), _digit('5'), _digit('6'), _operator('−', 'Minus')],
-  [_digit('1'), _digit('2'), _digit('3'), _operator('+', 'Plus')],
+  [_digit('7'), _digit('8'), _digit('9'), _operator('×', spoken: 'Times')],
+  [_digit('4'), _digit('5'), _digit('6'), _operator('−', spoken: 'Minus')],
+  [_digit('1'), _digit('2'), _digit('3'), _operator('+', spoken: 'Plus')],
   [
     _digit('0'),
     CalcKey._types('.', _Look.digit, spoken: 'Point'),

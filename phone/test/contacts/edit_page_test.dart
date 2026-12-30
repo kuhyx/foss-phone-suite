@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/contacts/contact.dart';
@@ -8,6 +9,11 @@ import 'package:suite_phone/contacts/edit_page.dart';
 import '../support/fake_android.dart';
 import '../support/pump.dart';
 import '../support/sample.dart';
+
+final Finder _phoneAccount = find.descendant(
+  of: find.byWidgetPredicate((widget) => widget is AppMenuField),
+  matching: find.text('Phone'),
+);
 
 void main() {
   late FakeAndroid android;
@@ -49,16 +55,16 @@ void main() {
       tester,
     ) async {
       await edit(tester);
-      await type(tester, 'First name', ' Jan ');
-      await type(tester, 'Middle name', 'M');
-      await type(tester, 'Last name', 'Kos');
+      await type(tester, 'Given', ' Jan ');
+      await type(tester, 'Middle', 'M');
+      await type(tester, 'Surname', 'Kos');
       await type(tester, 'Company', 'ACME');
       await type(tester, 'Phone', '600');
       await tester.tapText('Add email');
       await type(tester, 'Email', 'j@example.com');
       await tester.tapText('Add address');
       await type(tester, 'Address', 'Main 1');
-      await type(tester, 'Birthday (YYYY-MM-DD)', '1990-05-31');
+      await type(tester, 'Birthday', '1990-05-31');
       await type(tester, 'Note', 'Hi');
       await tester.tapTip('Save');
       expect(find.byType(EditPage), findsNothing);
@@ -80,7 +86,7 @@ void main() {
     testWidgets('goes to the account the user picks', (tester) async {
       await edit(tester, number: '600');
       await tester.tapText('me@example.com');
-      await tester.tapOn(find.text('This phone').last);
+      await tester.tapOn(_phoneAccount.last);
       await tester.tapTip('Save');
       expect(android.ops.first.values['account_type'], isNull);
       expect(android.ops.last.values['data1'], '600');
@@ -89,7 +95,7 @@ void main() {
     testWidgets('can always go to the phone itself', (tester) async {
       android.failing.add('query');
       await edit(tester, number: '600');
-      expect(find.text('This phone'), findsOneWidget);
+      expect(_phoneAccount, findsOneWidget);
       android.failing.clear();
       await tester.tapTip('Save');
       expect(android.ops.first.values['account_type'], isNull);
@@ -98,7 +104,7 @@ void main() {
     testWidgets('needs something to save', (tester) async {
       await edit(tester);
       await tester.tapTip('Save');
-      expect(find.text('Type a name or a number first.'), findsOneWidget);
+      expect(find.text('✕ Empty'), findsOneWidget);
       expect(android.batches, isEmpty);
     });
 
@@ -107,12 +113,9 @@ void main() {
         ..granted.clear()
         ..grantsRequests = false;
       await edit(tester);
-      await type(tester, 'First name', 'Jan');
+      await type(tester, 'Given', 'Jan');
       await tester.tapTip('Save');
-      expect(
-        find.text('To save, Phone needs access to your contacts.'),
-        findsOneWidget,
-      );
+      expect(find.text('Contacts'), findsOneWidget);
       await tester.tapText('Continue');
       expect(find.text('Jan'), findsOneWidget);
       android.grantsRequests = true;
@@ -125,12 +128,9 @@ void main() {
     testWidgets('is not lost when saving fails', (tester) async {
       android.failing.add('batch');
       await edit(tester);
-      await type(tester, 'First name', 'Jan');
+      await type(tester, 'Given', 'Jan');
       await tester.tapTip('Save');
-      expect(
-        find.text('Could not save the contact. batch failed'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Save: batch failed'), findsOneWidget);
       expect(find.text('Jan'), findsOneWidget);
       android.failing.clear();
       await tester.tapTip('Save');
@@ -155,9 +155,9 @@ void main() {
   group('editing', () {
     testWidgets('writes only what was typed over', (tester) async {
       await edit(tester, id: 1);
-      expect(find.text('Edit contact'), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
       expect(find.text('Account'), findsNothing);
-      await type(tester, 'Last name', 'Kowalska');
+      await type(tester, 'Surname', 'Kowalska');
       await tester.tapTip('Save');
       final op = android.ops.single;
       expect(op.uri, '$dataUri/100');
@@ -208,7 +208,7 @@ void main() {
       await type(tester, 'Note', 'New');
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('Discard changes?'), findsOneWidget);
+      expect(find.text('Discard?'), findsOneWidget);
       await tester.tapText('Cancel');
       expect(find.text('New'), findsOneWidget);
       await tester.pageBack();
@@ -220,15 +220,15 @@ void main() {
   });
 
   group('the birthday', () {
-    const label = 'Birthday (YYYY-MM-DD)';
+    const label = 'Birthday';
 
     testWidgets('is picked from a calendar', (tester) async {
       await edit(tester, id: 1);
-      await tester.tapTip('Pick a date');
+      await tester.tapTip('Calendar');
       expect(find.text('May 1990'), findsOneWidget);
       await tester.tapText('Cancel');
       expect(find.text('1990-05-31'), findsOneWidget);
-      await tester.tapTip('Pick a date');
+      await tester.tapTip('Calendar');
       await tester.tapText('7');
       await tester.tapText('OK');
       await tester.tapTip('Save');
@@ -239,7 +239,7 @@ void main() {
       await edit(tester, id: 1);
       for (final day in ['1604-05-31', '2999-01-01', '--05-31']) {
         await type(tester, label, day);
-        await tester.tapTip('Pick a date');
+        await tester.tapTip('Calendar');
         expect(find.text('OK'), findsOneWidget, reason: day);
         await tester.tapText('Cancel');
         expect(find.text(day), findsOneWidget);
@@ -253,10 +253,10 @@ void main() {
 
     testWidgets('is picked and saved', (tester) async {
       await edit(tester, number: '600');
-      await tester.tapText('Choose photo'); // Backed out of the picker.
+      await tester.tapText('Photo'); // Backed out of the picker.
       expect(photo(tester), isNull);
       android.image = pixel;
-      await tester.tapText('Choose photo');
+      await tester.tapText('Photo');
       expect(photo(tester), isNotNull);
       await tester.tapTip('Save');
       expect(android.ops.last.values['data15'], pixel);
@@ -264,7 +264,7 @@ void main() {
 
     testWidgets('is removed', (tester) async {
       await edit(tester, id: 1);
-      await tester.tapText('Remove photo');
+      await tester.tapText('Remove');
       expect(photo(tester), isNull);
       await tester.tapTip('Save');
       expect(android.ops.single.uri, '$dataUri/108');
@@ -275,17 +275,14 @@ void main() {
       android.tables[dataUri]!.last['raw_contact_id'] = 11;
       await edit(tester, id: 1);
       expect(photo(tester), isNotNull);
-      expect(find.text('Remove photo'), findsNothing);
+      expect(find.text('Remove'), findsNothing);
     });
 
     testWidgets('says so when the picture cannot be opened', (tester) async {
       android.failing.add('pickImage');
       await edit(tester, id: 1);
-      await tester.tapText('Choose photo');
-      expect(
-        find.text('Could not open the picture. pickImage failed'),
-        findsOneWidget,
-      );
+      await tester.tapText('Photo');
+      expect(find.text('✕ Picture: pickImage failed'), findsOneWidget);
     });
   });
 

@@ -10,14 +10,14 @@ String outcome(List<Copy> copies) => outcomeOf(
 void main() {
   test('a failure says why when Android tells', () {
     String of(int error) => outcome([Copy('a', '1', .failed, error: error)]);
-    expect(of(0), 'Not sent');
-    expect(of(1), 'Not sent');
-    expect(of(2), 'Not sent: the phone is in airplane mode');
-    expect(of(4), 'Not sent: no network');
-    expect(of(5), 'Not sent: too many messages at once');
-    expect(of(6), 'Not sent: the SIM allows only some numbers');
-    expect(of(7), 'Not sent: this number is not allowed');
-    expect(of(8), 'Not sent: this number is not allowed');
+    expect(of(0), 'Unsent');
+    expect(of(1), 'Unsent');
+    expect(of(2), 'Unsent: ✈');
+    expect(of(4), 'Unsent: Offline');
+    expect(of(5), 'Unsent: Throttled');
+    expect(of(6), 'Unsent: SIM-restricted');
+    expect(of(7), 'Unsent: Forbidden');
+    expect(of(8), 'Unsent: Forbidden');
   });
 
   test('when only some did not get it, they are named', () {
@@ -25,7 +25,7 @@ void main() {
     expect(outcome([fine]), 'Delivered');
     expect(
       outcome([fine, const Copy('b', '2', .failed, error: 4)]),
-      'Not sent to Person 2: no network',
+      'Unsent → Person 2: Offline',
     );
     expect(
       outcome([
@@ -33,7 +33,7 @@ void main() {
         const Copy('b', '2', .undelivered),
         const Copy('c', '3', .undelivered),
       ]),
-      'Not delivered to Person 2, Person 3',
+      'Undelivered → Person 2, Person 3',
     );
     expect(outcome([fine, const Copy('b', '2', .sending)]), 'Sending…');
   });

@@ -39,10 +39,10 @@ void main() {
     testWidgets('leads to the settings after a refusal', (tester) async {
       android.grantsRequests = false;
       await show(tester);
-      expect(find.text('Open settings'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
       await tester.tapText('Allow');
-      expect(find.textContaining('allow it in the app settings'), findsOne);
-      await tester.tapText('Open settings');
+      expect(find.text('Settings'), findsOne);
+      await tester.tapText('Settings');
       expect(android.log.last, 'openAppSettings');
       android.granted.add('p');
       await tester.leaveAndReturn();
@@ -94,7 +94,7 @@ void main() {
       tester,
     ) async {
       await run(tester);
-      await tester.tapText('Not now');
+      await tester.tapText('Later');
       await tester.tapText('go');
       await tester.tapOutside();
       expect(answers, [false, false]);

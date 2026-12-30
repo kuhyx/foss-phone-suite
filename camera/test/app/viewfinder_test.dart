@@ -158,7 +158,7 @@ void main() {
       await t.openCamera(device);
       await t.deviceSays(device, const QrSeen('geo:52.2,21.0'));
       await t.pressText('Open');
-      expect(find.text('No app can open this.'), findsOneWidget);
+      expect(find.text('✕ Unopenable'), findsOneWidget);
     });
 
     testWidgets('plain text can be copied and dismissed', (t) async {
@@ -187,7 +187,7 @@ void main() {
     testWidgets('a refused camera explains and can be allowed', (t) async {
       device.allowed.clear();
       await t.openCamera(device, preview: false);
-      expect(find.text('No camera access'), findsOneWidget);
+      expect(find.text('Camera'), findsOneWidget);
       await t.pressText('Allow');
       expect(device.calls, contains('appSettings'));
 
@@ -200,14 +200,14 @@ void main() {
         ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pump();
       await t.deviceSays(device, const PreviewChanged(portrait));
-      expect(find.text('No camera access'), findsNothing);
+      expect(find.text('Camera'), findsNothing);
       expect(viewfinder, findsOneWidget);
     });
 
     testWidgets('a camera that will not start can be retried', (t) async {
       device.bindError = StateError('busy');
       await t.openCamera(device);
-      expect(find.textContaining('could not start'), findsOneWidget);
+      expect(find.textContaining('busy'), findsOneWidget);
       device.bindError = null;
       await t.pressText('Retry');
       expect(viewfinder, findsOneWidget);
@@ -216,7 +216,7 @@ void main() {
     testWidgets('a phone without a camera says so', (t) async {
       device.bindError = const NoCameraException();
       await t.openCamera(device);
-      expect(find.text('No camera found on this device.'), findsOneWidget);
+      expect(find.text('Missing'), findsOneWidget);
     });
 
     testWidgets('another app using the camera is named as the cause', (
@@ -224,7 +224,7 @@ void main() {
     ) async {
       await t.openCamera(device);
       await t.deviceSays(device, const CameraStateChanged(CameraProblem.inUse));
-      expect(find.text('The camera is in use by another app.'), findsOneWidget);
+      expect(find.text('Busy'), findsOneWidget);
       await t.deviceSays(device, const CameraStateChanged(null));
       expect(viewfinder, findsOneWidget);
     });

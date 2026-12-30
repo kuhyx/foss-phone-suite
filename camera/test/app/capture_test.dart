@@ -19,8 +19,8 @@ void main() {
     testWidgets('the shot is returned only after "Use"', (t) async {
       await t.openCamera(device);
       // Shots taken for others are not mixed with one's own.
-      expect(find.byTooltip('Last shot'), findsNothing);
-      await t.pressTip('Take photo');
+      expect(find.byTooltip('Gallery'), findsNothing);
+      await t.pressTip('Shoot');
       expect(device.calls.last, 'keys false');
       expect(viewfinder, findsNothing);
       expect(find.byType(Image), findsOneWidget);
@@ -30,7 +30,7 @@ void main() {
 
     testWidgets('"Retake" throws the shot away and goes on', (t) async {
       await t.openCamera(device);
-      await t.pressTip('Take photo');
+      await t.pressTip('Shoot');
       await t.pressText('Retake');
       expect(device.calls, contains(startsWith('discard content://IMG_')));
       expect(device.calls.last, 'keys true');
@@ -41,7 +41,7 @@ void main() {
       await t.openCamera(device);
       await t.pressTip('Cancel');
       expect(device.calls.last, 'finish null');
-      await t.pressTip('Take photo');
+      await t.pressTip('Shoot');
       await t.pressText('Cancel');
       expect(device.calls.sublist(device.calls.length - 2), [
         startsWith('discard'),
@@ -52,22 +52,22 @@ void main() {
     testWidgets('opening the camera meanwhile starts afresh', (t) async {
       device.media = [clip];
       await t.openCamera(device);
-      await t.pressTip('Take photo');
+      await t.pressTip('Shoot');
       await t.deviceSays(device, const Relaunched(LaunchKind.normal));
       await t.settle();
       // Nobody waits for that shot any more.
       expect(device.calls, contains(startsWith('discard content://IMG_')));
       expect(find.text('Use'), findsNothing);
       expect(viewfinder, findsOneWidget);
-      expect(find.byTooltip('Last shot'), findsOneWidget);
+      expect(find.byTooltip('Gallery'), findsOneWidget);
       expect(device.binds.last.scanQr, isTrue);
     });
 
     testWidgets('a photo that cannot be shown says so', (t) async {
       device.unreadable = true;
       await t.openCamera(device);
-      await t.pressTip('Take photo');
-      expect(find.text('Cannot show this file'), findsOneWidget);
+      await t.pressTip('Shoot');
+      expect(find.text('Unshowable'), findsOneWidget);
     });
   });
 
@@ -78,8 +78,8 @@ void main() {
       ..launch = LaunchKind.videoCapture
       ..allowed.add(AppPermission.microphone);
     await t.openCamera(device);
-    await t.pressTip('Start recording');
-    await t.pressTip('Stop recording');
+    await t.pressTip('Record');
+    await t.pressTip('Stop');
     await t.deviceSays(
       device,
       const RecordingFinished(
@@ -108,9 +108,9 @@ void main() {
 
     testWidgets('only shots of this session can be seen', (t) async {
       await t.openCamera(device);
-      expect(find.byTooltip('Last shot'), findsNothing);
-      await t.pressTip('Take photo');
-      await t.pressTip('Last shot');
+      expect(find.byTooltip('Gallery'), findsNothing);
+      await t.pressTip('Shoot');
+      await t.pressTip('Gallery');
       expect(find.text('1 of 1'), findsOneWidget);
       expect(find.byTooltip('Share'), findsNothing);
       expect(find.byTooltip('Delete'), findsOneWidget);

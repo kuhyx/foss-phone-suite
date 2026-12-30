@@ -34,7 +34,7 @@ class Draft extends ChangeNotifier {
       await action();
       return true;
     } on PlatformException catch (e) {
-      problem = 'Could not $what. ${e.message ?? 'Try again.'}';
+      problem = '✕ $what: ${e.message ?? 'Retry'}';
       _problemCode = e.code;
       notifyListeners();
       return false;
@@ -53,7 +53,7 @@ class Draft extends ChangeNotifier {
     sending = true;
     forgetProblem();
     try {
-      if (!await attempt('send the message', action)) return false;
+      if (!await attempt('Send', action)) return false;
       clear();
       return true;
     } finally {

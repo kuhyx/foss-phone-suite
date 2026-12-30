@@ -54,12 +54,7 @@ class _ContactsNoteState extends State<ContactsNote> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              error == null
-                  ? 'To find people by name, Phone needs access to your '
-                        'contacts. You can still type a number.'
-                  : 'Contacts could not be read. $error',
-            ),
+            Text(error == null ? 'Contacts' : 'Unreadable: $error'),
             OverflowBar(
               alignment: MainAxisAlignment.end,
               spacing: AppSpacing.sm,
@@ -68,11 +63,11 @@ class _ContactsNoteState extends State<ContactsNote> {
                 if (_refused)
                   TextButton(
                     onPressed: _services.android.openAppSettings,
-                    child: const Text('Open settings'),
+                    child: const Text('Settings'),
                   ),
                 FilledButton(
                   onPressed: error == null ? _ask : directory.reload,
-                  child: Text(error == null ? 'Allow' : 'Try again'),
+                  child: Text(error == null ? 'Allow' : 'Retry'),
                 ),
               ],
             ),

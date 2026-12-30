@@ -4,6 +4,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/attempt.dart';
+import 'package:suite_phone/app/consent.dart';
 import 'package:suite_phone/sms/relay/relay_android.dart';
 import 'package:suite_phone/sms/sms.dart';
 import 'package:suite_phone/sms/sms_access.dart';
@@ -69,7 +70,7 @@ class _LinkPageState extends State<LinkPage> {
         await _access.check();
       }
     } on PlatformException catch (e) {
-      problem = e.message ?? 'Try again.';
+      problem = e.message ?? 'Retry';
     }
     if (mine != _try) return;
     setState(() {
@@ -82,50 +83,39 @@ class _LinkPageState extends State<LinkPage> {
   Future<void> _unlink() async {
     final sure = await confirmDestructive(
       context,
-      title: 'Unlink Google Messages?',
-      message:
-          'Phone then forgets the Google login and sends no RCS chats until '
-          'you link it again.',
+      title: 'Unlink?',
+      message: '✕ RCS',
       confirmLabel: 'Unlink',
     );
     if (!sure || !mounted) return;
-    await attempt(context, 'tell Google Messages', _relay.unpair);
+    await attempt(context, 'Unlink', _relay.unpair);
     await _access.check();
   }
 
   List<Widget> _linked() => [
-    if (_access.isDefault)
-      ..._choose('Phone is linked, but')
-    else
-      const Text(
-        'Phone is linked. Google Messages sends what you write here, as an '
-        'RCS chat where the other side has it, and tells you about new '
-        'messages.',
-      ),
+    if (_access.isDefault) ...[_linkedNote(), ..._choose()] else _linkedNote(),
     OutlinedButton(onPressed: _unlink, child: const Text('Unlink')),
   ];
 
+  Widget _linkedNote() => const Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    spacing: AppSpacing.sm,
+    children: [Icon(Icons.link), Text('Linked')],
+  );
+
   /// Google Messages answers nobody while another app has its place.
-  List<Widget> _choose(String start) => [
-    Text(
-      '$start Google Messages sends only while it is the default SMS app. '
-      'Phone still shows all messages then.',
-    ),
-    FilledButton(
-      onPressed: () =>
-          attempt(context, 'open the default apps', _relay.openDefaultApps),
-      child: const Text('Choose the SMS app'),
+  List<Widget> _choose() => [
+    const Text('Google Messages', textAlign: TextAlign.center),
+    FilledButton.icon(
+      onPressed: () => attempt(context, 'Default', _relay.openDefaultApps),
+      icon: const Icon(Icons.sms),
+      label: const Text('Default'),
     ),
   ];
 
   List<Widget> _unlinked() => [
-    const Text(
-      'Only Google Messages can send RCS chats on Android. It sends them for '
-      'Phone as well once the two are linked. They talk over a server of '
-      'Google, encrypted, so that needs the internet.',
-    ),
     if (_access.isDefault)
-      ..._choose('First choose it as the SMS app:')
+      ..._choose()
     else if (_emoji case final emoji?)
       ..._confirm(emoji)
     else if (_busy)
@@ -135,34 +125,36 @@ class _LinkPageState extends State<LinkPage> {
   ];
 
   List<Widget> _signIn() => [
-    const Text(
-      'To link them, sign in with the Google account that Google Messages '
-      'uses.',
-    ),
-    const Text(
-      'Phone then keeps a login to your whole Google account, not only to '
-      'your messages. It stays on this phone, in no backup, until you unlink.',
-    ),
-    const Text(
-      'Google does not offer this to other apps. It may stop working at any '
-      'time.',
+    const Text(linkConsent),
+    const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppSpacing.sm,
+      children: [Icon(Icons.warning_amber), Text('Unofficial')],
     ),
     if (_problem case final problem?)
       Text(
-        'Could not link. $problem',
+        '✕ $problem',
         style: TextStyle(color: Theme.of(context).colorScheme.error),
       ),
-    FilledButton(onPressed: _link, child: const Text('Sign in to Google')),
+    FilledButton.icon(
+      onPressed: _link,
+      icon: const Icon(Icons.login),
+      label: const Text('Google'),
+    ),
   ];
 
   List<Widget> _confirm(String emoji) => [
-    const Text('Tap this emoji in Google Messages now. Then come back.'),
+    const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppSpacing.sm,
+      children: [Icon(Icons.touch_app), Text('Tap')],
+    ),
     Center(child: Text(emoji, style: const TextStyle(fontSize: 96))),
     const LinearProgressIndicator(),
-    FilledButton(
-      onPressed: () =>
-          attempt(context, 'open Google Messages', _relay.openGoogleMessages),
-      child: const Text('Open Google Messages'),
+    FilledButton.icon(
+      onPressed: () => attempt(context, 'Open', _relay.openGoogleMessages),
+      icon: const Icon(Icons.open_in_new),
+      label: const Text('Google Messages'),
     ),
     OutlinedButton(
       onPressed: () => setState(_stop),
@@ -172,7 +164,7 @@ class _LinkPageState extends State<LinkPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('RCS chats')),
+    appBar: AppBar(title: const Text('RCS')),
     body: ListenableBuilder(
       listenable: _access,
       builder: (context, _) => SafeArea(

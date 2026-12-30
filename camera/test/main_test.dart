@@ -21,6 +21,6 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(asked, contains('request {permission: camera}'));
-    expect(find.text('No camera access'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
   });
 }

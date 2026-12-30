@@ -26,7 +26,7 @@ class BrowserSource {
       _find = ((roots) => _topFiles(roots, SortBy.date));
 
   new largest(this.roots)
-    : title = 'Largest files',
+    : title = 'Largest',
       root = null,
       order = SortBy.size,
       _find = ((roots) => _topFiles(roots, SortBy.size));

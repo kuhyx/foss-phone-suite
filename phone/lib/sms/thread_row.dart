@@ -144,7 +144,7 @@ class ReadFailure extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       EmptyState(icon: Icons.error_outline, title: title, message: reason),
-      FilledButton(onPressed: onRetry, child: const Text('Try again')),
+      FilledButton(onPressed: onRetry, child: const Text('Retry')),
     ],
   );
 }

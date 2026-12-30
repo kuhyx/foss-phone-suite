@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 enum Check {
   battery('Battery', Icons.battery_std),
   storage('Storage', Icons.sd_storage),
-  accelerometer('Motion sensor', Icons.screen_rotation),
+  accelerometer('Motion', Icons.screen_rotation),
   gyroscope('Gyroscope', Icons.threesixty),
   compass('Compass', Icons.explore_outlined),
   barometer('Barometer', Icons.speed),
@@ -15,27 +15,19 @@ enum Check {
   bluetooth('Bluetooth', Icons.bluetooth),
   nfc('NFC', Icons.nfc),
   gps('GPS', Icons.satellite_alt),
-  mobile('Mobile network', Icons.signal_cellular_alt),
-  touch('Touch screen', Icons.touch_app, 'Paint the whole screen with a finger.'),
-  fingers('Several fingers', Icons.back_hand_outlined, 'Put five fingers on the screen at once.'),
-  display('Display', Icons.palette_outlined, 'The screen fills with one colour. Tap for the next.'),
-  buttons(
-    'Buttons',
-    Icons.power_settings_new,
-    'Press each button once. Unlock the phone after the last one.',
-  ),
-  earpiece('Earpiece', Icons.hearing, 'Hold the phone to your ear as in a call and count the beeps.'),
-  microphone('Microphones', Icons.mic, 'Say something for three seconds. The phone plays it back.'),
-  light(
-    'Light and proximity',
-    Icons.light_mode_outlined,
-    'In a lit room, lay a hand over the top of the screen, then take it away.',
-  ),
-  flash('Flash', Icons.flashlight_on, 'Look at the back of the phone and count the flashes.'),
-  rearCamera('Rear camera', Icons.photo_camera_back, 'Point it at something with fine detail.'),
-  frontCamera('Front camera', Icons.photo_camera_front, 'Look into it.'),
-  fingerprint('Fingerprint sensor', Icons.fingerprint, 'Touch the sensor with a finger the phone knows.'),
-  charging('Charging port', Icons.power, 'Plug in a charger.');
+  mobile('Mobile', Icons.signal_cellular_alt),
+  touch('Touch', Icons.touch_app, 'Paint'),
+  fingers('Fingers', Icons.back_hand_outlined, '✋ × 5'),
+  display('Display', Icons.palette_outlined, 'Tap'),
+  buttons('Buttons', Icons.power_settings_new, 'Press → 🔓'),
+  earpiece('Earpiece', Icons.hearing, '👂 Count'),
+  microphone('Microphones', Icons.mic, 'Speak → 🔊'),
+  light('Proximity', Icons.light_mode_outlined, '💡 ✋ Cover ⬆'),
+  flash('Flash', Icons.flashlight_on, '🔄 Count'),
+  rearCamera('Camera', Icons.photo_camera_back, '🔍 Aim'),
+  frontCamera('Selfie', Icons.photo_camera_front, 'Look'),
+  fingerprint('Fingerprint', Icons.fingerprint, 'Touch'),
+  charging('Charging', Icons.power, '🔌 Plug');
 
   new(this.title, this.icon, [this.hint]);
 
@@ -55,7 +47,7 @@ enum Outcome {
   untested('Untested', Icons.radio_button_unchecked),
   passed('Passed', Icons.check_circle),
   failed('Failed', Icons.error),
-  absent('Not there', Icons.remove_circle_outline);
+  absent('Absent', Icons.remove_circle_outline);
 
   new(this.label, this.icon);
 
@@ -70,7 +62,7 @@ class Result {
   const new passed([this.note = '']) : outcome = Outcome.passed;
   const new failed([this.note = '']) : outcome = Outcome.failed;
   const new untested([this.note = '']) : outcome = Outcome.untested;
-  const new absent() : outcome = Outcome.absent, note = 'This phone has none';
+  const new absent() : outcome = Outcome.absent, note = 'None';
 
   /// Android refused: the part is missing or broken.
   factory refused(PlatformException error) =>

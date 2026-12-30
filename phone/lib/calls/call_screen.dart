@@ -12,13 +12,13 @@ import 'package:suite_phone/calls/call_state.dart';
 import 'package:suite_phone/contacts/avatar.dart';
 
 const Map<CallStatus, String> _status = {
-  CallStatus.ringing: 'Incoming call',
-  CallStatus.selectSim: 'Choose a SIM',
+  CallStatus.ringing: 'Incoming',
+  CallStatus.selectSim: 'SIM?',
   CallStatus.connecting: 'Calling…',
   CallStatus.dialing: 'Calling…',
-  CallStatus.active: 'In call',
-  CallStatus.holding: 'On hold',
-  CallStatus.ending: 'Call ended',
+  CallStatus.active: 'Connected',
+  CallStatus.holding: 'Held',
+  CallStatus.ending: 'Ended',
 };
 
 /// The screen of a ringing or running call.
@@ -81,12 +81,12 @@ class _CallScreenState extends State<CallScreen> {
       final sims = await _android.sims();
       if (mounted) setState(() => _sims = sims);
     } on PlatformException catch (e) {
-      if (mounted) showError(context, 'Could not list the SIMs. ${e.message}');
+      if (mounted) showError(context, '✕ SIM: ${e.message}');
     }
   }
 
   void _act(String action, [Map<String, Object?> args = const {}]) => unawaited(
-    attempt(context, 'do that', () => _android.callAction(action, args)),
+    attempt(context, 'Call', () => _android.callAction(action, args)),
   );
 
   String _name(Call call) {
@@ -94,7 +94,7 @@ class _CallScreenState extends State<CallScreen> {
     final contact = _services.directory.byNumber(call.number);
     if (contact != null) return contact.name;
     if (call.name.isNotEmpty) return call.name;
-    return call.number.isEmpty ? 'Hidden number' : call.number;
+    return call.number.isEmpty ? 'Hidden' : call.number;
   }
 
   Widget _header(Call call) {
@@ -175,9 +175,8 @@ class _CallScreenState extends State<CallScreen> {
           state: state,
           call: call,
           onAction: _act,
-          onAddCall: () => unawaited(
-            attempt(context, 'open the dial pad', _android.openDialPad),
-          ),
+          onAddCall: () =>
+              unawaited(attempt(context, 'Dialpad', _android.openDialPad)),
         );
     }
   }

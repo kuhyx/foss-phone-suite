@@ -42,7 +42,7 @@ class CheckList extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                  child: SectionHeader(index == 0 ? 'By itself' : 'With your help'),
+                  child: SectionHeader(index == 0 ? 'Automatic' : 'Manual'),
                 ),
                 for (final check in checks) _row(context, check),
               ],
@@ -108,7 +108,11 @@ Future<bool> showResults(BuildContext context, List<Check> checks, Results resul
                   ),
                 ),
               ),
-              FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Test again')),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).pop(true),
+                icon: const Icon(Icons.replay),
+                label: const Text('Retest'),
+              ),
             ],
           ),
         ),

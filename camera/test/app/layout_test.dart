@@ -48,13 +48,13 @@ void main() {
           await t.settle();
           expect(find.byType(Slider), findsOneWidget);
           await t.deviceSays(device, const QrSeen('https://example.org/long'));
-          canPress(t, find.byTooltip('Take photo'));
-          canPress(t, find.byTooltip('Last shot'));
-          canPress(t, find.byTooltip('Switch camera'));
+          canPress(t, find.byTooltip('Shoot'));
+          canPress(t, find.byTooltip('Gallery'));
+          canPress(t, find.byTooltip('Flip'));
           canPress(t, find.byTooltip('Flash: auto'));
           expect(t.getSize(viewfinder).shortestSide, greaterThan(100));
           await t.pressText('Video');
-          expect(find.byTooltip('Start recording'), findsOneWidget);
+          expect(find.byTooltip('Record'), findsOneWidget);
         });
 
         testWidgets('recording', (t) async {
@@ -62,8 +62,8 @@ void main() {
             ..launch = LaunchKind.video
             ..allowed.add(AppPermission.microphone);
           await open(t);
-          await t.pressTip('Start recording');
-          canPress(t, find.byTooltip('Stop recording'));
+          await t.pressTip('Record');
+          canPress(t, find.byTooltip('Stop'));
           canPress(t, find.byTooltip('Pause'));
           expect(find.text('0:00'), findsOneWidget);
         });
@@ -71,7 +71,7 @@ void main() {
         testWidgets('review', (t) async {
           device.launch = LaunchKind.imageCapture;
           await open(t);
-          await t.pressTip('Take photo');
+          await t.pressTip('Shoot');
           canPress(t, find.text('Use'));
           canPress(t, find.text('Retake'));
           canPress(t, find.text('Cancel'));
@@ -79,7 +79,7 @@ void main() {
 
         testWidgets('viewer', (t) async {
           await open(t);
-          await t.pressTip('Last shot');
+          await t.pressTip('Gallery');
           canPress(t, find.byTooltip('Share'));
           canPress(t, find.byTooltip('Delete'));
           await t.pressTip('Details');
@@ -109,14 +109,14 @@ void main() {
         ..media = []
         ..allowed.add(AppPermission.microphone);
       await t.openCamera(device, size: size);
-      final place = t.getCenter(find.byTooltip('Take photo'));
+      final place = t.getCenter(find.byTooltip('Shoot'));
       if (size == upright) expect(place.dx, size.width / 2);
-      await t.pressTip('Take photo');
-      expect(find.byTooltip('Last shot'), findsOneWidget);
-      expect(t.getCenter(find.byTooltip('Take photo')), place);
+      await t.pressTip('Shoot');
+      expect(find.byTooltip('Gallery'), findsOneWidget);
+      expect(t.getCenter(find.byTooltip('Shoot')), place);
       await t.pressText('Video');
-      await t.pressTip('Start recording');
-      expect(t.getCenter(find.byTooltip('Stop recording')), place);
+      await t.pressTip('Record');
+      expect(t.getCenter(find.byTooltip('Stop')), place);
     });
   }
 
@@ -125,18 +125,18 @@ void main() {
     Size button(String tip) => t.getSize(
       find.ancestor(of: find.byTooltip(tip), matching: find.byType(IconButton)),
     );
-    expect(button('Last shot'), const Size.square(48));
-    expect(button('Last shot'), button('Switch camera'));
+    expect(button('Gallery'), const Size.square(48));
+    expect(button('Gallery'), button('Flip'));
   });
 
   testWidgets('nothing hides behind the system bars', (t) async {
     const bars = EdgeInsets.only(top: 50, bottom: 48);
     await t.openCamera(device, bars: bars);
     final free = bars.deflateRect(Offset.zero & upright);
-    for (final tip in ['Flash: auto', 'Take photo', 'Last shot']) {
+    for (final tip in ['Flash: auto', 'Shoot', 'Gallery']) {
       expect(free.expandToInclude(t.getRect(find.byTooltip(tip))), free);
     }
-    await t.pressTip('Last shot');
+    await t.pressTip('Gallery');
     await t.drag(find.byType(PageView), const Offset(-300, 0));
     await t.settle();
     for (final tip in ['Share', 'Play']) {
@@ -163,7 +163,7 @@ void main() {
         SystemChrome.latestStyle?.statusBarIconBrightness,
         Brightness.light,
       );
-      await t.pressTip('Last shot');
+      await t.pressTip('Gallery');
       expect(ThemeData.estimateBrightnessForColor(background()), brightness);
     });
   }
@@ -187,20 +187,20 @@ void main() {
         ..allowed.add(AppPermission.microphone);
       await t.openCamera(device);
       await check(t);
-      await t.pressTip('Start recording');
+      await t.pressTip('Record');
       await check(t);
     });
 
     testWidgets('in the review', (t) async {
       device.launch = LaunchKind.imageCapture;
       await t.openCamera(device);
-      await t.pressTip('Take photo');
+      await t.pressTip('Shoot');
       await check(t);
     });
 
     testWidgets('in the viewer', (t) async {
       await t.openCamera(device);
-      await t.pressTip('Last shot');
+      await t.pressTip('Gallery');
       await check(t);
       await t.drag(find.byType(PageView), const Offset(-300, 0));
       await t.settle();

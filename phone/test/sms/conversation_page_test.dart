@@ -52,7 +52,7 @@ void main() {
     bench.messages.addSms(thread, 'News', date: today(200));
     await tester.storedMessagesChanged(bench);
     expect(find.text('News').hitTestable(), findsOneWidget);
-    expect(find.byTooltip('Newest messages'), findsNothing);
+    expect(find.byTooltip('Newest'), findsNothing);
   });
 
   testWidgets('news do not move what is being read', (tester) async {
@@ -69,11 +69,11 @@ void main() {
     bench.messages.addSms(thread, 'More', date: today(201));
     await tester.storedMessagesChanged(bench);
     expect(tester.getCenter(read), before);
-    expect(find.text('New message'), findsOneWidget);
-    await tester.tapTip('Newest messages');
+    expect(find.text('New'), findsOneWidget);
+    await tester.tapTip('Newest');
     expect(find.text('More').hitTestable(), findsOneWidget);
-    expect(find.text('New message'), findsNothing);
-    expect(find.byTooltip('Newest messages'), findsNothing);
+    expect(find.text('New'), findsNothing);
+    expect(find.byTooltip('Newest'), findsNothing);
   });
 
   testWidgets('a sent message is shown, wherever one was reading', (
@@ -101,7 +101,7 @@ void main() {
       expect(find.text('Message 81').hitTestable(), findsOneWidget);
       // The button to the newest one has the one size of a floating button.
       expect(tester.getSize(find.byType(FloatingActionButton)).height, 56);
-      await tester.tapTip('Newest messages');
+      await tester.tapTip('Newest');
       expect(find.text('Message 200').hitTestable(), findsOneWidget);
     });
 
@@ -129,7 +129,7 @@ void main() {
 
   testWidgets('an empty conversation says so', (tester) async {
     await tester.openConversation(Bench());
-    expect(find.text('No messages yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 
   testWidgets('messages that cannot be read are asked for again', (
@@ -141,7 +141,7 @@ void main() {
     await tester.openConversation(bench);
     expect(find.text('query failed'), findsOneWidget);
     bench.android.failing.clear();
-    await tester.tapText('Try again');
+    await tester.tapText('Retry');
     expect(find.text('Message 1'), findsOneWidget);
     // Later trouble keeps what is on the screen.
     bench.android.failing.add('query');

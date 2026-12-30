@@ -83,10 +83,7 @@ void main() {
       withAnna(isDefault: false, canRead: false);
       bench.android.failing.add('openUri');
       await launch(tester, const SmsLaunch(link: 'sms:$anna'));
-      expect(
-        find.text('Could not open the messages app. openUri failed'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Open: openUri failed'), findsOneWidget);
     });
 
     testWidgets('stays here once Android settings gave access', (tester) async {
@@ -103,10 +100,7 @@ void main() {
     testWidgets('says so when the conversation does not open', (tester) async {
       bench.sms.failing['threadFor'] = 'Restart the phone.';
       await launch(tester, const SmsLaunch(link: 'sms:$anna'));
-      expect(
-        find.text('Could not open the conversation. Restart the phone.'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Open: Restart the phone.'), findsOneWidget);
       expect(find.byType(ConversationPage), findsNothing);
     });
   });
@@ -143,10 +137,7 @@ void main() {
         tester,
         const SmsLaunch(text: 'The plan', files: ['content://a']),
       );
-      expect(
-        find.text('Could not attach a file. Share it again.'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Attach: Share it again.'), findsOneWidget);
       final page = tester.widget<NewMessagePage>(find.byType(NewMessagePage));
       expect(page.text, 'The plan');
       expect(page.files, isEmpty);

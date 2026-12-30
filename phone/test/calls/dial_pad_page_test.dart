@@ -206,7 +206,7 @@ void main() {
     await tester.tapTip('Call');
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    expect(find.text('Call with'), findsNothing);
+    expect(find.text('SIM'), findsNothing);
     expect(field(tester).text, '600');
   });
 

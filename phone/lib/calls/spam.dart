@@ -13,30 +13,20 @@ final _warning = RegExp('spam|scam|fraud|oszust|telemarket');
 
 /// Why a number counts as spam.
 final class SpamReason {
-  const new _(this.words, {this.label = 'Suspected spam'});
+  const new _(this.words, {this.label = 'Spam?'});
 
   /// What others say about the number itself.
   factory rated(Rating rating) {
-    final kind = rating.kind.isEmpty ? '' : ', mostly "${rating.kind}"';
-    return SpamReason._(
-      '${rating.bad} of ${rating.all} ratings on odebractelefon.pl are '
-      'bad$kind.',
-    );
+    final kind = rating.kind.isEmpty ? '' : ' "${rating.kind}"';
+    return SpamReason._('👎 ${rating.bad}/${rating.all}$kind');
   }
 
-  static const marked = SpamReason._('You reported this number.', label: _sure);
-  static const blocked = SpamReason._('This number is blocked.', label: _sure);
-  static const named = SpamReason._('Your network warns of this number.');
-  static const neighbours = SpamReason._(
-    'People on odebractelefon.pl warn of most numbers next to it.',
-  );
-  static const series = SpamReason._(
-    'It differs only in the last two digits from a number you reported or '
-    'blocked.',
-  );
-  static const insistent = SpamReason._(
-    'It called on several days and you never talked.',
-  );
+  static const marked = SpamReason._('Reported', label: _sure);
+  static const blocked = SpamReason._('Blocked', label: _sure);
+  static const named = SpamReason._('Network');
+  static const neighbours = SpamReason._('Neighbours');
+  static const series = SpamReason._('Series');
+  static const insistent = SpamReason._('Persistent');
 
   /// The user knows; the rest is a guess.
   static const _sure = 'Spam';

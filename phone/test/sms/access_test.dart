@@ -26,7 +26,7 @@ void main() {
       expect(find.text('See you at six'), findsNothing);
       // The role brings the permission to read with it.
       bench.android.granted.add(readSms);
-      await tester.tapText('Set as default');
+      await tester.tapText('Default');
       expect(find.text('See you at six'), findsOneWidget);
       expect(find.byType(RoleNote), findsNothing);
       expect(bench.android.log, contains(_announce));
@@ -34,7 +34,7 @@ void main() {
 
     testWidgets('they can be read without the role', (tester) async {
       await tester.openInbox(bench);
-      await tester.tapText('Only read');
+      await tester.tapText('Read');
       expect(bench.android.log, contains('requestPermissions $readSms'));
       expect(bench.sms.log, isNot(contains('requestDefault')));
       expect(find.text('See you at six'), findsOneWidget);
@@ -44,19 +44,19 @@ void main() {
     testWidgets('a refused role leads to the settings', (tester) async {
       bench.sms.acceptsRole = false;
       await tester.openInbox(bench);
-      expect(find.text('Open settings'), findsNothing);
-      await tester.tapText('Set as default');
+      expect(find.text('Settings'), findsNothing);
+      await tester.tapText('Default');
       expect(bench.android.log, isNot(contains(_announce)));
-      await tester.tapText('Open settings');
+      await tester.tapText('Settings');
       expect(bench.android.log, contains('openAppSettings'));
     });
 
     testWidgets('refused reading leads to the settings', (tester) async {
       bench.android.grantsRequests = false;
       await tester.openInbox(bench);
-      await tester.tapText('Only read');
+      await tester.tapText('Read');
       expect(find.text('See you at six'), findsNothing);
-      await tester.tapText('Open settings');
+      await tester.tapText('Settings');
       expect(bench.android.log, contains('openAppSettings'));
     });
 
@@ -73,8 +73,8 @@ void main() {
       testWidgets('both ways fit in ${look.name}', (tester) async {
         bench.sms.acceptsRole = false;
         await tester.openInbox(bench, look: look);
-        await tester.tapText('Set as default');
-        for (final way in ['Only read', 'Set as default', 'Open settings']) {
+        await tester.tapText('Default');
+        for (final way in ['Read', 'Default', 'Settings']) {
           await tester.ensureVisible(find.text(way));
           expect(find.text(way).hitTestable(), findsOneWidget);
         }
@@ -88,7 +88,7 @@ void main() {
 
     testWidgets('the note goes away with the role', (tester) async {
       await tester.openInbox(bench);
-      await tester.tapText('Set as default');
+      await tester.tapText('Default');
       expect(find.byType(RoleNote), findsNothing);
       expect(find.text('See you at six'), findsOneWidget);
     });
@@ -96,9 +96,9 @@ void main() {
     testWidgets('a refused role leads to the settings', (tester) async {
       bench.sms.acceptsRole = false;
       await tester.openInbox(bench);
-      expect(find.text('Open settings'), findsNothing);
-      await tester.tapText('Set as default');
-      await tester.tapText('Open settings');
+      expect(find.text('Settings'), findsNothing);
+      await tester.tapText('Default');
+      await tester.tapText('Settings');
       expect(bench.android.log, contains('openAppSettings'));
     });
 
@@ -110,7 +110,7 @@ void main() {
           body: RoleNote(sms: sms, onOther: () => opened++),
         ),
       );
-      await tester.tapText('Open in other app');
+      await tester.tapText('Elsewhere');
       expect(opened, 1);
     });
 
@@ -131,11 +131,7 @@ void main() {
         );
         await sms.becomeDefault();
         await tester.pumpAndSettle();
-        for (final way in [
-          'Open in other app',
-          'Open settings',
-          'Set as default',
-        ]) {
+        for (final way in ['Elsewhere', 'Settings', 'Default']) {
           await tester.ensureVisible(find.text(way));
           expect(find.text(way).hitTestable(), findsOneWidget);
         }

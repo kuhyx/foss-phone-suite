@@ -25,14 +25,14 @@ void main() {
   test('the memory gives back what it was given, and nothing stays behind', () {
     final result = testStorage(folder.path);
     expect(result.outcome, Outcome.passed);
-    expect(result.note, matches(r'^Reads back what it wrote, \d+ MB/s$'));
+    expect(result.note, matches(r'^\d+ MB/s$'));
     expect(folder.listSync(), isEmpty);
   });
 
   test('a memory that forgets fails', () {
     final result = IOOverrides.runZoned(() => testStorage(folder.path), createFile: (_) => _Forgetful());
     expect(result.outcome, Outcome.failed);
-    expect(result.note, 'Reads back something else than it wrote');
+    expect(result.note, 'Corrupt');
   });
 
   test('a memory that refuses fails with the reason', () {

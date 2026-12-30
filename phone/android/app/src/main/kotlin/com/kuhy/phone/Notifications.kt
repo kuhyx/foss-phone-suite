@@ -120,9 +120,9 @@ object Notifications {
             .setContentTitle(name(call))
             .setContentText(
                 when (status) {
-                    "ringing" -> "Incoming call"
-                    "active" -> "In call"
-                    "holding" -> "On hold"
+                    "ringing" -> "Incoming"
+                    "active" -> "Connected"
+                    "holding" -> "Held"
                     else -> "Calling…"
                 },
             )
@@ -162,7 +162,7 @@ object Notifications {
             .setOnlyAlertOnce(again)
             .setSmallIcon(R.drawable.ic_missed)
             .setCategory(Notification.CATEGORY_MISSED_CALL)
-            .setContentTitle(if (count == 1) "Missed call" else "$count missed calls")
+            .setContentTitle(if (count == 1) "Missed" else "Missed: $count")
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setContentIntent(PendingIntent.getActivity(context, 2, log, FIXED))

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/app/access.dart';
 import 'package:suite_phone/calls/call_log_page.dart';
 import 'package:suite_phone/calls/call_log_store.dart';
 import 'package:suite_phone/calls/dialer.dart';
@@ -38,7 +39,7 @@ void main() {
   ) async {
     android.sampleCalls();
     await show(tester);
-    expect(find.textContaining('needs access to the call log'), findsOneWidget);
+    expect(find.widgetWithText(PermissionGate, 'Calls'), findsOneWidget);
     expect(find.text('600'), findsNothing);
     await tester.tapText('Allow');
     expect(
@@ -51,8 +52,8 @@ void main() {
   testWidgets('says that there are no calls yet', (tester) async {
     allow();
     await show(tester);
-    expect(find.text('No calls yet'), findsOneWidget);
-    expect(find.byTooltip('Delete all'), findsNothing);
+    expect(find.text('Empty'), findsOneWidget);
+    expect(find.byTooltip('Clear'), findsNothing);
   });
 
   testWidgets('says why the log could not be read, and tries again', (
@@ -63,7 +64,7 @@ void main() {
       ..sampleCalls()
       ..failing.add('query');
     await show(tester);
-    expect(find.text('The call log could not be read'), findsOneWidget);
+    expect(find.text('Unreadable'), findsOneWidget);
     expect(find.textContaining('query failed'), findsOneWidget);
     android.failing.clear();
     await tester.leaveAndReturn();
@@ -79,7 +80,7 @@ void main() {
     expect(find.byType(AppProgress), findsOneWidget);
     answer.complete();
     await tester.pumpAndSettle();
-    expect(find.text('No calls yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 
   testWidgets('keeps the day heading in line with the rows', (tester) async {
@@ -102,9 +103,9 @@ void main() {
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('Yesterday'), findsOneWidget);
     expect(find.text('Anna Nowak (2)'), findsOneWidget);
-    expect(find.text('Hidden number'), findsOneWidget);
+    expect(find.text('Hidden'), findsOneWidget);
     expect(find.text('Pizza'), findsOneWidget); // The name in the log itself.
-    expect(find.byTooltip('Call Hidden number'), findsNothing);
+    expect(find.byTooltip('Call Hidden'), findsNothing);
     final context = tester.element(find.text('Anna Nowak (2)'));
     final missed = tester.widget<Text>(find.text('Anna Nowak (2)'));
     expect(missed.style?.color, Theme.of(context).colorScheme.error);
@@ -152,14 +153,14 @@ void main() {
     allow();
     android.sampleCalls();
     await show(tester);
-    await tester.tapTip('Delete all');
+    await tester.tapTip('Clear');
     await tester.tapText('Cancel');
     expect(android.ops, isEmpty);
-    await tester.tapTip('Delete all');
+    await tester.tapTip('Clear');
     android.tables[callsUri] = [];
     await tester.tapText('Delete');
     expect(android.ops.single.uri, callsUri);
-    expect(find.text('No calls yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 
   testWidgets('says so when it cannot be deleted', (tester) async {
@@ -168,9 +169,9 @@ void main() {
       ..sampleCalls()
       ..failing.add('batch');
     await show(tester);
-    await tester.tapTip('Delete all');
+    await tester.tapTip('Clear');
     await tester.tapText('Delete');
-    expect(find.textContaining('Could not delete the log'), findsOneWidget);
+    expect(find.textContaining('✕ Delete: '), findsOneWidget);
     expect(find.text('600'), findsOneWidget);
   });
 
@@ -178,16 +179,16 @@ void main() {
     allow();
     android.sampleCalls();
     await show(tester);
-    await tester.tapTip('Dial pad');
+    await tester.tapTip('Dialpad');
     expect(find.text('Dial'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tapText('600');
-    expect(find.text('Call history'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
     android.tables[callsUri] = [];
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('No calls yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 
   group('search', () {
@@ -233,31 +234,31 @@ void main() {
     android.sampleCalls();
     await show(tester);
     await tester.tapText('Spam');
-    expect(find.text('No spam'), findsOneWidget);
+    expect(find.text('Clean'), findsOneWidget);
     await tester.tapText('All');
     await tester.tapText('600');
-    await tester.tapText('Report spam');
-    expect(find.text('You reported this number.'), findsOneWidget);
-    expect(find.text('Report spam'), findsNothing);
+    await tester.tapText('Spam');
+    expect(find.text('Reported'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Spam'), findsNothing);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.textContaining('Spam · Outgoing'), findsOneWidget);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Spam'));
     await tester.pumpAndSettle();
     expect(find.text('600'), findsOneWidget);
-    expect(find.text('Hidden number'), findsNothing);
+    expect(find.text('Hidden'), findsNothing);
     await tester.tapText('600');
-    await tester.tapText('Not spam');
-    expect(find.text('You reported this number.'), findsNothing);
-    expect(find.text('Report spam'), findsOneWidget);
+    await tester.tapText('Trust');
+    expect(find.text('Reported'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Spam'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('No spam'), findsOneWidget);
+    expect(find.text('Clean'), findsOneWidget);
   });
 
   group('strangers', () {
-    const card = 'Warn of unknown spam callers?';
-    const ratedBadly = 'Suspected spam · Missed';
+    const card = 'Spam?';
+    const ratedBadly = 'Spam? · Missed';
 
     setUp(() {
       allow();
@@ -287,7 +288,7 @@ void main() {
       await showWithContacts(tester);
       expect(find.text(card), findsOneWidget);
       expect(fetched(), isEmpty);
-      await tester.tapText('Turn on');
+      await tester.tapText('Enable');
       expect(find.text(card), findsNothing);
       expect(fetched(), hasLength(1));
       expect(find.textContaining(ratedBadly), findsOneWidget);
@@ -301,12 +302,12 @@ void main() {
       expect(find.text(card), findsNothing);
       expect(fetched(), isEmpty);
       await tester.tapText('Spam');
-      expect(find.text('No spam'), findsOneWidget);
-      await tester.tapText('Look up strangers');
-      expect(find.text('No spam'), findsNothing);
+      expect(find.text('Clean'), findsOneWidget);
+      await tester.tapText('Lookup');
+      expect(find.text('Clean'), findsNothing);
       expect(find.textContaining(ratedBadly), findsOneWidget);
-      await tester.tapText('Look up strangers');
-      expect(find.text('No spam'), findsOneWidget);
+      await tester.tapText('Lookup');
+      expect(find.text('Clean'), findsOneWidget);
     });
 
     testWidgets('need the contacts, to leave those out', (tester) async {
@@ -314,17 +315,17 @@ void main() {
         ..granted.remove(readContacts)
         ..grantsRequests = false;
       await showWithContacts(tester);
-      await tester.tapText('Turn on');
-      expect(find.textContaining('leave them out'), findsOneWidget);
+      await tester.tapText('Enable');
+      expect(find.textContaining('Contacts'), findsOneWidget);
       expect(find.text(card), findsOneWidget);
       android.grantsRequests = true;
-      await tester.tapText('Turn on');
+      await tester.tapText('Enable');
       expect(find.textContaining(ratedBadly), findsOneWidget);
     });
 
     testWidgets('are forgotten with the log', (tester) async {
       await showWithContacts(tester);
-      await tester.tapText('Turn on');
+      await tester.tapText('Enable');
       expect(android.lists['ratings'], hasLength(1));
       android.tables[callsUri] = [];
       await tester.leaveAndReturn();

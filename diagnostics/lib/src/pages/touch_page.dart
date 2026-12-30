@@ -27,7 +27,7 @@ class _TouchPageState extends State<TouchPage> {
         when column >= 0 && row >= 0 && column < columns && row < rows && _felt.add(square)) {
       setState(() {});
       if (_felt.length == columns * rows) {
-        context.leave(Result.passed('All ${columns * rows} spots answer'));
+        context.leave(Result.passed('Spots: ${columns * rows}'));
       }
     }
   }
@@ -60,10 +60,10 @@ class _TouchPageState extends State<TouchPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(Check.touch.hint!, style: Theme.of(context).textTheme.titleMedium),
-                    Text('$left spots left'),
+                    Text('Left: $left'),
                     TextButton(
-                      onPressed: () => context.leave(Result.failed('$left spots do not answer')),
-                      child: const Text('The rest does not answer'),
+                      onPressed: () => context.leave(Result.failed('Dead: $left')),
+                      child: const Text('Broken'),
                     ),
                   ],
                 ),

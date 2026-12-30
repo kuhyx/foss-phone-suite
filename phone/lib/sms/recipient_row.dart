@@ -62,7 +62,7 @@ class ToSend extends StatelessWidget {
     return ListTile(
       leading: const Icon(Icons.shortcut),
       title: Text(
-        'To send: ${line.isEmpty ? count : line}',
+        'To: ${line.isEmpty ? count : line}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

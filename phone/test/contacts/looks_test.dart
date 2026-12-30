@@ -52,28 +52,26 @@ void main() {
     });
 
     fits('the list', full, list, ['Anna Nowak']);
-    fits('the empty list', () => full()..tables.clear(), list, [
-      'No contacts yet',
-    ]);
+    fits('the empty list', () => full()..tables.clear(), list, ['Empty']);
     fits('the unread list', () => full()..failing.add('query'), list, [
-      'Contacts could not be read',
+      'Unreadable',
     ]);
     fits('the list without permission', () => full()..granted.clear(), list, [
       'Allow',
     ]);
     fits('a contact', full, contact, ['Anna Nowak', '600 100 200']);
     fits('a lost contact', () => full()..failing.add('query'), contact, [
-      'Contact not available',
+      'Unavailable',
     ]);
     fits('the block list', full, blocked, ['700 800 900']);
     fits('the empty block list', () => full()..tables.clear(), blocked, [
-      'Nothing blocked',
+      'Empty',
     ]);
     fits('the unread block list', () => full()..failing.add('query'), blocked, [
-      'The list could not be read',
+      'Unreadable',
     ]);
     fits('the block list of a guest', () => full()..isDialer = false, blocked, [
-      'Set as default',
+      'Default',
     ]);
     fits('a new contact', full, (s) => EditPage(services: s), [
       'Account',
@@ -118,10 +116,10 @@ void main() {
   testWidgets('a number can be blocked above the keyboard', (tester) async {
     final android = full()..tables.clear();
     await tester.open(android, blocked, look: Look.landscape);
-    await tester.tapTip('Block a number');
+    await tester.tapTip('Block');
     await type(tester, '700');
     expect(find.text('700').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('Block'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Block'));
     await tester.pumpAndSettle();
     expect(android.ops.single.values, {'original_number': '700'});
   });

@@ -85,13 +85,13 @@ class TopControls extends StatelessWidget {
       ),
       _toggle(
         settings.location ? Icons.location_on : Icons.location_off,
-        'Save location: ${settings.location ? 'on' : 'off'}',
+        'Location: ${settings.location ? 'on' : 'off'}',
         () => unawaited(model.toggleLocation()),
         on: settings.location,
       ),
       if (photo)
         _menu(
-          tooltip: 'Aspect ratio',
+          tooltip: 'Aspect',
           value: settings.aspect,
           values: PhotoAspect.values,
           label: (aspect) => aspect.label,
@@ -109,7 +109,7 @@ class TopControls extends StatelessWidget {
       ],
       if (!photo && info.qualities.isNotEmpty)
         _menu(
-          tooltip: 'Video quality',
+          tooltip: 'Quality',
           // The saved choice may be one this lens cannot do.
           value: info.qualities.contains(settings.quality)
               ? settings.quality
@@ -121,7 +121,7 @@ class TopControls extends StatelessWidget {
       if (!photo && info.frameRates.length > 1) ...[
         _between,
         _menu(
-          tooltip: 'Frame rate',
+          tooltip: 'FPS',
           value: info.frameRates.contains(settings.fps) ? settings.fps : 30,
           values: info.frameRates,
           label: (fps) => '$fps fps',

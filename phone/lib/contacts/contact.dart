@@ -27,7 +27,7 @@ class Account {
   final String? type;
   final String? name;
 
-  String get label => name ?? 'This phone';
+  String get label => name ?? 'Phone';
 
   @override
   bool operator ==(Object other) =>

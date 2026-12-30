@@ -80,8 +80,8 @@ class _PhotoState extends State<_Photo> {
       if (bytes == null) {
         return const EmptyState(
           icon: Icons.broken_image,
-          title: 'Cannot show this file',
-          message: 'It may have been moved or deleted.',
+          title: 'Unshowable',
+          message: '',
         );
       }
       return InteractiveViewer(
@@ -143,8 +143,8 @@ class _VideoState extends State<_Video> {
     if (_failed) {
       return const EmptyState(
         icon: Icons.videocam_off,
-        title: 'Cannot play this video',
-        message: 'It may have been moved or deleted.',
+        title: 'Unplayable',
+        message: '',
       );
     }
     if (!_ready) return const Center(child: AppProgress());

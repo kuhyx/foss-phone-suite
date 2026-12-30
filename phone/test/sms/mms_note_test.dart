@@ -6,7 +6,7 @@ import 'package:suite_phone/sms/mms_note.dart';
 import '../support/pump.dart';
 import 'picture_support.dart';
 
-const _tip = 'Get this message from the network';
+const _tip = 'Download';
 
 void main() {
   final now = DateTime(2026, 12, 23, 14);
@@ -38,11 +38,8 @@ void main() {
         size: 45 * 1024,
       ),
     ]);
-    expect(find.text('Message not downloaded'), findsOneWidget);
-    expect(
-      find.text('45 KB\nAvailable until Thu 24 Dec, 9:30 AM'),
-      findsOneWidget,
-    );
+    expect(find.text('Undownloaded'), findsOneWidget);
+    expect(find.text('45 KB\nUntil: Thu 24 Dec, 9:30 AM'), findsOneWidget);
     await tester.tapText('Download');
     expect(downloads, 1);
   });
@@ -57,15 +54,15 @@ void main() {
   testWidgets('one on its way can be asked for again', (tester) async {
     await tester.showInBubble([note(DownloadState.running)]);
     expect(find.text('Downloading…'), findsOneWidget);
-    await tester.tapText('Try again');
+    await tester.tapText('Retry');
     expect(downloads, 1);
   });
 
   testWidgets('one that failed says what to do', (tester) async {
     await tester.showInBubble([note(DownloadState.failed)]);
-    expect(find.text('Could not download this message'), findsOneWidget);
-    expect(find.text('Turn on mobile data, then try again.'), findsOneWidget);
-    await tester.tapText('Try again');
+    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('📶 Data?'), findsOneWidget);
+    await tester.tapText('Retry');
     expect(downloads, 1);
   });
 
@@ -73,10 +70,10 @@ void main() {
     await tester.showInBubble([
       note(DownloadState.gone, expires: DateTime(2026, 12, 24)),
     ]);
-    expect(find.text('This message is no longer available'), findsOneWidget);
-    expect(find.text('Ask for it to be sent again.'), findsOneWidget);
+    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.text('Resend?'), findsOneWidget);
     expect(find.byTooltip(_tip), findsNothing);
-    expect(find.textContaining('Available until'), findsNothing);
+    expect(find.textContaining('Until:'), findsNothing);
   });
 
   for (final state in [
@@ -88,7 +85,7 @@ void main() {
       await tester.showInBubble([
         note(state, expires: now.subtract(const Duration(minutes: 1))),
       ]);
-      expect(find.text('This message has expired'), findsOneWidget);
+      expect(find.text('Expired'), findsOneWidget);
       expect(find.byTooltip(_tip), findsNothing);
     });
   }

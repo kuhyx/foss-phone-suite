@@ -75,8 +75,8 @@ class TickPage extends StatelessWidget {
       ),
       actions: [
         OutlinedButton(
-          onPressed: () => context.leave(Result.failed('Not seen: ${missing.join(', ').toLowerCase()}')),
-          child: const Text('It does not work'),
+          onPressed: () => context.leave(Result.failed('Unseen: ${missing.join(', ').toLowerCase()}')),
+          child: const Text('Broken'),
         ),
       ],
     );

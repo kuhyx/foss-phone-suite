@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:suite_camera/core/camera_model.dart';
 import 'package:suite_camera/core/device.dart';
@@ -60,10 +61,16 @@ void main() {
   test('no camera and a failed camera are said plainly', () async {
     device.bindError = const NoCameraException();
     await start();
-    expect(model.failure, 'No camera found on this device.');
+    expect(model.failure, 'Missing');
     device.bindError = StateError('boom');
     await model.retry();
-    expect(model.failure, startsWith('The camera could not start.'));
+    expect(model.failure, contains('boom'));
+    device.bindError = PlatformException(code: 'camera', message: 'in the way');
+    await model.retry();
+    expect(model.failure, 'in the way');
+    device.bindError = PlatformException(code: 'camera');
+    await model.retry();
+    expect(model.failure, 'camera');
     device.bindError = null;
     await model.retry();
     expect(model.failure, isNull);
@@ -72,11 +79,11 @@ void main() {
   test('another app taking the camera shows until it is back', () async {
     await start();
     device.send(const CameraStateChanged(CameraProblem.inUse));
-    expect(model.failure, contains('another app'));
+    expect(model.failure, 'Busy');
     device.send(const CameraStateChanged(CameraProblem.disabled));
-    expect(model.failure, contains('turned off'));
+    expect(model.failure, 'Disabled');
     device.send(const CameraStateChanged(CameraProblem.failed));
-    expect(model.failure, contains('stopped'));
+    expect(model.failure, 'Stopped');
     device.send(const CameraStateChanged(null));
     expect(model.failure, isNull);
   });
@@ -97,13 +104,13 @@ void main() {
     await start();
     device.free = 1000;
     await model.shutter();
-    expect(notices.single, contains('Storage is full'));
+    expect(notices.single, '✕ Full');
     expect(device.calls.where((c) => c.startsWith('photo')), isEmpty);
     device
       ..free = 1 << 40
       ..shotError = StateError('x');
     await model.shutter();
-    expect(notices.last, contains('not saved'));
+    expect(notices.last, '✕ Unsaved: Bad state: x');
     expect(model.busy, isFalse);
   });
 
@@ -267,7 +274,7 @@ void main() {
     await start();
     await model.setMode(CaptureMode.video);
     await model.shutter();
-    expect(notices.single, contains('without sound'));
+    expect(notices.single, '🔇 Muted');
     expect(device.calls.last, endsWith('audio=false'));
   });
 
@@ -277,23 +284,23 @@ void main() {
     device.free = 1;
     await model.shutter();
     expect(model.recording, isFalse);
-    expect(notices.last, contains('Storage is full'));
+    expect(notices.last, '✕ Full');
     device
       ..free = 1 << 40
       ..recordError = StateError('x');
     await model.shutter();
     expect(model.recording, isFalse);
-    expect(notices.last, contains('could not start'));
+    expect(notices.last, startsWith('✕ Recording: '));
     for (final (problem, words) in [
-      (RecordingProblem.storageFull, 'Storage is full'),
-      (RecordingProblem.interrupted, 'was saved'),
-      (RecordingProblem.failed, 'failed'),
+      (RecordingProblem.storageFull, '✕ Full'),
+      (RecordingProblem.interrupted, '✓ Saved'),
+      (RecordingProblem.failed, '✕ Recording'),
     ]) {
       device.send(RecordingFinished(item: clip, problem: problem));
       expect(notices.last, contains(words));
     }
     device.send(const RecordingFinished(problem: RecordingProblem.interrupted));
-    expect(notices.last, contains('failed'));
+    expect(notices.last, '✕ Recording');
   });
 
   test('location is off until switched on and allowed', () async {
@@ -335,7 +342,7 @@ void main() {
     expect(device.calls, contains('open other'));
     device.opens = false;
     await model.openQr();
-    expect(notices.single, contains('No app'));
+    expect(notices.single, '✕ Unopenable');
     await model.setMode(CaptureMode.video);
     expect(model.qr, isNull);
   });

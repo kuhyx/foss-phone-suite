@@ -18,7 +18,7 @@ Future<void> showDetails(
     context: context,
     builder: (context) => AlertDialog(
       scrollable: true,
-      title: const Text('Message details'),
+      title: const Text('Details'),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
@@ -77,9 +77,9 @@ List<(String, String)> _details(
     (
       'Type',
       switch (message) {
-        Message(isRcs: true) => 'Chat message (RCS)',
-        Message(isMms: true) => 'Multimedia message (MMS)',
-        _ => 'Text message (SMS)',
+        Message(isRcs: true) => 'RCS',
+        Message(isMms: true) => 'MMS',
+        _ => 'SMS',
       },
     ),
     if (message.subject.isNotEmpty) ('Subject', message.subject),

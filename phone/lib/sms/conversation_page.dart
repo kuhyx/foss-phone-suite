@@ -202,12 +202,12 @@ class _ConversationPageState extends State<ConversationPage> {
             children: [
               EmptyState(
                 icon: Icons.error_outline,
-                title: 'Could not read the messages',
+                title: 'Unreadable',
                 message: error,
               ),
               FilledButton(
                 onPressed: _conversation.reload,
-                child: const Text('Try again'),
+                child: const Text('Retry'),
               ),
             ],
           ),
@@ -219,8 +219,8 @@ class _ConversationPageState extends State<ConversationPage> {
       child: SingleChildScrollView(
         child: EmptyState(
           icon: Icons.chat_bubble_outline,
-          title: 'No messages yet',
-          message: 'Write the first one below.',
+          title: 'Empty',
+          message: '',
         ),
       ),
     );
@@ -231,14 +231,14 @@ class _ConversationPageState extends State<ConversationPage> {
     child: _news
         ? FloatingActionButton.extended(
             heroTag: null,
-            tooltip: 'Newest messages',
+            tooltip: 'Newest',
             onPressed: _toNewest,
             icon: const Icon(Icons.arrow_downward),
-            label: const Text('New message'),
+            label: const Text('New'),
           )
         : FloatingActionButton(
             heroTag: null,
-            tooltip: 'Newest messages',
+            tooltip: 'Newest',
             onPressed: _toNewest,
             child: const Icon(Icons.arrow_downward),
           ),

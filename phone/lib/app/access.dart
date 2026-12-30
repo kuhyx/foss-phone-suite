@@ -77,16 +77,13 @@ class _PermissionGateState extends State<PermissionGate> {
             EmptyState(
               icon: widget.icon,
               title: widget.title,
-              message: _refused
-                  ? '${widget.reason} If Android no longer asks, allow it in '
-                        'the app settings.'
-                  : widget.reason,
+              message: widget.reason,
             ),
             FilledButton(onPressed: _ask, child: const Text('Allow')),
             if (_refused)
               TextButton(
                 onPressed: widget.android.openAppSettings,
-                child: const Text('Open settings'),
+                child: const Text('Settings'),
               ),
             const SizedBox(height: AppSpacing.xxl * 2),
           ],
@@ -113,7 +110,7 @@ Future<bool> ensurePermissions(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Not now'),
+          child: const Text('Later'),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),

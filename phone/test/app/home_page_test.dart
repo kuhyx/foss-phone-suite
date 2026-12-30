@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/app/access.dart';
 import 'package:suite_phone/app/android.dart';
 import 'package:suite_phone/app/features.dart';
 import 'package:suite_phone/app/home_page.dart';
@@ -36,13 +37,13 @@ void main() {
   int tab(WidgetTester tester) =>
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
 
-  final offer = find.textContaining('Make Phone your default phone app');
+  final offer = find.text('Default');
 
   group('the offer to become the default phone app', () {
     testWidgets('leads to the role and the notifications', (tester) async {
       await show(tester);
       expect(offer, findsOneWidget);
-      await tester.tapText('Set as default');
+      await tester.tapText('Default');
       expect(
         android.log,
         containsAllInOrder([
@@ -73,14 +74,14 @@ void main() {
     testWidgets('stays when the user picks another app', (tester) async {
       android.acceptsRole = false;
       await show(tester);
-      await tester.tapText('Set as default');
+      await tester.tapText('Default');
       expect(offer, findsOneWidget);
       expect(android.log.join(), isNot(contains('POST_NOTIFICATIONS')));
     });
 
     testWidgets('never returns after "Not now"', (tester) async {
       await show(tester);
-      await tester.tapText('Not now');
+      await tester.tapText('Later');
       expect(offer, findsNothing);
       await tester.leaveAndReturn();
       expect(offer, findsNothing);
@@ -99,11 +100,13 @@ void main() {
 
   testWidgets('switches between calls and contacts', (tester) async {
     await show(tester);
-    expect(find.text('Your call log'), findsOneWidget);
+    // The tab is named Calls too, so look for the page.
+    final callLog = find.widgetWithText(PermissionGate, 'Calls');
+    expect(callLog, findsOneWidget);
     expect(find.text('Messages'), findsNothing);
     await tester.tapText('Contacts');
     expect(tab(tester), 1);
-    expect(find.text('Your call log'), findsNothing);
+    expect(callLog, findsNothing);
   });
 
   testWidgets('has a messages tab once there is one', (tester) async {
@@ -182,7 +185,7 @@ void main() {
         ),
       );
       expect(tab(tester), 1);
-      expect(find.textContaining('No contacts in that file'), findsOneWidget);
+      expect(find.text('✕ .vcf'), findsOneWidget);
     });
 
     testWidgets('opens nothing it does not know', (tester) async {

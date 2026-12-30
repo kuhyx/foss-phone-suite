@@ -46,7 +46,7 @@ class RingPage extends StatelessWidget {
               const Spacer(),
               Icon(ring.isTimer ? Icons.hourglass_bottom : Icons.alarm, size: AppSpacing.xxl),
               const SizedBox(height: AppSpacing.md),
-              Text(ring.isTimer ? 'Time is up' : 'Alarm', style: text.titleLarge),
+              Text(ring.isTimer ? 'Timer' : 'Alarm', style: text.titleLarge),
               Ticking(
                 builder: (_, now) => Text(
                   ring.isTimer ? '+${formatDuration(now.difference(ring.at))}' : formatTime(now),

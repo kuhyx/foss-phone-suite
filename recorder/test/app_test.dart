@@ -118,15 +118,15 @@ void main() {
   }
 
   Future<void> act(WidgetTester tester, String name, String action) async {
-    await tap(tester, find.byTooltip('Actions for $name'));
+    await tap(tester, find.byTooltip('Actions: $name'));
     await tap(tester, find.text(action));
   }
 
   testWidgets('records, pauses, resumes and saves', (tester) async {
     await open(tester);
-    expect(find.text('No recordings yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
     await tap(tester, find.byTooltip('Quality'));
-    await tap(tester, find.text('High (1.4 MB a minute)'));
+    await tap(tester, find.text('High (1.4 MB/min)'));
     await tap(tester, find.byTooltip('Record'));
     expect(calls.last.method, 'start');
     expect(calls.last.arguments, {'bitRate': 192000});
@@ -139,23 +139,23 @@ void main() {
       });
     }
     await recording(tester, 'recording', elapsedMs: 61000, level: 0.2);
-    for (final tip in ['Discard', 'Stop and save', 'Pause recording']) {
+    for (final tip in ['Discard', 'Save', 'Pause']) {
       expect(tester.getSize(find.byTooltip(tip)), const Size.square(48), reason: tip);
     }
     expect(find.text('01:01'), findsOneWidget);
     expect(tester.widget<LevelMeter>(find.byType(LevelMeter)).levels, hasLength(200));
-    await tap(tester, find.byTooltip('Pause recording'));
+    await tap(tester, find.byTooltip('Pause'));
     expect(calls.last.method, 'pause');
     await recording(tester, 'paused', elapsedMs: 61000);
     expect(find.text('Paused'), findsOneWidget);
-    await tap(tester, find.byTooltip('Resume recording'));
+    await tap(tester, find.byTooltip('Resume'));
     expect(calls.last.method, 'resume');
-    await tap(tester, find.byTooltip('Stop and save'));
+    await tap(tester, find.byTooltip('Save'));
     expect(calls.last.method, 'stop');
 
     add('2026-12-23 10.00.00', 61, DateTime.now());
     await recording(tester, 'idle', saved: at('2026-12-23 10.00.00'));
-    expect(find.text('Saved as 2026-12-23 10.00.00'), findsOneWidget);
+    expect(find.text('Saved: 2026-12-23 10.00.00'), findsOneWidget);
     expect(find.textContaining('01:01 · Today'), findsOneWidget);
     expect(find.byTooltip('Record'), findsOneWidget);
   });
@@ -165,7 +165,7 @@ void main() {
     await open(tester);
     await recording(tester, 'recording');
     await tap(tester, find.text('old'));
-    expect(find.text('Stop recording first'), findsOneWidget);
+    expect(find.text('⏹ Recording'), findsOneWidget);
     await tap(tester, find.byTooltip('Discard'));
     await tap(tester, find.text('Cancel'));
     expect(calls.last.method, isNot('discard'));
@@ -173,7 +173,7 @@ void main() {
     await tap(tester, find.widgetWithText(FilledButton, 'Discard'));
     expect(calls.last.method, 'discard');
     await recording(tester, 'idle', error: 'busy');
-    expect(find.text('Not recorded: busy'), findsOneWidget);
+    expect(find.text('Unrecorded: busy'), findsOneWidget);
   });
 
   testWidgets('asks for the microphone first', (tester) async {
@@ -201,12 +201,12 @@ void main() {
     }
     await tap(tester, find.byTooltip('Pause'));
     expect(calls.last.method, 'pausePlayer');
-    await tap(tester, find.byTooltip('Back 10 seconds'));
+    await tap(tester, find.byTooltip('−10 s'));
     expect(calls.last.arguments, {'positionMs': 0});
-    await tap(tester, find.byTooltip('Forward 10 seconds'));
+    await tap(tester, find.byTooltip('+10 s'));
     expect(calls.last.arguments, {'positionMs': 15000});
     await playing(tester, at('talk'), on: false, positionMs: 55000);
-    await tap(tester, find.byTooltip('Forward 10 seconds'));
+    await tap(tester, find.byTooltip('+10 s'));
     expect(calls.last.arguments, {'positionMs': 60000});
     await tap(tester, find.byTooltip('Play'));
     expect(calls.last.method, 'play');
@@ -230,14 +230,14 @@ void main() {
     expect(calls.last.arguments, {'speed': 1.5});
     await playing(tester, at('talk'), speed: 1.5);
     expect(find.text('1.5x'), findsOneWidget);
-    await tap(tester, find.byTooltip('Close player'));
+    await tap(tester, find.byTooltip('Close'));
     expect(calls.last.method, 'close');
     await playing(tester, null);
     expect(find.byType(PlayerPanel), findsNothing);
 
     broken = true;
     await tap(tester, find.text('talk'));
-    expect(find.text('This recording cannot be played'), findsOneWidget);
+    expect(find.text('Unplayable'), findsOneWidget);
   });
 
   testWidgets('renames, shares and deletes', (tester) async {
@@ -255,13 +255,13 @@ void main() {
     final confirm = find.widgetWithText(FilledButton, 'Rename');
     await tester.enterText(find.byType(TextField), '');
     await tap(tester, confirm);
-    expect(find.text('Type a name'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'a/b');
     await tap(tester, confirm);
-    expect(find.textContaining('A name cannot contain'), findsOneWidget);
+    expect(find.textContaining('Forbidden'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'two');
     await tap(tester, confirm);
-    expect(find.text('This name is taken'), findsOneWidget);
+    expect(find.text('Taken'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'lecture');
     await tap(tester, confirm);
     expect(File(at('lecture')).existsSync(), isTrue);
@@ -282,7 +282,7 @@ void main() {
     File(at('lecture')).deleteSync();
     await tap(tester, find.text('Delete'));
     expect(find.text('No such file or directory'), findsOneWidget);
-    expect(find.text('No recordings yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 
   testWidgets('sorts, searches and notices new files', (tester) async {

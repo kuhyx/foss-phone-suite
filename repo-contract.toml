@@ -26,3 +26,7 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "build/site/recorder"
 limits = "Recording stops when the page is closed. The recordings stay in this browser until you download them."
+
+[one_word]
+content = ["phone/lib/app/consent.dart"]
+reason = "consent to data leaving the phone: the user reads it before agreeing, so it stays complete"

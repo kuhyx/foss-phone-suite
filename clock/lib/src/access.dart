@@ -29,14 +29,8 @@ class Access extends ChangeNotifier {
 
   /// What is missing and how to mend it; null when all is well.
   ({String text, VoidCallback mend})? get problem => switch ((_notifies, _coversLockScreen)) {
-    (false, _) => (
-      text: 'Notifications are off, so a ringing alarm cannot show its Stop button.',
-      mend: system.openAppSettings,
-    ),
-    (_, false) => (
-      text: 'Alarms ring, but may not open over the lock screen.',
-      mend: channel.coverLockScreenSettings,
-    ),
+    (false, _) => (text: 'Notifications', mend: system.openAppSettings),
+    (_, false) => (text: 'Lockscreen', mend: channel.coverLockScreenSettings),
     _ => null,
   };
 }

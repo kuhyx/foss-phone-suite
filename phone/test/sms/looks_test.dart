@@ -29,7 +29,7 @@ void main() {
           )
           ..addThread(8, [jan, anna, '+48111222333'], snippet: 'Hi')
           ..addSms(7, 'A long message ' * 20, from: _longName)
-          ..addSms(7, 'Not sent', from: _longName, type: 5);
+          ..addSms(7, 'Unsent', from: _longName, type: 5);
         bench.sms.stored.addAll({'pinned.7': '1', 'muted.7': '1'});
         return bench;
       }
@@ -50,29 +50,29 @@ void main() {
       testWidgets('conversations', (tester) async {
         await tester.openInbox(full(), look: look);
         await reach(tester, find.text(_longName));
-        await reach(tester, find.byTooltip('New message'));
+        await reach(tester, find.byTooltip('New'));
         await tester.longPress(find.text(_longName));
         await tester.pumpAndSettle();
-        for (final action in ['Stop selecting', 'Unpin', 'Delete', 'More']) {
+        for (final action in ['Cancel', 'Unpin', 'Delete', 'More']) {
           await reach(tester, find.byTooltip(action));
         }
         await tester.tapTip('More');
-        await reach(tester, find.text('Select all'));
+        await reach(tester, find.text('All'));
       });
 
       testWidgets('conversations without the role', (tester) async {
         final bench = full(isDefault: false);
         bench.sms.acceptsRole = false;
         await tester.openInbox(bench, look: look);
-        await tester.tapText('Set as default');
-        await reach(tester, find.text('Open settings'));
+        await tester.tapText('Default');
+        await reach(tester, find.text('Settings'));
         await reach(tester, find.text(_longName));
       });
 
       testWidgets('no conversations', (tester) async {
         await tester.openInbox(Bench(isDefault: false), look: look);
-        await reach(tester, find.text('Set as default'));
-        await reach(tester, find.text('The ones you get will be here.'));
+        await reach(tester, find.text('Default'));
+        await reach(tester, find.text('Empty'));
       });
 
       testWidgets('conversations that cannot be read', (tester) async {
@@ -81,15 +81,15 @@ void main() {
         bench.android.failing.add('query');
         bench.sms.changeController.add(null);
         await tester.pumpAndSettle();
-        await reach(tester, find.text('Try again'));
+        await reach(tester, find.text('Retry'));
       });
 
       testWidgets('no access', (tester) async {
         final bench = Bench(isDefault: false, canRead: false);
         bench.sms.acceptsRole = false;
         await tester.openInbox(bench, look: look);
-        await tester.tapText('Set as default');
-        for (final action in ['Only read', 'Set as default', 'Open settings']) {
+        await tester.tapText('Default');
+        for (final action in ['Read', 'Default', 'Settings']) {
           await reach(tester, find.text(action));
         }
       });
@@ -104,7 +104,7 @@ void main() {
         await reach(tester, find.byType(ThreadRow).first);
         bench.android.failing.add('query');
         await search(tester, 'long');
-        await reach(tester, find.text('Try again'));
+        await reach(tester, find.text('Retry'));
         bench.android.failing.clear();
         await search(tester, 'message');
         await reach(tester, find.byTooltip('Clear'));
@@ -119,9 +119,9 @@ void main() {
           (sms) => SmsSettingsPage(sms: sms),
           look: look,
         );
-        await reach(tester, find.text('Set as default'));
-        await tester.scrollUntilVisible(find.byTooltip('Add an answer'), 100);
-        await tester.tapTip('Add an answer');
+        await reach(tester, find.text('Default'));
+        await tester.scrollUntilVisible(find.byTooltip('Add'), 100);
+        await tester.tapTip('Add');
         final wide = look.size.width > look.size.height;
         tester.view.viewInsets = FakeViewPadding(bottom: wide ? 200 : 336);
         await tester.enterText(find.byType(TextField), 'A long answer ' * 9);
@@ -134,7 +134,9 @@ void main() {
         await tester.tapText('Save');
         tester.view.resetViewInsets();
         await tester.pumpAndSettle();
-        final own = find.byTooltip('Remove "${('A long answer ' * 9).trim()}"');
+        final own = find.byTooltip(
+          'Remove: "${('A long answer ' * 9).trim()}"',
+        );
         await tester.scrollUntilVisible(own, 100);
         await reach(tester, own);
       });
@@ -152,7 +154,7 @@ void main() {
         await tester.reachRow(
           find.descendant(
             of: find.byType(RoleNote),
-            matching: find.text('Set as default'),
+            matching: find.text('Default'),
           ),
         );
         await tester.typeAbove('message');

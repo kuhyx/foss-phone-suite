@@ -7,7 +7,7 @@ import 'package:suite_phone/contacts/contact.dart';
 import 'package:suite_phone/contacts/directory.dart';
 import 'package:suite_phone/contacts/vcard.dart';
 
-const _reason = 'To do this, Phone needs access to your contacts.';
+const _reason = 'Contacts';
 
 /// Asks where new contacts go; null when the user backs out.
 Future<Account?> chooseAccount(
@@ -18,7 +18,7 @@ Future<Account?> chooseAccount(
   return await showDialog<Account>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Save to'),
+      title: const Text('Account'),
       scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -48,7 +48,7 @@ Future<void> importContacts(
     return;
   }
   if (!context.mounted) return;
-  await attempt(context, 'import the file', () async {
+  await attempt(context, 'Import', () async {
     final bytes = uri == null
         ? await android.openDocument([
             'text/x-vcard',
@@ -59,13 +59,13 @@ Future<void> importContacts(
     if (!context.mounted) return;
     if (bytes == null) {
       if (uri != null) {
-        showError(context, 'That file is no longer there. Open it again.');
+        showError(context, 'Missing');
       }
       return;
     }
     final found = parseVcards(bytes);
     if (found.isEmpty) {
-      showError(context, 'No contacts in that file. Pick a .vcf file.');
+      showError(context, '✕ .vcf');
       return;
     }
     final accounts = await services.contacts.accounts();
@@ -76,12 +76,12 @@ Future<void> importContacts(
     await services.directory.reload();
     if (!context.mounted) return;
     if (added == found.length) {
-      showToast(context, 'Imported $added contact(s).');
+      showToast(context, 'Imported: $added');
     } else {
       showError(
         context,
-        'Added $added of ${found.length} contacts, Android refused the rest. '
-        'Importing again would add the same ones twice.',
+        // A second import doubles the ones already in.
+        'Added: $added/${found.length} ⚠ ↻ ×2',
       );
     }
   });
@@ -95,11 +95,11 @@ Future<void> exportContacts(BuildContext context, Services services) async {
     return;
   }
   if (!context.mounted) return;
-  await attempt(context, 'export the contacts', () async {
+  await attempt(context, 'Export', () async {
     final contacts = await services.contacts.all();
     if (!context.mounted) return;
     if (contacts.isEmpty) {
-      showToast(context, 'There are no contacts to export.');
+      showToast(context, 'Empty');
       return;
     }
     final bytes = await services.android.readBytes(
@@ -107,7 +107,7 @@ Future<void> exportContacts(BuildContext context, Services services) async {
     );
     if (bytes == null) {
       if (context.mounted) {
-        showError(context, 'Android gave no contacts file. Try again.');
+        showError(context, '✕ .vcf');
       }
       return;
     }
@@ -116,6 +116,6 @@ Future<void> exportContacts(BuildContext context, Services services) async {
       'text/x-vcard',
       bytes,
     );
-    if (saved && context.mounted) showToast(context, 'Contacts exported.');
+    if (saved && context.mounted) showToast(context, 'Exported');
   });
 }

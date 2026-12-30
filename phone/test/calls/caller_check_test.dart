@@ -31,16 +31,12 @@ void main() {
   }
 
   test('warns of a stranger who calls for the first time', () async {
-    expect(
-      await warning(_stranger),
-      'Suspected spam · 10 of 10 ratings on odebractelefon.pl are bad, '
-      'mostly "Telemarketer".',
-    );
+    expect(await warning(_stranger), 'Spam? · 👎 10/10 "Telemarketer"');
   });
 
   test('says what the phone knows itself without asking others', () async {
     await services.spam.mark(_stranger, spam: true);
-    expect(await warning(_stranger), 'Spam · You reported this number.');
+    expect(await warning(_stranger), 'Spam · Reported');
     expect(android.log.join(), isNot(contains('fetch')));
   });
 

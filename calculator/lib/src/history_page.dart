@@ -11,8 +11,8 @@ class HistoryPage extends StatelessWidget {
   Future<void> _clear(BuildContext context) async {
     final sure = await confirmDestructive(
       context,
-      title: 'Clear history?',
-      message: 'All past calculations will be deleted.',
+      title: 'Clear?',
+      message: 'History: ${calculator.history.length}',
       confirmLabel: 'Clear',
     );
     if (sure) calculator.clearHistory();
@@ -29,18 +29,14 @@ class HistoryPage extends StatelessWidget {
           actions: [
             if (entries.isNotEmpty)
               IconButton(
-                tooltip: 'Clear history',
+                tooltip: 'Clear',
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () => _clear(context),
               ),
           ],
         ),
         body: entries.isEmpty
-            ? const EmptyState(
-                icon: Icons.history,
-                title: 'No history yet',
-                message: 'Finished calculations appear here.',
-              )
+            ? const EmptyState(icon: Icons.history, title: 'Empty', message: '')
             : ListView.builder(
                 itemCount: entries.length,
                 itemBuilder: (context, i) => ListTile(

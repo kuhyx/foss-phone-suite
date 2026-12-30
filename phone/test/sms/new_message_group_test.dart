@@ -17,7 +17,7 @@ void main() {
 
     testWidgets('is picked one by one', (tester) async {
       await start(tester, Bench(), text: 'Party');
-      await tester.tapText('New group');
+      await tester.tapText('Group');
       expect(next(tester), isNull);
       await search(tester, 'anna');
       await tester.tapText('Anna Nowak');
@@ -40,7 +40,7 @@ void main() {
 
     testWidgets('loses who is tapped again or removed', (tester) async {
       await start(tester, Bench());
-      await tester.tapText('New group');
+      await tester.tapText('Group');
       final row = find.widgetWithText(ListTile, 'Anna Nowak');
       await tester.tapOn(row);
       await tester.tapOn(row);
@@ -53,7 +53,7 @@ void main() {
 
     testWidgets('has everyone only once', (tester) async {
       await start(tester, Bench());
-      await tester.tapText('New group');
+      await tester.tapText('Group');
       for (final number in ['511222333', '+48511222333']) {
         await search(tester, number);
         await enter(tester);
@@ -66,10 +66,10 @@ void main() {
 
     testWidgets('is left with Back', (tester) async {
       await start(tester, Bench());
-      await tester.tapText('New group');
+      await tester.tapText('Group');
       await tester.tapText('Anna Nowak');
       await tester.tapTip('Back');
-      expect(find.text('New message'), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
       expect(find.byType(InputChip), findsNothing);
       await tester.tapTip('Back');
       expect(find.text('go'), findsOneWidget);
@@ -84,7 +84,7 @@ void main() {
         text: 'Hello\nyou',
         files: twoFiles,
       );
-      expect(find.text('To send: Hello you'), findsOneWidget);
+      expect(find.text('To: Hello you'), findsOneWidget);
       expect(find.text('2 files'), findsOneWidget);
       await tester.tapText('Anna Nowak');
       final draft = sms.drafts.of(shown(tester).threadId);
@@ -94,7 +94,7 @@ void main() {
 
     testWidgets('may be only a file', (tester) async {
       await start(tester, Bench(), files: [twoFiles.first]);
-      expect(find.text('To send: 1 file'), findsOneWidget);
+      expect(find.text('To: 1 file'), findsOneWidget);
     });
 
     testWidgets('is not mentioned when there is nothing', (tester) async {
@@ -108,23 +108,23 @@ void main() {
 
     testWidgets('typed numbers work and access can be given', (tester) async {
       await start(tester, locked());
-      expect(find.textContaining('still type a number'), findsOneWidget);
+      expect(find.text('Contacts'), findsOneWidget);
       await search(tester, 'anna');
-      expect(find.text('No contacts with a number'), findsNothing);
+      expect(find.text('Empty'), findsNothing);
       await search(tester, '80');
       expect(find.text('Write to 80'), findsOneWidget);
       await search(tester, '');
       await tester.tapText('Allow');
       expect(find.text('Anna Nowak'), findsOneWidget);
-      expect(find.textContaining('still type a number'), findsNothing);
+      expect(find.text('Contacts'), findsNothing);
     });
 
     testWidgets('a refusal leads to the settings', (tester) async {
       final bench = locked()..android.grantsRequests = false;
       await start(tester, bench);
-      expect(find.text('Open settings'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
       await tester.tapText('Allow');
-      await tester.tapText('Open settings');
+      await tester.tapText('Settings');
       expect(bench.android.log, contains('openAppSettings'));
     });
 
@@ -133,7 +133,7 @@ void main() {
       await start(tester, bench);
       expect(find.textContaining('query failed'), findsOneWidget);
       bench.android.failing.clear();
-      await tester.tapText('Try again');
+      await tester.tapText('Retry');
       expect(find.text('Anna Nowak'), findsOneWidget);
       expect(find.textContaining('query failed'), findsNothing);
     });
@@ -151,8 +151,8 @@ void main() {
       bench.android.waitFor['query'] = slow.future;
       final loading = sms.services.directory.reload();
       await tester.tapText('go');
-      expect(find.textContaining('still type a number'), findsNothing);
-      expect(find.text('No contacts with a number'), findsNothing);
+      expect(find.text('Contacts'), findsNothing);
+      expect(find.text('Empty'), findsNothing);
       slow.complete();
       await loading;
       await tester.pumpAndSettle();
@@ -172,7 +172,7 @@ void main() {
         ..padding = FakeViewPadding(top: 32, left: wide ? 48 : 0);
       await tester.pumpAndSettle();
       expect(tester.isAboveKeyboard(field), isTrue);
-      await tester.tapText('New group');
+      await tester.tapText('Group');
       for (final number in ['600 100 200', '+48 700 200 300']) {
         await tester.tapRow(find.widgetWithText(ListTile, number));
       }
@@ -191,7 +191,7 @@ void main() {
         ..android.grantsRequests = false;
       await start(tester, bench, look: look);
       await tester.tapText('Allow');
-      expect(find.text('Open settings'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
     });
   }
 }

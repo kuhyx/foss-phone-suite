@@ -32,20 +32,16 @@ class AboutPage extends StatelessWidget {
     appBar: AppBar(title: Text('About $appName')),
     body: ListView(
       children: [
-        const ListTile(
-          leading: Icon(Icons.balance),
-          title: Text('Free and open source'),
-          subtitle: Text('MIT licence. No ads, no tracking, no internet permission.'),
-        ),
+        const ListTile(leading: Icon(Icons.balance), title: Text('MIT')),
         ListTile(
           leading: const Icon(Icons.code),
-          title: const Text('Source code'),
+          title: const Text('Source'),
           subtitle: const Text(suiteSourceUrl),
           onTap: () => system.openUri(suiteSourceUrl),
         ),
         ListTile(
           leading: const Icon(Icons.article_outlined),
-          title: const Text('Open source licences'),
+          title: const Text('Licences'),
           onTap: () => showLicensePage(context: context, applicationName: appName),
         ),
         const Padding(

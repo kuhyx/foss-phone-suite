@@ -50,17 +50,13 @@ Future<void> writeTo(
 }) async {
   if (_isClosed(sms)) {
     if (files.isNotEmpty) return _keepFiles(context);
-    await attempt(
-      context,
-      'open the messages app',
-      () => openInOtherApp(sms, numbers, text),
-    );
+    await attempt(context, 'Open', () => openInOtherApp(sms, numbers, text));
     return;
   }
   int? threadId;
   await attempt(
     context,
-    'open the conversation',
+    'Open',
     () async => threadId = await sms.android.threadFor(numbers),
   );
   if (threadId == null || !context.mounted) return;

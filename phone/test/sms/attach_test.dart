@@ -19,10 +19,7 @@ void main() {
       files += await describeFiles(context, sms, ['content://p/2']);
     });
     await tester.tapText('go');
-    expect(
-      find.text('Could not attach a file. Choose it again.'),
-      findsOneWidget,
-    );
+    expect(find.text('✕ Attach: Choose it again.'), findsOneWidget);
     expect([for (final file in files) file.uri], ['content://p/2']);
   });
 }

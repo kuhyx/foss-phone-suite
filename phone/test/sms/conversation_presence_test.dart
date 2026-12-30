@@ -60,12 +60,12 @@ void main() {
     expect(marked(bench), 1);
     await tester.longPress(find.text('Hello'));
     await tester.pumpAndSettle();
-    expect(find.text('Copy text'), findsOneWidget);
+    expect(find.text('Copy'), findsOneWidget);
     expect(sms.isOpen(thread), isTrue);
     bench.messages.addSms(thread, 'News', unread: true, date: today());
     await tester.storedMessagesChanged(bench);
     expect(marked(bench), 2);
-    await tester.tapText('Copy text');
+    await tester.tapText('Copy');
     expect(sms.isOpen(thread), isTrue);
     expect(marked(bench), 2);
   });

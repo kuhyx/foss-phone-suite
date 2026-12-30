@@ -22,15 +22,15 @@ void main() {
 
   testWidgets('keeps what is switched on', (tester) async {
     final bench = await openSettings(tester);
-    await tester.tapText('Delivery reports');
-    await tester.tapText('Groups by separate SMS');
+    await tester.tapText('Reports');
+    await tester.tapText('Groups');
     expect(bench.sms.stored, {'delivery_reports': '1', 'group_sms': '1'});
     for (final tile in tester.widgetList<SwitchListTile>(
       find.byType(SwitchListTile),
     )) {
       expect(tile.value, isTrue);
     }
-    await tester.tapText('Delivery reports');
+    await tester.tapText('Reports');
     expect(bench.sms.stored, {'group_sms': '1'});
   });
 
@@ -42,9 +42,9 @@ void main() {
 
   testWidgets('explains the missing role until it is given', (tester) async {
     await openSettings(tester, isDefault: false);
-    await tester.tapText('Set as default');
-    expect(find.text('Set as default'), findsNothing);
-    expect(find.text('Delivery reports'), findsOneWidget);
+    await tester.tapText('Default');
+    expect(find.text('Default'), findsNothing);
+    expect(find.text('Reports'), findsOneWidget);
   });
 
   group('quick answers', () {
@@ -57,7 +57,7 @@ void main() {
 
     testWidgets('can be added', (tester) async {
       final bench = await openSettings(tester, answers: ['Later']);
-      await tester.tapTip('Add an answer');
+      await tester.tapTip('Add');
       final save = find.widgetWithText(FilledButton, 'Save');
       await tester.enterText(find.byType(TextField), '  ');
       await tester.pump();
@@ -90,7 +90,7 @@ void main() {
 
     testWidgets('can be removed', (tester) async {
       final bench = await openSettings(tester, answers: ['Later', 'No']);
-      await tester.tapTip('Remove "Later"');
+      await tester.tapTip('Remove: "Later"');
       expect(find.text('Later'), findsNothing);
       expect(bench.sms.stored['answers'], '["No"]');
     });

@@ -78,7 +78,7 @@ class _HomePageState extends State<HomePage> {
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${formatBytes(volume.used)} used of ${formatBytes(volume.total)}'),
+                  Text('${formatBytes(volume.used)} / ${formatBytes(volume.total)}'),
                   const SizedBox(height: AppSpacing.xs),
                   LinearProgressIndicator(value: volume.total == 0 ? 0 : volume.used / volume.total),
                 ],
@@ -99,7 +99,7 @@ class _HomePageState extends State<HomePage> {
           ),
           ListTile(
             leading: const Icon(Icons.data_usage),
-            title: const Text('Largest files'),
+            title: const Text('Largest'),
             onTap: () => _open(BrowserSource.largest(roots)),
           ),
           for (final kind in FileKind.values)

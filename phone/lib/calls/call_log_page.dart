@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/access.dart';
 import 'package:suite_phone/app/attempt.dart';
+import 'package:suite_phone/app/consent.dart';
 import 'package:suite_phone/app/services.dart';
 import 'package:suite_phone/app/when.dart';
 import 'package:suite_phone/calls/call_log_store.dart';
@@ -25,7 +26,7 @@ const writeCallLog = 'android.permission.WRITE_CALL_LOG';
 
 /// The name to show for a logged number.
 String callerName(Services services, LoggedCall call) {
-  if (call.number.isEmpty) return 'Hidden number';
+  if (call.number.isEmpty) return 'Hidden';
   final contact = services.directory.byNumber(call.number);
   if (contact != null) return contact.name;
   return call.cachedName.isEmpty ? call.number : call.cachedName;
@@ -136,12 +137,9 @@ class _CallLogPageState extends State<CallLogPage> {
 
   Future<void> _setLookup({required bool on}) async {
     final android = _services.android;
-    await attempt(context, 'remember this', () async {
+    await attempt(context, 'Lookup', () async {
       if (on && !await android.requestPermissions([readContacts])) {
-        throw PlatformException(
-          code: 'denied',
-          message: 'Phone has to know your contacts, to leave them out.',
-        );
+        throw PlatformException(code: 'denied', message: 'Contacts');
       }
       await _services.ratings.want(on: on);
       await _services.directory.reload();
@@ -168,11 +166,11 @@ class _CallLogPageState extends State<CallLogPage> {
   Future<void> _clear() async {
     final sure = await confirmDestructive(
       context,
-      title: 'Delete the whole call log?',
-      message: 'Every entry is removed from the phone.',
+      title: 'Delete?',
+      message: 'Calls × ${_calls?.length ?? 0}',
     );
     if (!sure || !mounted) return;
-    await attempt(context, 'delete the log', _services.log.deleteAll);
+    await attempt(context, 'Delete', _services.log.deleteAll);
     await _load();
   }
 
@@ -277,17 +275,9 @@ class _CallLogPageState extends State<CallLogPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Warn of unknown spam callers?',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Spam?', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
-          const Text(
-            'When a stranger with a Polish number calls, Phone can look the '
-            'number up on odebractelefon.pl, where people rate callers. The '
-            'site sees the number and your IP address. Your contacts and '
-            'whoever you talked to are never looked up.',
-          ),
+          const Text(spamQuestionConsent),
           const SizedBox(height: AppSpacing.sm),
           Align(
             alignment: Alignment.centerRight,
@@ -300,7 +290,7 @@ class _CallLogPageState extends State<CallLogPage> {
                 ),
                 FilledButton(
                   onPressed: () => _setLookup(on: true),
-                  child: const Text('Turn on'),
+                  child: const Text('Enable'),
                 ),
               ],
             ),
@@ -311,11 +301,8 @@ class _CallLogPageState extends State<CallLogPage> {
   );
 
   Widget _switch() => SwitchListTile(
-    title: const Text('Look up strangers'),
-    subtitle: const Text(
-      'odebractelefon.pl tells who is rated badly. It sees the number and '
-      'your IP address.',
-    ),
+    title: const Text('Lookup'),
+    subtitle: const Text(spamSwitchConsent),
     value: _lookup ?? false,
     onChanged: (on) => _setLookup(on: on),
   );
@@ -330,18 +317,14 @@ class _CallLogPageState extends State<CallLogPage> {
     if (_error != null) {
       return Empty(
         icon: Icons.error_outline,
-        title: 'The call log could not be read',
-        message: '$_error Open the app again to retry.',
+        title: 'Unreadable',
+        message: '$_error',
       );
     }
     final calls = _calls;
     if (calls == null) return const Center(child: AppProgress());
     if (calls.isEmpty && _query.isEmpty) {
-      return const Empty(
-        icon: Icons.history,
-        title: 'No calls yet',
-        message: 'Open the dial pad to make one.',
-      );
+      return const Empty(icon: Icons.history, title: 'Empty', message: '');
     }
     final now = DateTime.now();
     final all = groupCalls(calls)
@@ -351,14 +334,7 @@ class _CallLogPageState extends State<CallLogPage> {
       return ListView(
         children: [
           _switch(),
-          const Empty(
-            icon: Icons.verified_user,
-            title: 'No spam',
-            message:
-                'Numbers you report or block come here, their neighbours, '
-                'callers your network warns of, and strangers who call on '
-                'several days without a talk.',
-          ),
+          const Empty(icon: Icons.verified_user, title: 'Clean', message: ''),
         ],
       );
     }
@@ -405,14 +381,14 @@ class _CallLogPageState extends State<CallLogPage> {
       title: TextField(
         decoration: const InputDecoration(
           prefixIcon: Icon(Icons.search),
-          hintText: 'Search name or number',
+          hintText: 'Search',
         ),
         onChanged: (text) => setState(() => _query = text),
       ),
       actions: [
         if (_calls?.isNotEmpty ?? false)
           IconButton(
-            tooltip: 'Delete all',
+            tooltip: 'Clear',
             icon: const Icon(Icons.delete_sweep),
             onPressed: _clear,
           ),
@@ -420,7 +396,7 @@ class _CallLogPageState extends State<CallLogPage> {
     ),
     floatingActionButton: FloatingActionButton(
       heroTag: null,
-      tooltip: 'Dial pad',
+      tooltip: 'Dialpad',
       onPressed: () => _open(DialPadPage(services: _services)),
       child: const Icon(Icons.dialpad),
     ),
@@ -428,8 +404,8 @@ class _CallLogPageState extends State<CallLogPage> {
       android: _services.android,
       permissions: const [readCallLog, writeCallLog],
       icon: Icons.history,
-      title: 'Your call log',
-      reason: 'To list your calls, Phone needs access to the call log.',
+      title: 'Calls',
+      reason: '',
       onGranted: () {
         unawaited(_load());
         unawaited(_services.directory.reload());

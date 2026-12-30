@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/contacts/block.dart';
 import 'package:suite_phone/contacts/blocked_page.dart';
 import 'package:suite_phone/contacts/blocked_store.dart';
@@ -26,36 +27,36 @@ void main() {
         ..isDialer = false
         ..acceptsRole = false;
       await page(tester);
-      expect(find.byTooltip('Block a number'), findsNothing);
-      await tester.tapText('Set as default');
-      expect(find.text('Not the default phone app'), findsOneWidget);
+      expect(find.byTooltip('Block'), findsNothing);
+      await tester.tapText('Default');
+      expect(find.text('Default?'), findsOneWidget);
       android.acceptsRole = true;
-      await tester.tapText('Set as default');
+      await tester.tapText('Default');
       expect(find.text('700 800 900'), findsOneWidget);
-      expect(find.byTooltip('Block a number'), findsOneWidget);
+      expect(find.byTooltip('Block'), findsOneWidget);
     });
 
     testWidgets('says how to add the first number', (tester) async {
       android.tables.clear();
       await page(tester);
-      expect(find.text('Nothing blocked'), findsOneWidget);
-      expect(find.text('Add a number with +.'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
+      expect(find.byTooltip('Block'), findsOneWidget);
     });
 
     testWidgets('says what to do when it cannot be read', (tester) async {
       android.failing.add('query');
       await page(tester);
-      expect(find.text('The list could not be read'), findsOneWidget);
-      expect(find.text('query failed Go back and try again.'), findsOneWidget);
+      expect(find.text('Unreadable'), findsOneWidget);
+      expect(find.text('query failed'), findsOneWidget);
     });
 
     testWidgets('unblocks a number', (tester) async {
       await page(tester);
       android.tables.clear();
-      await tester.tapTip('Unblock 700 800 900');
+      await tester.tapTip('Unblock: 700 800 900');
       expect(android.ops.single.type, 'delete');
       expect(android.ops.single.uri, '$blockedUri/3');
-      expect(find.text('Nothing blocked'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
     });
 
     testWidgets('says so when unblocking fails, and keeps the number', (
@@ -63,11 +64,8 @@ void main() {
     ) async {
       android.failing.add('batch');
       await page(tester);
-      await tester.tapTip('Unblock 700 800 900');
-      expect(
-        find.text('Could not unblock the number. batch failed'),
-        findsOneWidget,
-      );
+      await tester.tapTip('Unblock: 700 800 900');
+      expect(find.text('✕ Unblock: batch failed'), findsOneWidget);
       expect(find.text('700 800 900'), findsOneWidget);
     });
 
@@ -78,7 +76,7 @@ void main() {
       await page(tester);
       await tester.fling(find.text('15'), const Offset(0, -9000), 9000);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Unblock 49'));
+      await tester.tap(find.byTooltip('Unblock: 49'));
       await tester.pumpAndSettle();
       expect(android.ops.single.uri, '$blockedUri/49');
     });
@@ -87,13 +85,13 @@ void main() {
   group('adding a number', () {
     Future<void> type(WidgetTester tester, String number) async {
       await page(tester);
-      await tester.tapTip('Block a number');
+      await tester.tapTip('Block');
       await tester.enterText(find.bySemanticsLabel('Number'), number);
     }
 
     testWidgets('with the button', (tester) async {
       await type(tester, ' 600 ');
-      await tester.tapText('Block');
+      await tester.tapOn(find.widgetWithText(FilledButton, 'Block'));
       expect(android.ops.single.values, {'original_number': '600'});
     });
 
@@ -106,8 +104,8 @@ void main() {
 
     testWidgets('blank or cancelled blocks nothing', (tester) async {
       await type(tester, ' ');
-      await tester.tapText('Block');
-      await tester.tapTip('Block a number');
+      await tester.tapOn(find.widgetWithText(FilledButton, 'Block'));
+      await tester.tapTip('Block');
       await tester.enterText(find.bySemanticsLabel('Number'), '602');
       await tester.tapText('Cancel');
       expect(android.batches, isEmpty);
@@ -131,7 +129,7 @@ void main() {
       await tester.tapText('go');
       await tester.tapText('Block');
       expect(android.ops.single.values, {'original_number': '600'});
-      expect(find.text('600 is blocked.'), findsOneWidget);
+      expect(find.text('Blocked: 600'), findsOneWidget);
     });
 
     testWidgets('says what is missing when Phone is not the default', (
@@ -139,10 +137,7 @@ void main() {
     ) async {
       android.isDialer = false;
       await go(tester);
-      expect(
-        find.text('Set Phone as your default phone app to block numbers.'),
-        findsOneWidget,
-      );
+      expect(find.text('⚠ Default'), findsOneWidget);
       expect(android.batches, isEmpty);
     });
 
@@ -152,11 +147,8 @@ void main() {
       android.failing.add('batch');
       await go(tester);
       await tester.tapText('Block');
-      expect(
-        find.text('Could not block the number. batch failed'),
-        findsOneWidget,
-      );
-      expect(find.text('600 is blocked.'), findsNothing);
+      expect(find.text('✕ Block: batch failed'), findsOneWidget);
+      expect(find.text('Blocked: 600'), findsNothing);
     });
   });
 }

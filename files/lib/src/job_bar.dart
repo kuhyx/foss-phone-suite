@@ -32,7 +32,7 @@ class JobBar extends StatelessWidget {
                 : [
                     Expanded(child: Text('${clip!.paths.length} to ${clip.move ? 'move' : 'copy'}')),
                     TextButton(onPressed: jobs.dropClip, child: const Text('Cancel')),
-                    FilledButton(onPressed: onPaste, child: const Text('Paste here')),
+                    FilledButton(onPressed: onPaste, child: const Text('Paste')),
                   ],
           ),
         ),

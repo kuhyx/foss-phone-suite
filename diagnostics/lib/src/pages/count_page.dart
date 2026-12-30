@@ -40,7 +40,9 @@ class _CountPageState extends State<CountPage> {
   }
 
   void _answer(int counted) => context.leave(
-    counted == _times ? Result.passed('Counted all $_times') : Result.failed('Counted $counted of $_times'),
+    counted == _times
+        ? Result.passed('Counted: $_times/$_times')
+        : Result.failed('Counted: $counted/$_times'),
   );
 
   @override
@@ -49,7 +51,7 @@ class _CountPageState extends State<CountPage> {
     body: Center(child: Icon(widget.check.icon, size: AppSpacing.xxl * 2)),
     actions: [
       if (_given && !_running) ...[
-        const Text('How many did you count?', textAlign: TextAlign.center),
+        const Text('Count?', textAlign: TextAlign.center),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: AppSpacing.sm,

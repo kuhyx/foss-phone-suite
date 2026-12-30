@@ -113,7 +113,7 @@ class FakePhone {
   }
 }
 
-const absent = 'This phone has none';
+const absent = 'None';
 
 /// The one behind the channels in this test.
 late FakePhone phone;
@@ -160,7 +160,7 @@ Future<void> start(WidgetTester tester, Check check) async {
 Future<void> again(WidgetTester tester, Check check) async {
   await tester.tap(row(check));
   await tester.pumpAndSettle();
-  await tap(tester, 'Test again');
+  await tap(tester, 'Retest');
 }
 
 /// What the row of [check] shows and, once it was tested, what its sheet says.
@@ -178,12 +178,7 @@ Future<void> expectResult(WidgetTester tester, Check check, Outcome outcome, Str
     await tester.pumpAndSettle();
   }
   final texts = tester.widgetList<Text>(find.descendant(of: sheet, matching: find.byType(Text)));
-  expect(texts.map((text) => text.data), [
-    check.title,
-    outcome.label,
-    if (note.isNotEmpty) note,
-    'Test again',
-  ]);
+  expect(texts.map((text) => text.data), [check.title, outcome.label, if (note.isNotEmpty) note, 'Retest']);
   await tester.tapAt(const Offset(10, 10));
   await tester.pumpAndSettle();
   expect(sheet, findsNothing);

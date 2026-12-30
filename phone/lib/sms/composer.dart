@@ -62,9 +62,11 @@ class Composer extends StatelessWidget {
     if (!canAnswer(numbers)) {
       return const Padding(
         padding: EdgeInsets.all(AppSpacing.md),
-        child: Text(
-          'You cannot answer this sender.',
-          textAlign: TextAlign.center,
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          children: [Icon(Icons.block), Text('Unanswerable')],
         ),
       );
     }
@@ -73,11 +75,8 @@ class Composer extends StatelessWidget {
     return SingleChildScrollView(
       child: RoleNote(
         sms: sms,
-        onOther: () => attempt(
-          context,
-          'open the other app',
-          () => openInOtherApp(sms, numbers, text),
-        ),
+        onOther: () =>
+            attempt(context, 'Open', () => openInOtherApp(sms, numbers, text)),
       ),
     );
   }
@@ -189,7 +188,11 @@ class _WriterState extends State<_Writer> {
           ),
           // To several people it would be one SMS each, not a group.
           if (_linked && _draft.canGoPlain && widget.of.numbers.length == 1)
-            TextButton(onPressed: _sendPlain, child: const Text('Send as SMS')),
+            TextButton.icon(
+              onPressed: _sendPlain,
+              icon: const Icon(Icons.send),
+              label: const Text('SMS'),
+            ),
           IconButton(
             tooltip: 'Hide',
             onPressed: _draft.forgetProblem,
@@ -264,9 +267,7 @@ class _WriterState extends State<_Writer> {
             if (_draft.sending)
               TextInputFormatter.withFunction((old, _) => old),
           ],
-          decoration: InputDecoration(
-            hintText: _linked ? 'Message' : 'Text message',
-          ),
+          decoration: InputDecoration(hintText: _linked ? 'Message' : 'SMS'),
         ),
       ),
       IconButton(

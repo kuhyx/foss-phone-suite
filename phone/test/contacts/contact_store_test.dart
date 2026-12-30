@@ -149,7 +149,7 @@ void main() {
       Account('com.google', 'me@example.com'),
       Account(),
     ]);
-    expect(const Account().label, 'This phone');
+    expect(const Account().label, 'Phone');
     expect(const Account('a', 'b').hashCode, const Account('a', 'b').hashCode);
   });
 

@@ -13,7 +13,7 @@ Future<bool> attempt(
     return true;
   } on PlatformException catch (e) {
     if (context.mounted) {
-      showError(context, 'Could not $what. ${e.message ?? 'Try again.'}');
+      showError(context, '✕ $what: ${e.message ?? 'Retry'}');
     }
     return false;
   }

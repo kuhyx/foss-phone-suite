@@ -16,7 +16,7 @@ class SmsSettingsPage extends StatelessWidget {
     final answers = [...sms.prefs.answers];
     final text = await askForText(
       context,
-      title: 'Quick answer',
+      title: 'Answer',
       action: 'Save',
       text: index == null ? '' : answers[index],
     );
@@ -28,26 +28,20 @@ class SmsSettingsPage extends StatelessWidget {
   /// How this app sends and announces messages.
   List<Widget> _sending() => [
     SwitchListTile(
-      title: const Text('Delivery reports'),
-      subtitle: const Text(
-        'Shows when a text reached the phone. Some operators charge '
-        'for it.',
-      ),
+      title: const Text('Reports'),
+      // Some operators charge for each one.
+      subtitle: const Text('💰?'),
       value: sms.prefs.deliveryReports,
       onChanged: (on) => sms.prefs.setDeliveryReports(on: on),
     ),
     SwitchListTile(
-      title: const Text('Groups by separate SMS'),
-      subtitle: const Text(
-        'Everyone gets the text alone and answers only you. Turned '
-        'off, a group gets one MMS and everyone sees all answers.',
-      ),
+      title: const Text('Groups'),
+      subtitle: Text(sms.prefs.groupAsSms ? 'SMS' : 'MMS'),
       value: sms.prefs.groupAsSms,
       onChanged: (on) => sms.prefs.setGroupAsSms(on: on),
     ),
     ListTile(
       title: const Text('Notifications'),
-      subtitle: const Text('Sound and look, in the system settings'),
       trailing: const Icon(Icons.open_in_new),
       onTap: sms.services.android.openAppSettings,
     ),
@@ -55,7 +49,7 @@ class SmsSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Message settings')),
+    appBar: AppBar(title: const Text('Settings')),
     body: ListenableBuilder(
       listenable: Listenable.merge([sms.prefs, sms.access]),
       builder: (context, _) {
@@ -70,12 +64,8 @@ class SmsSettingsPage extends StatelessWidget {
             // Google Messages has its own of these.
             if (!sms.access.linked) ..._sending(),
             ListTile(
-              title: const Text('RCS chats'),
-              subtitle: Text(
-                sms.access.paired
-                    ? 'Linked to Google Messages'
-                    : 'Through Google Messages, not linked',
-              ),
+              title: const Text('RCS'),
+              subtitle: Text(sms.access.paired ? 'Linked' : 'Unlinked'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(
                 context,
@@ -83,10 +73,10 @@ class SmsSettingsPage extends StatelessWidget {
               ),
             ),
             SectionHeader(
-              'Quick answers to a call',
+              'Answers',
               padding: SectionHeader.defaultPadding,
               action: IconButton(
-                tooltip: 'Add an answer',
+                tooltip: 'Add',
                 onPressed: () => _edit(context, null),
                 icon: const Icon(Icons.add),
               ),
@@ -96,7 +86,7 @@ class SmsSettingsPage extends StatelessWidget {
                 title: Text(answer),
                 onTap: () => _edit(context, i),
                 trailing: IconButton(
-                  tooltip: 'Remove "$answer"',
+                  tooltip: 'Remove: "$answer"',
                   onPressed: () =>
                       unawaited(prefs.setAnswers([...answers]..removeAt(i))),
                   icon: const Icon(Icons.delete_outline),

@@ -40,12 +40,12 @@ class RecordPanel extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               IconButton(tooltip: 'Discard', icon: const Icon(Icons.delete_outline), onPressed: onDiscard),
-              IconButton.filled(tooltip: 'Stop and save', icon: const Icon(Icons.stop), onPressed: onStop),
+              IconButton.filled(tooltip: 'Save', icon: const Icon(Icons.stop), onPressed: onStop),
               if (running)
-                IconButton(tooltip: 'Pause recording', icon: const Icon(Icons.pause), onPressed: onPause)
+                IconButton(tooltip: 'Pause', icon: const Icon(Icons.pause), onPressed: onPause)
               else
                 IconButton(
-                  tooltip: 'Resume recording',
+                  tooltip: 'Resume',
                   icon: const Icon(Icons.fiber_manual_record),
                   onPressed: onResume,
                 ),

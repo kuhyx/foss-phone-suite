@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/android.dart';
 import 'package:suite_phone/calls/dialer.dart';
 
@@ -119,7 +119,7 @@ void main() {
       tester,
     ) async {
       await call(tester, '600');
-      expect(find.textContaining('needs your permission'), findsOneWidget);
+      expect(find.widgetWithText(AlertDialog, 'Calls'), findsOneWidget);
       expect(done(), isEmpty);
       await tester.tapText('Continue');
       expect(done(), [
@@ -130,7 +130,7 @@ void main() {
 
     testWidgets('is handed to the system app after "Not now"', (tester) async {
       await call(tester, '600');
-      await tester.tapText('Not now');
+      await tester.tapText('Later');
       expect(done(), ['systemDial 600']);
     });
 
@@ -178,7 +178,7 @@ void main() {
     ) async {
       android.failing.add('systemDial');
       await call(tester, '600');
-      await tester.tapText('Not now');
+      await tester.tapText('Later');
       expect(find.textContaining('Could not place the call'), findsOneWidget);
     });
   });
@@ -214,7 +214,7 @@ void main() {
     testWidgets('*#06# points to About phone', (tester) async {
       await call(tester, '*#06#');
       expect(find.textContaining('IMEI'), findsWidgets);
-      await tester.tapText('About phone');
+      await tester.tapText('Settings');
       expect(done(), ['openDeviceInfo']);
     });
 
@@ -232,10 +232,7 @@ void main() {
     testWidgets('a refused secret code says what is needed', (tester) async {
       android.failing.add('sendSpecialCode');
       await call(tester, '*#*#4636#*#*');
-      expect(
-        find.textContaining('must be your default phone app'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('✕ Default: '), findsOneWidget);
     });
 
     testWidgets('network codes are placed as calls', (tester) async {
@@ -262,7 +259,7 @@ void main() {
 
     testWidgets('is not called without the permission', (tester) async {
       await hold(tester);
-      await tester.tapText('Not now');
+      await tester.tapText('Later');
       expect(done(), isEmpty);
     });
 
@@ -270,7 +267,7 @@ void main() {
       allowCalls();
       android.failing.add('callVoicemail');
       await hold(tester);
-      expect(find.textContaining('Could not call voicemail'), findsOneWidget);
+      expect(find.textContaining('✕ Voicemail: '), findsOneWidget);
     });
   });
 }

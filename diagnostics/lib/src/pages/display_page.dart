@@ -49,11 +49,8 @@ class _DisplayPageState extends State<DisplayPage> {
         if (_shown < 0)
           FilledButton(onPressed: _next, child: const Text('Start'))
         else ...[
-          TextButton(onPressed: () => setState(() => _shown = 0), child: const Text('Show them again')),
-          const Verdict(
-            question: 'Was every colour even, without dots, lines or stains?',
-            failed: 'Dots, lines or stains',
-          ),
+          TextButton(onPressed: () => setState(() => _shown = 0), child: const Text('Again')),
+          const Verdict(question: 'Spotless?', failed: 'Stains'),
         ],
       ],
     );

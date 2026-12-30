@@ -29,23 +29,23 @@ void main() {
     testWidgets('a hand comes and goes', (tester) async {
       await start(tester, Check.light);
       await watch(tester);
-      expect(find.text('Hand is near'), findsOne);
+      expect(find.text('Near'), findsOne);
       cover();
       await watch(tester);
       await tester.pumpAndSettle();
-      await expectResult(tester, Check.light, Outcome.passed, 'Feels the hand, light from 2 to 300 lx');
+      await expectResult(tester, Check.light, Outcome.passed, 'Sensed, 2–300 lx');
     });
 
     testWidgets('a phone with a light sensor only', (tester) async {
       phone.sensors['proximity'] = null;
       await start(tester, Check.light);
       await watch(tester);
-      expect(find.text('Hand is near'), findsNothing);
+      expect(find.text('Near'), findsNothing);
       cover();
       phone.sensors['proximity'] = null;
       await watch(tester);
       await tester.pumpAndSettle();
-      await expectResult(tester, Check.light, Outcome.passed, 'light from 2 to 300 lx');
+      await expectResult(tester, Check.light, Outcome.passed, '2–300 lx');
     });
 
     testWidgets('a phone with neither', (tester) async {
@@ -61,14 +61,9 @@ void main() {
     testWidgets('sensors that never notice the hand fail', (tester) async {
       await start(tester, Check.light);
       await watch(tester);
-      await tester.tap(find.text('It does not work'));
+      await tester.tap(find.text('Broken'));
       await watch(tester);
-      await expectResult(
-        tester,
-        Check.light,
-        Outcome.failed,
-        'Not seen: hand is near, gets darker under the hand',
-      );
+      await expectResult(tester, Check.light, Outcome.failed, 'Unseen: near, darker');
     });
   });
 
@@ -79,7 +74,7 @@ void main() {
     ];
 
     Future<void> take(WidgetTester tester) async {
-      await tap(tester, 'Take a photo');
+      await tap(tester, 'Shoot');
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(photos(), hasLength(1));
@@ -89,7 +84,7 @@ void main() {
       await start(tester, Check.rearCamera);
       expect(tester.widget<Texture>(find.byType(Texture)).textureId, 1);
       await take(tester);
-      await tap(tester, 'Take another');
+      await tap(tester, 'Retake');
       expect(photos(), isEmpty);
       await take(tester);
       await tap(tester, 'Yes');
@@ -102,7 +97,7 @@ void main() {
     testWidgets('leaving while the photo is taken deletes it too', (tester) async {
       await start(tester, Check.frontCamera);
       expect((phone.named('openCamera').single.arguments as Map)['front'], isTrue);
-      await tester.tap(find.text('Take a photo'));
+      await tester.tap(find.text('Shoot'));
       await tester.pump();
       await tap(tester, 'Skip');
       await tester.pump(const Duration(seconds: 2));
@@ -113,7 +108,7 @@ void main() {
     testWidgets('no permission or no camera', (tester) async {
       phone.granted.clear();
       await start(tester, Check.frontCamera);
-      await expectResult(tester, Check.frontCamera, Outcome.untested, 'Needs the camera permission');
+      await expectResult(tester, Check.frontCamera, Outcome.untested, 'Denied');
       phone.granted.add(SuitePermission.camera);
       phone.broken['openCamera'] = PlatformException(code: 'absent');
       await tap(tester, Check.frontCamera.title);
@@ -124,16 +119,16 @@ void main() {
   group('fingerprint', () {
     testWidgets('a known finger passes', (tester) async {
       await start(tester, Check.fingerprint);
-      await expectResult(tester, Check.fingerprint, Outcome.passed, 'Knows the finger');
+      await expectResult(tester, Check.fingerprint, Outcome.passed, 'Recognised');
     });
 
     testWidgets('a cancelled question can be asked again', (tester) async {
       phone.knowsFinger = false;
       await start(tester, Check.fingerprint);
-      await tap(tester, 'Try again');
+      await tap(tester, 'Retry');
       expect(phone.named('fingerprint'), hasLength(2));
-      await tap(tester, 'It does not work');
-      await expectResult(tester, Check.fingerprint, Outcome.failed, 'Does not know the finger');
+      await tap(tester, 'Broken');
+      await expectResult(tester, Check.fingerprint, Outcome.failed, 'Unrecognised');
     });
 
     testWidgets('no saved finger, or no sensor', (tester) async {
@@ -149,10 +144,10 @@ void main() {
   testWidgets('charging port waits for the cable', (tester) async {
     await start(tester, Check.charging);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Power arrives'), findsOne);
+    expect(find.text('Power'), findsOne);
     phone.battery['plugged'] = true;
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    await expectResult(tester, Check.charging, Outcome.passed, 'Power arrives');
+    await expectResult(tester, Check.charging, Outcome.passed, 'Power');
   });
 }

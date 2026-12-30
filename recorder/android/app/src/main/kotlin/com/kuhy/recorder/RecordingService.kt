@@ -165,7 +165,7 @@ class RecordingService : Service() {
         val running = phase != PAUSED
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(if (running) "Recording" else "Recording paused")
+            .setContentTitle(if (running) "Recording" else "Paused")
             .setContentIntent(open)
             .setOngoing(true)
             .setWhen(System.currentTimeMillis() - elapsed())

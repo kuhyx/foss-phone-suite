@@ -19,8 +19,8 @@ void main() {
     phone.broken['radio'] = PlatformException(code: 'failed', message: 'The antenna is gone');
     phone.vibrationOn = false;
     await open(tester);
-    await tap(tester, 'Include tests that need your help');
-    await tap(tester, 'Start 13 tests');
+    await tap(tester, '✋ Manual');
+    await tap(tester, 'Start (13)');
 
     final file = Directory(phone.records!).listSync().single as File;
     final record = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
@@ -45,7 +45,7 @@ void main() {
     });
     // Android would drop the vibration without a word; that is no broken motor.
     expect(checks['vibration'], containsPair('outcome', 'untested'));
-    expect(checks['vibration'], containsPair('why', startsWith("Vibration is off in the phone's settings.")));
+    expect(checks['vibration'], containsPair('why', 'Disabled ⚙'));
     expect(phone.named('vibrate'), isEmpty);
   });
 

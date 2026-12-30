@@ -74,7 +74,7 @@ void main() {
     testWidgets('offers to add an unknown number', (tester) async {
       final sms = await bar(tester, [_stranger]);
       await tester.tapText(_stranger);
-      await tester.tapText('Add to contacts');
+      await tester.tapText('Add');
       final page = tester.widget<EditPage>(find.byType(EditPage));
       expect((page.contact, page.number), (null, _stranger));
 
@@ -107,17 +107,17 @@ void main() {
       await bar(tester, ['InPost']);
       await tester.tapText('InPost');
       expect(find.text('Copy'), findsOneWidget);
-      expect(find.text('Add to contacts'), findsNothing);
+      expect(find.text('Add'), findsNothing);
     });
 
     testWidgets('of an unknown sender leads nowhere', (tester) async {
       await bar(tester, ['']);
-      await tester.tapText('Unknown sender');
+      await tester.tapText('Unknown');
       expect(find.byType(BottomSheet), findsNothing);
       expect(find.byTooltip('Call'), findsNothing);
       await tester.tapTip('More');
       expect(find.text('Block'), findsNothing);
-      expect(find.text('Delete conversation'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
     });
 
     testWidgets('of a group leads to its people', (tester) async {
@@ -141,7 +141,7 @@ void main() {
 
       await pick('Call');
       expect(bench.android.log, contains('placeCall $_stranger'));
-      await pick('Send message');
+      await pick('Message');
       final page = tester.widget<ConversationPage>(
         find.byType(ConversationPage),
       );
@@ -178,7 +178,7 @@ void main() {
       expect(bench.android.ops, isEmpty);
       await tester.tapText('Block');
       expect(bench.android.ops.single.values, {'original_number': anna});
-      expect(find.text('$anna is blocked.'), findsOneWidget);
+      expect(find.text('Blocked: $anna'), findsOneWidget);
 
       // The same number may be on the list in several writings.
       blocked(['997', '600 100 200', anna]);
@@ -190,7 +190,7 @@ void main() {
         [for (final op in bench.android.ops) (op.type, op.uri)],
         [('delete', '$blockedUri/2'), ('delete', '$blockedUri/3')],
       );
-      expect(find.text('$anna is unblocked.'), findsOneWidget);
+      expect(find.text('Unblocked: $anna'), findsOneWidget);
     });
 
     testWidgets('that cannot be taken back says so', (tester) async {
@@ -199,11 +199,8 @@ void main() {
       await bar(tester, [anna]);
       await tester.tapTip('More');
       await tester.tapText('Unblock');
-      expect(
-        find.text('Could not unblock the number. batch failed'),
-        findsOneWidget,
-      );
-      expect(find.text('$anna is unblocked.'), findsNothing);
+      expect(find.text('✕ Unblock: batch failed'), findsOneWidget);
+      expect(find.text('Unblocked: $anna'), findsNothing);
     });
 
     testWidgets('works for senders with letters', (tester) async {
@@ -226,16 +223,13 @@ void main() {
         ..failing.add('query');
       await tester.tapTip('More');
       await tester.tapText('Block');
-      expect(
-        find.text('Set Phone as your default phone app to block numbers.'),
-        findsOneWidget,
-      );
+      expect(find.text('⚠ Default'), findsOneWidget);
     });
 
     testWidgets('is not offered for a group', (tester) async {
       await bar(tester, [anna, jan]);
       await tester.tapTip('More');
-      expect(find.text('Delete conversation'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
       expect(find.text('Block'), findsNothing);
     });
   });
@@ -254,8 +248,8 @@ void main() {
   group('deleting the conversation', () {
     Future<void> ask(WidgetTester tester) async {
       await tester.tapTip('More');
-      await tester.tapText('Delete conversation');
-      expect(find.text('Delete this conversation?'), findsOneWidget);
+      await tester.tapText('Delete');
+      expect(find.text('Delete?'), findsOneWidget);
     }
 
     testWidgets('asks, then closes it', (tester) async {
@@ -286,10 +280,7 @@ void main() {
       await bar(tester, [anna]);
       await ask(tester);
       await tester.tapText('Delete');
-      expect(
-        find.text('Could not delete the conversation. batch failed'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Delete: batch failed'), findsOneWidget);
       expect(find.text('the messages'), findsOneWidget);
     });
 
@@ -341,7 +332,7 @@ void main() {
         expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
       }
       await tester.tapTip('More');
-      await tester.tapText('Delete conversation');
+      await tester.tapText('Delete');
       await tester.tapText('Delete');
       expect(find.text('go'), findsOneWidget);
     });

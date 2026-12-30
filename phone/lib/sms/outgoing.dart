@@ -45,10 +45,7 @@ class Outgoing {
       await _sms.relay.send(
         numbers: numbers,
         text: text,
-        files: [
-          for (final file in files)
-            await _part(file, _linkedRoom, 'to be sent here', 2560),
-        ],
+        files: [for (final file in files) await _part(file, _linkedRoom, 2560)],
       );
       return;
     }
@@ -66,8 +63,7 @@ class Outgoing {
     // Four bytes is the most a letter takes.
     final room = limit - _overhead - text.length * 4;
     final parts = [
-      for (final file in files)
-        await _part(file, room ~/ files.length, 'for an MMS', 1600),
+      for (final file in files) await _part(file, room ~/ files.length, 1600),
     ];
     await _android.sendMms(
       threadId: threadId,
@@ -84,19 +80,14 @@ class Outgoing {
     // It goes away with the role unless the user gave it as well.
     if (!await android.hasPermissions([sendSms]) &&
         !await android.requestPermissions([sendSms])) {
-      throw _problem('Android does not let Phone send SMS.');
+      throw _problem('Denied');
     }
     await _sms.relay.sendPlain(numbers, text);
   }
 
   /// [file] in at most [room] bytes; a picture is at most [side] pixels wide
-  /// and high. [purpose] ends the sentence about a file that is too large.
-  Future<MmsPart> _part(
-    OutgoingFile file,
-    int room,
-    String purpose,
-    int side,
-  ) async {
+  /// and high.
+  Future<MmsPart> _part(OutgoingFile file, int room, int side) async {
     final (:uri, :info) = file;
     final isPicture = info.type.startsWith('image/');
     // A small GIF keeps moving when it is left alone.
@@ -106,7 +97,7 @@ class Outgoing {
         return MmsPart(bytes: bytes, type: info.type, name: info.name);
       }
       if (!isPicture) {
-        throw _problem('${info.name} is too large $purpose.');
+        throw _problem('${info.name}: Large');
       }
     }
     for (final maxSide in [side, 1024, 640, 320]) {
@@ -117,7 +108,7 @@ class Outgoing {
           quality: quality,
         );
         if (bytes == null) {
-          throw _problem('${info.name} cannot be read. Choose another one.');
+          throw _problem('${info.name}: Unreadable');
         }
         if (bytes.length <= room) {
           final name = info.name.replaceFirst(RegExp(r'\.\w+$'), '');
@@ -125,7 +116,7 @@ class Outgoing {
         }
       }
     }
-    throw _problem('The pictures do not fit into one MMS. Send fewer.');
+    throw _problem('Oversized');
   }
 
   static PlatformException _problem(String message) =>

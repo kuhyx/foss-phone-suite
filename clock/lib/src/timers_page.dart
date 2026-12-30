@@ -23,7 +23,7 @@ class TimersPage extends StatelessWidget {
   void _add(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (context) => Scaffold(
-        appBar: AppBar(title: const Text('New timer')),
+        appBar: AppBar(title: const Text('Timer')),
         body: TimerKeypad(
           onStart: (length, label) {
             Navigator.of(context).pop();
@@ -42,11 +42,7 @@ class TimersPage extends StatelessWidget {
     ),
     floatingActionButton: timers.isEmpty
         ? null
-        : FloatingActionButton(
-            tooltip: 'New timer',
-            onPressed: () => _add(context),
-            child: const Icon(Icons.add),
-          ),
+        : FloatingActionButton(tooltip: 'Add', onPressed: () => _add(context), child: const Icon(Icons.add)),
     body: timers.isEmpty
         ? TimerKeypad(onStart: _start)
         : Ticking(

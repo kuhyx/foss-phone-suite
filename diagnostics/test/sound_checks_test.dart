@@ -22,7 +22,7 @@ void main() {
       final beeps = (arguments['sound'] as Uint8List).length ~/ (2 * 12000 * 4);
       expect(beeps, inInclusiveRange(2, 4));
       await tap(tester, '$beeps');
-      await expectResult(tester, Check.earpiece, Outcome.passed, 'Counted all $beeps');
+      await expectResult(tester, Check.earpiece, Outcome.passed, 'Counted: $beeps/$beeps');
     });
 
     testWidgets('flashes; the wrong count fails', (tester) async {
@@ -35,7 +35,7 @@ void main() {
       final flashes = phone.named('torch').where((call) => (call.arguments as Map)['on'] as bool).length;
       expect(phone.named('torch'), hasLength(2 * flashes));
       await tap(tester, '0');
-      await expectResult(tester, Check.flash, Outcome.failed, 'Counted 0 of $flashes');
+      await expectResult(tester, Check.flash, Outcome.failed, 'Counted: 0/$flashes');
     });
 
     testWidgets('a phone without a flash', (tester) async {
@@ -52,7 +52,7 @@ void main() {
     Future<void> record(WidgetTester tester) async {
       await tester.tap(find.text('Start'));
       await tester.pump();
-      expect(find.text('Speak now'), findsOne);
+      expect(find.text('Speak'), findsOne);
       await tester.pump(const Duration(seconds: 3));
     }
 
@@ -73,24 +73,19 @@ void main() {
       await start(tester, Check.microphone);
       await record(tester);
       await tester.pumpAndSettle();
-      await expectResult(tester, Check.microphone, Outcome.failed, 'Both microphones record only silence');
+      await expectResult(tester, Check.microphone, Outcome.failed, 'Silent: 2/2');
       phone.recording = tones([(300, 0)], const Duration(seconds: 1));
       await again(tester, Check.microphone);
       await record(tester);
       await tester.pumpAndSettle();
-      await expectResult(
-        tester,
-        Check.microphone,
-        Outcome.failed,
-        'One of the two microphones records only silence',
-      );
+      await expectResult(tester, Check.microphone, Outcome.failed, 'Silent: 1/2');
     });
 
     testWidgets('no permission, no microphone, or a user who left', (tester) async {
       phone.granted.clear();
       await start(tester, Check.microphone);
       await tap(tester, 'Start');
-      await expectResult(tester, Check.microphone, Outcome.untested, 'Needs the microphone permission');
+      await expectResult(tester, Check.microphone, Outcome.untested, 'Denied');
 
       phone.granted.add(SuitePermission.microphone);
       await tap(tester, Check.microphone.title);

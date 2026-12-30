@@ -28,7 +28,7 @@ Future<Result> _sensor(Check check, Device device, Sensor sensor) async =>
 
 Future<Result> _vibration(Device device) async {
   if (!await device.vibrationOn()) {
-    return const Result.untested("Vibration is off in the phone's settings. Turn it on, then test again.");
+    return const Result.untested('Disabled ⚙');
   }
   final still = await device.samples(Sensor.accelerometer, const Duration(milliseconds: 500));
   await device.vibrate(const Duration(milliseconds: 900));
@@ -39,7 +39,7 @@ Future<Result> _vibration(Device device) async {
 /// Each speaker gets a pitch of its own, so the microphone can tell which one is silent.
 Future<Result> _speakers(Device device, SuiteSystem system) async {
   if (!await system.request([SuitePermission.microphone])) {
-    return const Result.untested('Needs the microphone permission');
+    return const Result.untested('Denied');
   }
   const top = 1000.0;
   const bottom = 1500.0;
@@ -67,8 +67,8 @@ Result testStorage(String folder) {
     file.writeAsBytesSync(bytes, flush: true);
     final speed = size / max(1, watch.elapsedMicroseconds);
     return listEquals(file.readAsBytesSync(), bytes)
-        ? Result.passed('Reads back what it wrote, ${speed.round()} MB/s')
-        : const Result.failed('Reads back something else than it wrote');
+        ? Result.passed('${speed.round()} MB/s')
+        : const Result.failed('Corrupt');
   } on FileSystemException catch (e) {
     return Result.failed(e.osError?.message ?? e.message);
   } finally {

@@ -5,15 +5,17 @@ import 'package:suite_phone/sms/sms.dart';
 
 /// Deletes a whole conversation after asking. Returns whether it is gone.
 Future<bool> deleteThread(BuildContext context, Sms sms, int threadId) async {
+  final numbers = await sms.numbersOf(threadId);
+  if (!context.mounted) return false;
   final sure = await confirmDestructive(
     context,
-    title: 'Delete this conversation?',
-    message: 'All its messages are removed from this phone for good.',
+    title: 'Delete?',
+    message: numbers.map(sms.people.nameOf).join(', '),
   );
   if (!sure || !context.mounted) return false;
   final gone = await attempt(
     context,
-    'delete the conversation',
+    'Delete',
     () => sms.edits.deleteThreads([threadId]),
   );
   // So that the list below does not show it for a moment.

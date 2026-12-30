@@ -80,7 +80,7 @@ class Bubble extends StatelessWidget {
               if (failed)
                 OutlinedButton(
                   onPressed: () => actions.retry(message),
-                  child: const Text('Try again'),
+                  child: const Text('Retry'),
                 ),
             ],
           ),
@@ -126,7 +126,7 @@ class Bubble extends StatelessWidget {
             attachments.isEmpty &&
             subject.isEmpty &&
             text.isEmpty)
-          const Text('No text', style: TextStyle(fontStyle: FontStyle.italic)),
+          const Text('Empty', style: TextStyle(fontStyle: FontStyle.italic)),
       ],
     );
   }

@@ -155,7 +155,7 @@ class _NewMessagePageState extends State<NewMessagePage> {
       if (start)
         ListTile(
           leading: const CircleAvatar(child: Icon(Icons.group_add)),
-          title: const Text('New group'),
+          title: const Text('Group'),
           onTap: () => setState(() => _group = []),
         ),
       if (recent.isNotEmpty) ...[
@@ -170,8 +170,8 @@ class _NewMessagePageState extends State<NewMessagePage> {
       if (_sms.services.directory.loaded && found.isEmpty && typed == null)
         const EmptyState(
           icon: Icons.people_outline,
-          title: 'No contacts with a number',
-          message: 'Type a number above to write to it.',
+          title: 'Empty',
+          message: '',
         ),
     ];
     return SliverList.builder(
@@ -193,7 +193,7 @@ class _NewMessagePageState extends State<NewMessagePage> {
         // See [listPadding].
         resizeToAvoidBottomInset: false,
         appBar: AppBar(
-          title: Text(group == null ? 'New message' : 'New group'),
+          title: Text(group == null ? 'New' : 'Group'),
           actions: [
             if (group != null)
               TextButton(

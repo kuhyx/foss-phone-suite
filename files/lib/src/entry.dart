@@ -56,7 +56,7 @@ enum FileKind {
     '7z',
     'rar',
   ]),
-  app('App installers', Icons.android, 'application/vnd.android.package-archive', ['apk']),
+  app('Installers', Icons.android, 'application/vnd.android.package-archive', ['apk']),
   other('Other', Icons.insert_drive_file_outlined, '*/*', []);
 
   new(this.label, this.icon, this._mime, this._extensions);

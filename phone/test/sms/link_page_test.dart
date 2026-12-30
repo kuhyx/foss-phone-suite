@@ -20,8 +20,8 @@ void main() {
 
   /// As far as the emoji. Its progress bar never settles.
   Future<void> signIn(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('Sign in to Google'));
-    await tester.tap(find.text('Sign in to Google'));
+    await tester.ensureVisible(find.text('Google'));
+    await tester.tap(find.text('Google'));
     await tester.pump();
     await tester.pump();
   }
@@ -29,14 +29,15 @@ void main() {
   testWidgets('needs Google Messages as the SMS app first', (tester) async {
     final bench = Bench();
     await open(tester, bench);
-    expect(find.text('Sign in to Google'), findsNothing);
-    await tester.tapText('Choose the SMS app');
+    expect(find.text('Google'), findsNothing);
+    await tester.tapText('Default');
     expect(bench.relay.log, ['openDefaultApps']);
     bench.sms.isRole = false;
     await tester.leaveAndReturn();
-    expect(find.text('Choose the SMS app'), findsNothing);
-    expect(find.text('Sign in to Google'), findsOneWidget);
+    expect(find.text('Default'), findsNothing);
+    expect(find.text('Google'), findsOneWidget);
     expect(find.textContaining('your whole Google account'), findsOneWidget);
+    expect(find.textContaining('over a server of Google'), findsOneWidget);
   });
 
   testWidgets('links once the emoji is tapped', (tester) async {
@@ -47,7 +48,7 @@ void main() {
     bench.relay.tapEmoji();
     await tester.pumpAndSettle();
     expect(find.text('🦊'), findsNothing);
-    expect(find.textContaining('Google Messages sends what'), findsOneWidget);
+    expect(find.text('Linked'), findsOneWidget);
     expect(bench.relay.log, ['signIn', 'confirm']);
   });
 
@@ -55,7 +56,7 @@ void main() {
     final bench = ready();
     await open(tester, bench);
     await signIn(tester);
-    await tester.tap(find.text('Open Google Messages'));
+    await tester.tap(find.text('Google Messages'));
     await tester.pump();
     expect(bench.relay.log, ['signIn', 'confirm', 'openGoogleMessages']);
     expect(find.text('🦊'), findsOneWidget);
@@ -68,8 +69,8 @@ void main() {
     bench.relay.emoji = null;
     await open(tester, bench);
     await signIn(tester);
-    expect(find.text('Sign in to Google'), findsOneWidget);
-    expect(find.textContaining('Could not link'), findsNothing);
+    expect(find.text('Google'), findsOneWidget);
+    expect(find.textContaining('✕'), findsNothing);
     expect(bench.relay.log, ['signIn']);
   });
 
@@ -77,11 +78,8 @@ void main() {
     final bench = Bench(isPaired: true);
     bench.relay.failing['openDefaultApps'] = ('failed', 'No such page.');
     await open(tester, bench);
-    await tester.tapText('Choose the SMS app');
-    expect(
-      find.text('Could not open the default apps. No such page.'),
-      findsOneWidget,
-    );
+    await tester.tapText('Default');
+    expect(find.text('✕ Default: No such page.'), findsOneWidget);
   });
 
   testWidgets('says why it did not work, until the next try', (tester) async {
@@ -89,16 +87,13 @@ void main() {
     bench.relay.failing['signIn'] = ('offline', 'There is no internet.');
     await open(tester, bench);
     await signIn(tester);
-    expect(find.text('Could not link. There is no internet.'), findsOneWidget);
+    expect(find.text('✕ There is no internet.'), findsOneWidget);
     bench.relay.failing.clear();
     await signIn(tester);
-    expect(find.textContaining('Could not link'), findsNothing);
+    expect(find.textContaining('✕'), findsNothing);
     bench.relay.refuse('That was another emoji.');
     await tester.pumpAndSettle();
-    expect(
-      find.text('Could not link. That was another emoji.'),
-      findsOneWidget,
-    );
+    expect(find.text('✕ That was another emoji.'), findsOneWidget);
   });
 
   testWidgets('can be cancelled while the emoji waits', (tester) async {
@@ -108,8 +103,8 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(bench.relay.log.last, 'stopPairing');
-    expect(find.text('Sign in to Google'), findsOneWidget);
-    expect(find.textContaining('Could not link'), findsNothing);
+    expect(find.text('Google'), findsOneWidget);
+    expect(find.textContaining('✕'), findsNothing);
   });
 
   testWidgets('leaving stops a try, also one that is not that far', (
@@ -132,13 +127,14 @@ void main() {
       final bench = Bench(isDefault: false, isPaired: true);
       await open(tester, bench);
       await tester.tapText('Unlink');
+      expect(find.text('✕ RCS'), findsOneWidget);
       await tester.tapText('Cancel');
       expect(bench.relay.log, isEmpty);
       await tester.tapText('Unlink');
       await tester.tap(find.widgetWithText(FilledButton, 'Unlink'));
       await tester.pumpAndSettle();
       expect(bench.relay.log, ['unpair']);
-      expect(find.text('Sign in to Google'), findsOneWidget);
+      expect(find.text('Google'), findsOneWidget);
     });
 
     testWidgets('works also when Google Messages does not hear of it', (
@@ -150,11 +146,8 @@ void main() {
       await tester.tapText('Unlink');
       await tester.tap(find.widgetWithText(FilledButton, 'Unlink'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Could not tell Google Messages. It did not answer.'),
-        findsOneWidget,
-      );
-      expect(find.text('Sign in to Google'), findsOneWidget);
+      expect(find.text('✕ Unlink: It did not answer.'), findsOneWidget);
+      expect(find.text('Google'), findsOneWidget);
     });
   });
 
@@ -163,14 +156,14 @@ void main() {
       final bench = ready();
       await open(tester, bench, look: look);
       await signIn(tester);
-      for (final way in ['Open Google Messages', 'Cancel']) {
+      for (final way in ['Google Messages', 'Cancel']) {
         await tester.ensureVisible(find.text(way));
         expect(find.text(way).hitTestable(), findsOneWidget);
       }
       bench.relay.tapEmoji();
       bench.sms.isRole = true;
       await tester.leaveAndReturn();
-      for (final way in ['Choose the SMS app', 'Unlink']) {
+      for (final way in ['Default', 'Unlink']) {
         await tester.ensureVisible(find.text(way));
         expect(find.text(way).hitTestable(), findsOneWidget);
       }

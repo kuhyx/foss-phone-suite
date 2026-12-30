@@ -28,11 +28,8 @@ class MessageActions {
   Future<void> copy(String text) =>
       Clipboard.setData(ClipboardData(text: text));
 
-  Future<void> openLink(String uri) => attempt(
-    _context,
-    'open the link',
-    () => sms.services.android.openUri(uri),
-  );
+  Future<void> openLink(String uri) =>
+      attempt(_context, 'Open', () => sms.services.android.openUri(uri));
 
   /// Offers what one can do with a phone number.
   Future<void> openNumber(String number) =>
@@ -44,14 +41,14 @@ class MessageActions {
         ),
         (
           icon: Icons.message,
-          label: 'Send message',
+          label: 'Message',
           run: () => writeTo(_context, sms, [number]),
         ),
-        (icon: Icons.copy, label: 'Copy number', run: () => copy(number)),
+        (icon: Icons.copy, label: 'Copy', run: () => copy(number)),
         if (sms.people.contactOf(number) == null)
           (
             icon: Icons.person_add,
-            label: 'Add to contacts',
+            label: 'Add',
             run: () => _push(EditPage(services: sms.services, number: number)),
           ),
       ]);
@@ -62,15 +59,11 @@ class MessageActions {
     if (!_retrying.add(message.id)) return;
     final again = await attempt(
       _context,
-      'send the message',
+      'Send',
       () => sms.edits.sendAgain(message),
     );
     if (again && sms.access.linked && _context.mounted) {
-      await attempt(
-        _context,
-        'remove the failed message',
-        () => sms.edits.deleteMessage(message),
-      );
+      await attempt(_context, 'Remove', () => sms.edits.deleteMessage(message));
     }
     await _conversation.reload();
     _retrying.remove(message.id);
@@ -78,11 +71,7 @@ class MessageActions {
 
   /// Gets [message] from the network, where it still waits.
   Future<void> download(Message message) async {
-    await attempt(
-      _context,
-      'download the message',
-      () => sms.android.download(message.id),
-    );
+    await attempt(_context, 'Download', () => sms.android.download(message.id));
     await _conversation.reload();
   }
 
@@ -101,22 +90,19 @@ class MessageActions {
     final Attachment(:uri, :type, :name) = attachment;
     await attempt(
       _context,
-      'open the file',
+      'Open',
       () => sms.android.openFile(uri, type: type, name: name),
     );
   }
 
   /// Copies [attachment] to where the user chooses.
   Future<void> save(Attachment attachment) =>
-      attempt(_context, 'save the file', () async {
+      attempt(_context, 'Save', () async {
         final Attachment(:uri, :type, :name) = attachment;
         final android = sms.services.android;
         final bytes = await android.readBytes(uri);
         if (bytes == null) {
-          throw PlatformException(
-            code: 'not_found',
-            message: 'It is no longer on this phone.',
-          );
+          throw PlatformException(code: 'not_found', message: 'Missing');
         }
         final isSaved = await android.saveDocument(name, type, bytes);
         if (isSaved && _context.mounted) showToast(_context, 'Saved');
@@ -127,22 +113,22 @@ class MessageActions {
     final text = message.text;
     return showActions(_context, [
       if (text.isNotEmpty) ...[
-        (icon: Icons.copy, label: 'Copy text', run: () => copy(text)),
+        (icon: Icons.copy, label: 'Copy', run: () => copy(text)),
         (
           icon: Icons.share,
-          label: 'Share text',
+          label: 'Share',
           run: () => _share(() => sms.android.share(text: text)),
         ),
       ],
       for (final attachment in message.attachments) ...[
         (
           icon: Icons.save_alt,
-          label: 'Save ${attachment.name}',
+          label: 'Save: ${attachment.name}',
           run: () => save(attachment),
         ),
         (
           icon: Icons.share,
-          label: 'Share ${attachment.name}',
+          label: 'Share: ${attachment.name}',
           run: () => _shareFile(attachment),
         ),
       ],
@@ -159,7 +145,7 @@ class MessageActions {
   }
 
   Future<void> _share(Future<void> Function() share) =>
-      attempt(_context, 'share it', share);
+      attempt(_context, 'Share', share);
 
   Future<void> _shareFile(Attachment attachment) {
     final Attachment(:uri, :type, :name) = attachment;
@@ -173,15 +159,15 @@ class MessageActions {
   Future<void> _delete(Message message) async {
     final sure = await confirmDestructive(
       _context,
-      title: 'Delete this message?',
-      message: 'It is removed from this phone for good.',
+      title: 'Delete?',
+      message: message.text.isEmpty
+          ? sms.people.titleOf(
+              message.number.isEmpty ? _conversation.numbers : [message.number],
+            )
+          : String.fromCharCodes(message.text.runes.take(60)),
     );
     if (!sure || !_context.mounted) return;
-    await attempt(
-      _context,
-      'delete the message',
-      () => sms.edits.deleteMessage(message),
-    );
+    await attempt(_context, 'Delete', () => sms.edits.deleteMessage(message));
     await _conversation.reload();
   }
 

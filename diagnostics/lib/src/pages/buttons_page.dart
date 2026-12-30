@@ -18,8 +18,8 @@ class ButtonsPage extends StatefulWidget {
 
 class _ButtonsPageState extends State<ButtonsPage> {
   static final Map<LogicalKeyboardKey, String> _keys = {
-    LogicalKeyboardKey.audioVolumeUp: 'Volume up',
-    LogicalKeyboardKey.audioVolumeDown: 'Volume down',
+    LogicalKeyboardKey.audioVolumeUp: 'Volume +',
+    LogicalKeyboardKey.audioVolumeDown: 'Volume −',
   };
 
   final Set<String> _pressed = {};
@@ -49,7 +49,7 @@ class _ButtonsPageState extends State<ButtonsPage> {
 
   void _press(String name) {
     setState(() => _pressed.add(name));
-    if (_pressed.length == 3) context.leave(const Result.passed('Volume up, volume down and power'));
+    if (_pressed.length == 3) context.leave(const Result.passed('All: 3'));
   }
 
   @override

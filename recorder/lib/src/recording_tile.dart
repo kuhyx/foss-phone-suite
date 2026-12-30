@@ -39,7 +39,7 @@ class RecordingTile extends StatelessWidget {
       ' · ${formatBytes(recording.size)}',
     ),
     trailing: PopupMenuButton<RecordingAction>(
-      tooltip: 'Actions for ${recording.name}',
+      tooltip: 'Actions: ${recording.name}',
       onSelected: onAction,
       itemBuilder: (_) => [
         for (final action in RecordingAction.values) PopupMenuItem(value: action, child: Text(action.label)),

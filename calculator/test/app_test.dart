@@ -103,7 +103,7 @@ void main() {
   testWidgets('scientific keys open in portrait and always show in landscape', (tester) async {
     await open(tester);
     expect(key('sin'), findsNothing);
-    await tester.tap(find.byTooltip('More keys'));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
     await tester.tap(key('sin'));
     await tester.tap(key('9'));
@@ -116,14 +116,14 @@ void main() {
     tester.view.physicalSize = const Size(800, 400);
     await tester.pumpAndSettle();
     expect(key('sin'), findsOneWidget);
-    expect(find.byTooltip('Fewer keys'), findsNothing);
+    expect(find.byTooltip('Less'), findsNothing);
   });
 
   testWidgets('history reuses a result and can be cleared', (tester) async {
     await open(tester);
     await tester.tap(find.byTooltip('History'));
     await tester.pumpAndSettle();
-    expect(find.text('No history yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     for (final label in ['6', '×', '7', '=', 'AC', '1', '+']) {
@@ -136,10 +136,10 @@ void main() {
     expect(line(tester), '1+42');
     await tester.tap(find.byTooltip('History'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Clear history'));
+    await tester.tap(find.byTooltip('Clear'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Clear'));
     await tester.pumpAndSettle();
-    expect(find.text('No history yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 }

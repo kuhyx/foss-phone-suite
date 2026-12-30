@@ -138,15 +138,15 @@ class _SearchResultsState extends State<SearchResults> {
         )
       else if (_error case final error?)
         () => ReadFailure(
-          title: 'Messages could not be searched',
+          title: 'Unsearchable',
           reason: error,
           onRetry: () => setState(_search),
         )
       else if (hits.isEmpty && threads.isEmpty)
         () => const EmptyState(
           icon: Icons.search_off,
-          title: 'No messages yet',
-          message: 'There is nothing to search.',
+          title: 'Empty',
+          message: '',
         )
       else if (hits.isNotEmpty) ...[
         () => const SectionHeader(

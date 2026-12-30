@@ -91,7 +91,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
               Expanded(flex: wide ? 2 : 3, child: _display(context)),
               if (!wide)
                 IconButton(
-                  tooltip: _scientific ? 'Fewer keys' : 'More keys',
+                  tooltip: _scientific ? 'Less' : 'More',
                   icon: Icon(_scientific ? Icons.expand_less : Icons.expand_more),
                   onPressed: () => setState(() => _scientific = !_scientific),
                 ),

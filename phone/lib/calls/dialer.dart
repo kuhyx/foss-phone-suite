@@ -7,7 +7,7 @@ import 'package:suite_phone/app/attempt.dart';
 
 const callPhone = 'android.permission.CALL_PHONE';
 const readPhoneState = 'android.permission.READ_PHONE_STATE';
-const _reason = 'To place calls, Phone needs your permission to call.';
+const _reason = 'Calls';
 
 /// Calls [number] exactly as typed.
 ///
@@ -121,7 +121,7 @@ Future<(bool, String?)> _chooseSim(
       child: ListView(
         shrinkWrap: true,
         children: [
-          const ListTile(title: Text('Call with')),
+          const ListTile(title: Text('SIM')),
           for (final sim in sims)
             ListTile(
               leading: const Icon(Icons.sim_card),
@@ -147,10 +147,6 @@ Future<bool> _secretCode(
       builder: (context) => AlertDialog(
         scrollable: true,
         title: const Text('IMEI'),
-        content: const Text(
-          'Android shows the IMEI only to its own apps. '
-          'You find it under About phone.',
-        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -158,23 +154,19 @@ Future<bool> _secretCode(
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('About phone'),
+            child: const Text('Settings'),
           ),
         ],
       ),
     );
     if (open == true && context.mounted) {
-      await attempt(context, 'open About phone', android.openDeviceInfo);
+      await attempt(context, 'IMEI', android.openDeviceInfo);
     }
     return true;
   }
   final secret = RegExp(r'^\*#\*#(\d+)#\*#\*$').firstMatch(number);
   if (secret == null) return false;
-  await attempt(
-    context,
-    'run the code. Phone must be your default phone app',
-    () => android.sendSpecialCode(secret[1]!),
-  );
+  await attempt(context, 'Default', () => android.sendSpecialCode(secret[1]!));
   return true;
 }
 
@@ -182,5 +174,5 @@ Future<bool> _secretCode(
 Future<void> dialVoicemail(BuildContext context, Android android) async {
   if (!await ensurePermissions(context, android, [callPhone], _reason)) return;
   if (!context.mounted) return;
-  await attempt(context, 'call voicemail', android.callVoicemail);
+  await attempt(context, 'Voicemail', android.callVoicemail);
 }

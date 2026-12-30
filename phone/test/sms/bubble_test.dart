@@ -19,7 +19,7 @@ void main() {
     await tester.openConversation(bench);
     expect(find.textContaining('Sent'), findsOneWidget);
     expect(find.textContaining('Delivered'), findsOneWidget);
-    expect(find.textContaining('Not delivered'), findsOneWidget);
+    expect(find.textContaining('Undelivered'), findsOneWidget);
     expect(find.textContaining('Sending…'), findsOneWidget);
     expect(find.textContaining('Received'), findsNothing);
   });
@@ -35,18 +35,18 @@ void main() {
         date: today(),
       );
       await tester.openConversation(bench);
-      expect(find.textContaining('Not sent: no network'), findsOneWidget);
+      expect(find.textContaining('Unsent: Offline'), findsOneWidget);
       final slow = Completer<void>();
       bench.android.waitFor['query'] = slow.future;
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Retry'));
       await tester.pump();
       bench.messages.sms.single['type'] = 2;
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Retry'));
       slow.complete();
       await tester.pumpAndSettle();
       final retries = bench.sms.log.where((line) => line.startsWith('retry'));
       expect(retries, ['retry content://sms/$id']);
-      expect(find.text('Try again'), findsNothing);
+      expect(find.text('Retry'), findsNothing);
     });
 
     testWidgets('says when it cannot be sent again', (tester) async {
@@ -54,9 +54,9 @@ void main() {
       bench.messages.addSms(thread, 'Hello', type: 5, date: today());
       bench.sms.failing['retry'] = 'No SIM card.';
       await tester.openConversation(bench);
-      await tester.tapText('Try again');
+      await tester.tapText('Retry');
       expect(find.textContaining('No SIM card.'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
     });
   });
 
@@ -85,7 +85,7 @@ void main() {
     bench.android.failing.add('openUri');
     await tester.tapOnText(find.textRange.ofSubstring('kuhy.eu/b'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Could not open the link'), findsOneWidget);
+    expect(find.textContaining('✕ Open: '), findsOneWidget);
   });
 
   group('a phone number', () {
@@ -106,26 +106,26 @@ void main() {
 
     testWidgets('is written to', (tester) async {
       final bench = await tapNumber(tester, '+48 111 222 333');
-      await tester.tapText('Send message');
+      await tester.tapText('Message');
       expect(bench.sms.log, contains('threadFor +48111222333'));
     });
 
     testWidgets('is copied', (tester) async {
       final copied = tester.watchClipboard();
       await tapNumber(tester, '+48 111 222 333');
-      await tester.tapText('Copy number');
+      await tester.tapText('Copy');
       expect(copied, ['+48111222333']);
     });
 
     testWidgets('is added to contacts', (tester) async {
       await tapNumber(tester, '+48 111 222 333');
-      await tester.tapText('Add to contacts');
+      await tester.tapText('Add');
       expect(find.byType(EditPage), findsOneWidget);
     });
 
     testWidgets('of a contact is named', (tester) async {
       await tapNumber(tester, '+48 700 200 300');
-      expect(find.text('Add to contacts'), findsNothing);
+      expect(find.text('Add'), findsNothing);
       expect(find.text('Łukasz'), findsOneWidget);
     });
   });
@@ -134,6 +134,6 @@ void main() {
     final bench = Bench();
     bench.messages.addSms(thread, '', date: today());
     await tester.openConversation(bench);
-    expect(find.text('No text'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 }

@@ -27,7 +27,7 @@ class _FingerprintPageState extends State<FingerprintPage> {
   Future<void> _ask() async {
     try {
       final known = await widget.device.fingerprint();
-      if (known && mounted) context.leave(const Result.passed('Knows the finger'));
+      if (known && mounted) context.leave(const Result.passed('Recognised'));
     } on PlatformException catch (e) {
       if (mounted) context.leave(e.code == 'empty' ? Result.untested(e.message!) : Result.refused(e));
     }
@@ -39,10 +39,10 @@ class _FingerprintPageState extends State<FingerprintPage> {
     body: Center(child: Icon(Check.fingerprint.icon, size: AppSpacing.xxl * 2)),
     actions: [
       OutlinedButton(
-        onPressed: () => context.leave(const Result.failed('Does not know the finger')),
-        child: const Text('It does not work'),
+        onPressed: () => context.leave(const Result.failed('Unrecognised')),
+        child: const Text('Broken'),
       ),
-      FilledButton(onPressed: _ask, child: const Text('Try again')),
+      FilledButton(onPressed: _ask, child: const Text('Retry')),
     ],
   );
 }

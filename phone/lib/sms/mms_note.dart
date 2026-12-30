@@ -25,41 +25,26 @@ class MmsNote extends StatelessWidget {
     final expires = message.expires;
     final isExpired = expires != null && now.isAfter(expires);
     final (icon, title, hint, action) = switch (message.download!) {
-      DownloadState.gone => (
-        Icons.cloud_off,
-        'This message is no longer available',
-        'Ask for it to be sent again.',
-        null,
-      ),
-      _ when isExpired => (
-        Icons.cloud_off,
-        'This message has expired',
-        'Ask for it to be sent again.',
-        null,
-      ),
+      DownloadState.gone => (Icons.cloud_off, 'Unavailable', 'Resend?', null),
+      _ when isExpired => (Icons.cloud_off, 'Expired', 'Resend?', null),
       DownloadState.waiting => (
         Icons.mms_outlined,
-        'Message not downloaded',
+        'Undownloaded',
         '',
         'Download',
       ),
-      DownloadState.running => (
-        Icons.downloading,
-        'Downloading…',
-        '',
-        'Try again',
-      ),
+      DownloadState.running => (Icons.downloading, 'Downloading…', '', 'Retry'),
       DownloadState.failed => (
         Icons.error_outline,
-        'Could not download this message',
-        'Turn on mobile data, then try again.',
-        'Try again',
+        'Failed',
+        '📶 Data?',
+        'Retry',
       ),
     };
     final details = [
       if (message.size > 0) sizeName(message.size),
       if (action != null && expires != null)
-        'Available until ${dayAndTime(context, expires, now)}',
+        'Until: ${dayAndTime(context, expires, now)}',
     ].join('\n');
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -77,7 +62,7 @@ class MmsNote extends StatelessWidget {
                   Text(line, style: theme.textTheme.bodyMedium),
               if (action != null && onDownload != null)
                 Tooltip(
-                  message: 'Get this message from the network',
+                  message: 'Download',
                   child: OutlinedButton(
                     onPressed: onDownload,
                     child: Text(action),

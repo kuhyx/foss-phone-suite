@@ -22,7 +22,7 @@ class _FingersPageState extends State<FingersPage> {
   void _press(PointerEvent event) {
     _down.add(event.pointer);
     setState(() => _most = max(_most, _down.length));
-    if (_most == _wanted) context.leave(const Result.passed('Tells five fingers apart'));
+    if (_most == _wanted) context.leave(const Result.passed('Fingers: 5'));
   }
 
   /// Fingers also lift after the page is gone; only the most at once is shown, so nothing redraws.
@@ -45,8 +45,8 @@ class _FingersPageState extends State<FingersPage> {
     ),
     actions: [
       OutlinedButton(
-        onPressed: () => context.leave(Result.failed('Tells only $_most fingers apart')),
-        child: const Text('It does not see more'),
+        onPressed: () => context.leave(Result.failed('Fingers: $_most')),
+        child: const Text('Broken'),
       ),
     ],
   );

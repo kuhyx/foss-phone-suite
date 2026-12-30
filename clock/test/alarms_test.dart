@@ -15,9 +15,9 @@ void main() {
     await tester.open();
     expect(find.byType(NavigationBar), findsNothing);
     await tester.send();
-    expect(find.text('No alarms'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
 
-    await tester.click(find.byTooltip('New alarm'));
+    await tester.click(find.byTooltip('Add'));
     // The time picker opens by itself, at the present time.
     await tester.click(find.byTooltip('Switch to text input mode'));
     final fields = find.descendant(of: find.byType(TimePickerDialog), matching: find.byType(TextField));
@@ -63,7 +63,7 @@ void main() {
       'snoozeMinutes': 5,
     });
     expect(phone.calls, contains('request'));
-    expect(find.text('Rings in 7 h 5 min'), findsOneWidget);
+    expect(find.text('Rings: 7 h 5 min'), findsOneWidget);
   });
 
   testClock('shows, edits, switches, skips and deletes alarms', (tester) async {
@@ -92,31 +92,31 @@ void main() {
     );
     expect(find.text('Work · Weekdays · in 21 h 35 min'), findsOneWidget);
     expect(find.text('Once'), findsOneWidget);
-    expect(find.text('Every day · snoozed until 09:35 · in 5 min'), findsOneWidget);
-    expect(find.text('Every day · next one skipped · in 1 day 2 h'), findsOneWidget);
+    expect(find.text('Every day · snoozed: 09:35 · in 5 min'), findsOneWidget);
+    expect(find.text('Every day · skipped · in 1 day 2 h'), findsOneWidget);
     await tester.pump(const Duration(minutes: 1));
-    expect(find.text('Every day · snoozed until 09:35 · in 4 min'), findsOneWidget);
+    expect(find.text('Every day · snoozed: 09:35 · in 4 min'), findsOneWidget);
 
     await tester.click(find.byType(Switch).first);
     expect(phone.calls.last, 'switchAlarm {id: 1, on: false}');
 
-    await tester.click(find.byTooltip('Actions for 09:05'));
-    expect(find.text('Skip the next one'), findsNothing);
+    await tester.click(find.byTooltip('Actions: 09:05'));
+    expect(find.text('Skip'), findsNothing);
     await tester.click(find.text('Delete'));
-    expect(find.text('Delete the 09:05 alarm?'), findsOneWidget);
+    expect(find.text('Delete 09:05?'), findsOneWidget);
     await tester.click(find.text('Cancel'));
     expect(phone.calls.last, startsWith('switchAlarm'));
 
-    await tester.click(find.byTooltip('Actions for 07:05'));
-    await tester.click(find.text('Skip the next one'));
+    await tester.click(find.byTooltip('Actions: 07:05'));
+    await tester.click(find.text('Skip'));
     expect(phone.calls.last, 'skipAlarm {id: 1}');
-    await tester.click(find.byTooltip('Actions for 07:05'));
+    await tester.click(find.byTooltip('Actions: 07:05'));
     await tester.click(find.text('Delete'));
     await tester.click(find.text('Delete').last);
     expect(phone.calls.last, 'deleteAlarm {id: 1}');
 
     await tester.click(find.text('07:05'));
-    expect(find.text('Edit alarm'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
     await tester.click(find.text('07:05'));
     await tester.click(find.text('Cancel'));
     await tester.click(find.text('Save'));
@@ -135,13 +135,13 @@ void main() {
       ..coversLockScreen = false;
     await tester.open();
     await tester.send(alarms: [alarm(nextAt: start.add(const Duration(hours: 1)))]);
-    expect(find.textContaining('Notifications are off'), findsOneWidget);
+    expect(find.textContaining('Notifications'), findsOneWidget);
     await tester.click(find.text('Allow'));
     expect(phone.calls.last, 'openAppSettings');
 
     phone.notifies = true;
     await tester.sleepAndWake();
-    expect(find.textContaining('may not open over the lock screen'), findsOneWidget);
+    expect(find.textContaining('Lockscreen'), findsOneWidget);
     await tester.click(find.text('Allow'));
     expect(phone.calls.last, 'coverLockScreenSettings');
 
@@ -174,7 +174,7 @@ void main() {
     await tester.open(args: ['ring']);
     expect(find.text('Stop'), findsNothing);
     await tester.send(ringing: [ring(snooze: 0, label: 'Eggs')]);
-    expect(find.text('Time is up'), findsOneWidget);
+    expect(find.text('Timer'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     expect(find.textContaining(RegExp(r'^\+00:0[56]$')), findsOneWidget);
     await tester.click(find.text('+1 minute'));
@@ -194,7 +194,7 @@ void main() {
       null,
     );
     await tester.settle();
-    expect(find.text('No alarms'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

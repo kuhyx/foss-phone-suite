@@ -27,7 +27,7 @@ void main() {
 
   Future<void> openViewer(WidgetTester t) async {
     await t.openCamera(device);
-    await t.pressTip('Last shot');
+    await t.pressTip('Gallery');
   }
 
   Future<void> swipe(WidgetTester t) async {
@@ -45,7 +45,7 @@ void main() {
     testWidgets('waits for the list, then shows the newest', (t) async {
       await t.openCamera(device);
       device.listGate = Completer();
-      await t.pressTip('Last shot');
+      await t.pressTip('Gallery');
       expect(find.byType(AppProgress), findsOneWidget);
       expect(find.byTooltip('Delete'), findsNothing);
       device.listGate!.complete();
@@ -64,8 +64,8 @@ void main() {
     testWidgets('files deleted elsewhere leave a hint', (t) async {
       await t.openCamera(device);
       device.media = [];
-      await t.pressTip('Last shot');
-      expect(find.text('Nothing here yet'), findsOneWidget);
+      await t.pressTip('Gallery');
+      expect(find.text('Empty'), findsOneWidget);
       expect(find.byTooltip('Share'), findsNothing);
       expect(find.byTooltip('Delete'), findsNothing);
     });
@@ -186,7 +186,7 @@ void main() {
       await t.pressTip('Delete');
       await t.settle();
       expect(viewfinder, findsOneWidget);
-      expect(find.byTooltip('Last shot'), findsNothing);
+      expect(find.byTooltip('Gallery'), findsNothing);
       expect(device.calls.last, 'keys true');
     });
   });
@@ -208,7 +208,7 @@ void main() {
       await t.pressTip('Details');
       expect(
         find.text(
-          'IMG_1.jpg\n2026-12-23 09:05\n4000 × 3000\n2.5 MB\nNo location\n'
+          'IMG_1.jpg\n2026-12-23 09:05\n4000 × 3000\n2.5 MB\n✕ Location\n'
           'DCIM/Camera',
         ),
         findsOneWidget,
@@ -222,7 +222,7 @@ void main() {
       device.mediaDetails = details(hasLocation: true);
       await openViewer(t);
       await t.pressTip('Details');
-      expect(find.textContaining('Has location'), findsOneWidget);
+      expect(find.textContaining('✓ Location'), findsOneWidget);
     });
 
     testWidgets('of a video have its length', (t) async {
@@ -239,7 +239,7 @@ void main() {
       device.mediaDetails = null;
       await openViewer(t);
       await t.pressTip('Details');
-      expect(find.textContaining('Details are not available'), findsOne);
+      expect(find.text('Unavailable'), findsOne);
       expect(find.byType(AlertDialog), findsNothing);
     });
   });
@@ -266,7 +266,7 @@ void main() {
       videos.broken = true;
       await openViewer(t);
       await swipe(t);
-      expect(find.text('Cannot play this video'), findsOneWidget);
+      expect(find.text('Unplayable'), findsOneWidget);
       expect(find.byTooltip('Play'), findsNothing);
     });
 

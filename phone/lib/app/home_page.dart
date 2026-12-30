@@ -124,17 +124,14 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Make Phone your default phone app to get its call screen, '
-              'block numbers and see missed calls.',
-            ),
             OverflowBar(
               alignment: MainAxisAlignment.end,
               children: [
-                TextButton(onPressed: _dismiss, child: const Text('Not now')),
-                FilledButton(
+                TextButton(onPressed: _dismiss, child: const Text('Later')),
+                FilledButton.icon(
                   onPressed: _becomeDefault,
-                  child: const Text('Set as default'),
+                  icon: const Icon(Icons.phone),
+                  label: const Text('Default'),
                 ),
               ],
             ),

@@ -115,10 +115,7 @@ void main() {
       await tester.openSms(bench, _Page.new);
       await write(tester, 'Hello');
       await tester.tapTip('Send');
-      expect(
-        find.text('Could not send the message. Put in a SIM card.'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Send: Put in a SIM card.'), findsOneWidget);
       expect(find.text('Hello'), findsOneWidget);
       bench.sms.failing.clear();
       await tester.tapTip('Send');
@@ -215,7 +212,7 @@ void main() {
       expect(find.text('SIM 2: Play'), findsOneWidget);
       await write(tester, 'One');
       await tester.tapTip('Send');
-      await tester.tapTip('Choose the SIM');
+      await tester.tapTip('SIM');
       await tester.tapOn(find.widgetWithText(MenuItemButton, 'SIM 1: Orange'));
       expect(find.text('SIM 1: Orange'), findsOneWidget);
       expect(bench.sms.stored['sim.7'], '1');
@@ -237,7 +234,7 @@ void main() {
 
     testWidgets('needs no choice when it is the only one', (tester) async {
       await tester.openSms(Bench(), _Page.new);
-      expect(find.byTooltip('Choose the SIM'), findsNothing);
+      expect(find.byTooltip('SIM'), findsNothing);
     });
   });
 
@@ -323,9 +320,9 @@ void main() {
       ..simList = _twoSims;
     await tester.openSms(bench, _Page.new);
     expect(field, findsNothing);
-    await tester.tapText('Open in other app');
+    await tester.tapText('Elsewhere');
     expect(bench.android.log, contains('openUri sms:%2B48600100200?body=Hi'));
-    await tester.tapText('Set as default');
+    await tester.tapText('Default');
     expect(find.text('Hi'), findsOneWidget);
     expect(find.text('SIM 2: Play'), findsOneWidget);
   });
@@ -335,7 +332,7 @@ void main() {
       Bench(),
       (sms) => _Page(sms, numbers: const ['InPost']),
     );
-    expect(find.text('You cannot answer this sender.'), findsOneWidget);
+    expect(find.text('Unanswerable'), findsOneWidget);
     expect(field, findsNothing);
   });
 
@@ -382,7 +379,7 @@ void main() {
 
     testWidgets('the note fits in ${look.name}', (tester) async {
       await tester.openSms(Bench(isDefault: false), _Page.new, look: look);
-      await tester.tapText('Set as default');
+      await tester.tapText('Default');
       expect(field, findsOneWidget);
     });
   }

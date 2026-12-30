@@ -125,11 +125,11 @@ class _ThreadsPageState extends State<ThreadsPage> {
 
   Future<void> _markUnread(int id) async {
     if (await _sms.store.markUnread(id) || !mounted) return;
-    showToast(context, 'There is no received message to mark as unread.');
+    showToast(context, '✕ Unread');
   }
 
   Future<void> _markAllRead() async {
-    await attempt(context, 'mark the messages as read', () async {
+    await attempt(context, 'Read', () async {
       for (final thread in _sms.inbox.threads.where((t) => t.unread)) {
         await _sms.edits.markRead(thread.id);
       }
@@ -140,13 +140,18 @@ class _ThreadsPageState extends State<ThreadsPage> {
   Future<void> _delete() async {
     final sure = await confirmDestructive(
       context,
-      title: _selected.length == 1
-          ? 'Delete this conversation?'
-          : 'Delete ${_selected.length} conversations?',
-      message: 'All their messages are removed from this phone for good.',
+      title: 'Delete?',
+      message: _selected.length == 1
+          ? _sms.inbox
+                    .byId(_selected.single)
+                    ?.numbers
+                    .map(_sms.people.nameOf)
+                    .join(', ') ??
+                'Conversation'
+          : 'Conversations × ${_selected.length}',
     );
     if (!sure || !mounted) return;
-    await _finish('delete the messages', _sms.edits.deleteThreads);
+    await _finish('Delete', _sms.edits.deleteThreads);
   }
 
   AppBar _selectionBar() {
@@ -158,7 +163,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
     final linked = _sms.access.linked;
     return AppBar(
       leading: IconButton(
-        tooltip: 'Stop selecting',
+        tooltip: 'Cancel',
         onPressed: _stopSelecting,
         icon: const Icon(Icons.close),
       ),
@@ -167,7 +172,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
         IconButton(
           tooltip: pinned ? 'Unpin' : 'Pin',
           onPressed: () =>
-              _forChosen('pin it', (id) => prefs.pin(id, on: !pinned)),
+              _forChosen('Pin', (id) => prefs.pin(id, on: !pinned)),
           icon: Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined),
         ),
         IconButton(
@@ -182,22 +187,22 @@ class _ThreadsPageState extends State<ThreadsPage> {
             if (unread || !linked)
               PopupMenuItem(
                 value: () => _forChosen(
-                  'mark the messages',
+                  unread ? 'Read' : 'Unread',
                   unread ? _sms.edits.markRead : _markUnread,
                 ),
-                child: Text(unread ? 'Mark as read' : 'Mark as unread'),
+                child: Text(unread ? 'Read' : 'Unread'),
               ),
             if (!linked)
               PopupMenuItem(
                 value: () =>
-                    _forChosen('mute it', (id) => prefs.mute(id, on: !muted)),
+                    _forChosen('Mute', (id) => prefs.mute(id, on: !muted)),
                 child: Text(muted ? 'Unmute' : 'Mute'),
               ),
             PopupMenuItem(
               value: () => setState(
                 () => _selected.addAll(_sms.inbox.threads.map((t) => t.id)),
               ),
-              child: const Text('Select all'),
+              child: const Text('All'),
             ),
           ],
         ),
@@ -215,7 +220,10 @@ class _ThreadsPageState extends State<ThreadsPage> {
           if (_sms.access.canWrite)
             PopupMenuItem(
               value: _markAllRead,
-              child: const Text('Mark all as read'),
+              child: const Row(
+                spacing: AppSpacing.sm,
+                children: [Icon(Icons.done_all), Text('Read')],
+              ),
             ),
           PopupMenuItem(
             value: () => _push(SmsSettingsPage(sms: _sms)),
@@ -223,7 +231,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
           ),
           PopupMenuItem(
             value: () => _push(BlockedPage(services: _sms.services)),
-            child: const Text('Blocked numbers'),
+            child: const Text('Blocked'),
           ),
         ],
       ),
@@ -235,7 +243,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
     if (inbox.error case final error?) {
       return SliverToBoxAdapter(
         child: ReadFailure(
-          title: 'Messages could not be read',
+          title: 'Unreadable',
           reason: error,
           onRetry: _sms.refresh,
         ),
@@ -248,12 +256,10 @@ class _ThreadsPageState extends State<ThreadsPage> {
     final top = [
       if (!_sms.access.canWrite) RoleNote(sms: _sms),
       if (threads.isEmpty)
-        EmptyState(
+        const EmptyState(
           icon: Icons.message_outlined,
-          title: 'No messages yet',
-          message: _sms.access.canWrite
-              ? 'Write one with the button below.'
-              : 'The ones you get will be here.',
+          title: 'Empty',
+          message: '',
         ),
     ];
     return SliverList.builder(
@@ -287,7 +293,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
       controller: _query,
       decoration: InputDecoration(
         prefixIcon: const Icon(Icons.search),
-        hintText: 'Search messages',
+        hintText: 'Search',
         suffixIcon: _query.text.isEmpty
             ? null
             : IconButton(
@@ -310,7 +316,7 @@ class _ThreadsPageState extends State<ThreadsPage> {
       floatingActionButton: access.canRead
           ? FloatingActionButton(
               heroTag: null,
-              tooltip: 'New message',
+              tooltip: 'New',
               onPressed: () => _push(NewMessagePage(sms: _sms)),
               child: const Icon(Icons.edit),
             )

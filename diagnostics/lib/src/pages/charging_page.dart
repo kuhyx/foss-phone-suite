@@ -32,10 +32,9 @@ class _ChargingPageState extends State<ChargingPage> {
 
   Future<void> _look() async {
     final battery = await widget.device.battery();
-    if (mounted && battery.plugged) context.leave(const Result.passed('Power arrives'));
+    if (mounted && battery.plugged) context.leave(const Result.passed('Power'));
   }
 
   @override
-  Widget build(BuildContext context) =>
-      const TickPage(check: Check.charging, ticks: {'Power arrives': false});
+  Widget build(BuildContext context) => const TickPage(check: Check.charging, ticks: {'Power': false});
 }

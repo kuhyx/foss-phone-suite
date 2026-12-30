@@ -147,8 +147,8 @@ class _HomePageState extends State<HomePage> {
   Future<void> _clear() async {
     final sure = await confirmDestructive(
       context,
-      title: 'Clear all results?',
-      message: 'Every check goes back to untested.',
+      title: 'Clear?',
+      message: 'Results: ${Check.values.length - _results.left.length}',
       confirmLabel: 'Clear',
     );
     if (sure) _results.clear();
@@ -162,8 +162,8 @@ class _HomePageState extends State<HomePage> {
         title: const Text('Diagnostics'),
         actions: [
           if (!_results.isEmpty) ...[
-            IconButton(tooltip: 'Share report', icon: const Icon(Icons.share), onPressed: _share),
-            IconButton(tooltip: 'Clear results', icon: const Icon(Icons.delete_outline), onPressed: _clear),
+            IconButton(tooltip: 'Share', icon: const Icon(Icons.share), onPressed: _share),
+            IconButton(tooltip: 'Clear', icon: const Icon(Icons.delete_outline), onPressed: _clear),
           ],
           const AboutButton(appName: 'Diagnostics'),
         ],
@@ -174,12 +174,8 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _padded(Summary(results: _results, current: _current, onWhy: _tell)),
-              _choice('Include loud tests', _plan.loud, (include) => _plan.loud = include),
-              _choice(
-                'Include tests that need your help',
-                _plan.handsOn,
-                (include) => _plan.handsOn = include,
-              ),
+              _choice('🔊 Loud', _plan.loud, (include) => _plan.loud = include),
+              _choice('✋ Manual', _plan.handsOn, (include) => _plan.handsOn = include),
               _padded(Row(spacing: AppSpacing.sm, children: _buttons())),
               const SizedBox(height: AppSpacing.md),
               Padding(
@@ -229,14 +225,12 @@ class _HomePageState extends State<HomePage> {
         Expanded(
           child: FilledButton(
             onPressed: () => _start(left),
-            child: Text(
-              left.length == all.length ? 'Start ${all.length} tests' : 'Test the rest (${left.length})',
-            ),
+            child: Text(left.length == all.length ? 'Start (${all.length})' : 'Continue (${left.length})'),
           ),
         ),
       if (left.length < all.length)
         Expanded(
-          child: OutlinedButton(onPressed: () => _start(all), child: Text('Test again (${all.length})')),
+          child: OutlinedButton(onPressed: () => _start(all), child: Text('Again (${all.length})')),
         ),
     ];
   }

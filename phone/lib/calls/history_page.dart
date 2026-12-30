@@ -38,7 +38,7 @@ class _HistoryPageState extends State<HistoryPage> {
   Future<void> _mark({required bool spam}) async {
     if (await attempt(
           context,
-          'remember this',
+          'Remember',
           () => _services.spam.mark(widget.group.number, spam: spam),
         ) &&
         mounted) {
@@ -47,19 +47,17 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Future<void> _delete(List<LoggedCall> calls) async {
+    final number = widget.group.number;
+    final who =
+        _services.directory.byNumber(number)?.name ??
+        (number.isEmpty ? 'Hidden' : number);
     final sure = await confirmDestructive(
       context,
-      title: calls.length == 1
-          ? 'Delete this call?'
-          : 'Delete ${calls.length} calls?',
-      message: 'It is removed from the call log.',
+      title: 'Delete?',
+      message: '$who × ${calls.length}',
     );
     if (!sure || !mounted) return;
-    if (!await attempt(
-          context,
-          'delete from the log',
-          () => _services.log.delete(calls),
-        ) ||
+    if (!await attempt(context, 'Delete', () => _services.log.delete(calls)) ||
         !mounted) {
       return;
     }
@@ -91,11 +89,15 @@ class _HistoryPageState extends State<HistoryPage> {
     final now = DateTime.now();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Call history'),
+        title: const Text('History'),
         actions: [
           IconButton(
-            tooltip: 'Delete all of these',
-            icon: const Icon(Icons.delete),
+            tooltip: 'Delete',
+            // The count tells it apart from the delete of one row.
+            icon: Badge.count(
+              count: _calls.length,
+              child: const Icon(Icons.delete_sweep),
+            ),
             onPressed: () => _delete([..._calls]),
           ),
         ],
@@ -129,7 +131,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 if (contact == null)
                   _action(
                     Icons.person_add,
-                    'Add contact',
+                    'Add',
                     () => _open(EditPage(services: _services, number: number)),
                   )
                 else
@@ -155,13 +157,13 @@ class _HistoryPageState extends State<HistoryPage> {
               subtitle: Text(spam.words),
               trailing: TextButton(
                 onPressed: () => _mark(spam: false),
-                child: const Text('Not spam'),
+                child: const Text('Trust'),
               ),
             )
           else if (number.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.report_outlined),
-              title: const Text('Report spam'),
+              title: const Text('Spam'),
               onTap: () => _mark(spam: true),
             ),
           const Divider(),
@@ -178,7 +180,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 '${dayName(call.at, now)} ${timeOf(context, call.at)}',
               ),
               trailing: IconButton(
-                tooltip: 'Delete this call',
+                tooltip: 'Delete',
                 icon: const Icon(Icons.close),
                 onPressed: () => _delete([call]),
               ),

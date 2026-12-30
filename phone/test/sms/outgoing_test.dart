@@ -84,17 +84,17 @@ void main() {
     android.files['content://f/v.mp4'] = Uint8List(900000);
     await expectLater(
       send(['1'], [_file('video/mp4', 'v.mp4')]),
-      problem('too large'),
+      problem('Large'),
     );
     sms.jpegSize = (_, _) => null;
     await expectLater(
       send(['1'], [_file('image/png', 'a.png')]),
-      problem('cannot be read'),
+      problem('Unreadable'),
     );
     sms.jpegSize = (_, _) => 900000;
     await expectLater(
       send(['1'], [_file('image/png', 'a.png')]),
-      problem('Send fewer'),
+      problem('Oversized'),
     );
     expect(sms.sentParts, isEmpty);
   });
@@ -109,7 +109,7 @@ void main() {
     await directory.reload();
     expect(people.titleOf(['+48600100200', '997']), 'Anna Nowak, 997');
     expect(people.titleOf(['InPost']), 'InPost');
-    expect(people.titleOf([]), 'Unknown sender');
+    expect(people.titleOf([]), 'Unknown');
   });
 
   group('linked to Google Messages', () {
@@ -137,17 +137,14 @@ void main() {
       android.files['content://f/v.mp4'] = Uint8List(10 * 1024 * 1024 + 1);
       await expectLater(
         send(['1'], [_file('video/mp4', 'v.mp4')]),
-        problem('v.mp4 is too large to be sent here.'),
+        problem('v.mp4: Large'),
       );
       expect(relay.log, isEmpty);
     });
 
     test('sends a plain SMS past it, once Android allows that', () async {
       android.grantsRequests = false;
-      await expectLater(
-        outgoing.sendPlain(['111'], 'hi'),
-        problem('Android does not let Phone send SMS.'),
-      );
+      await expectLater(outgoing.sendPlain(['111'], 'hi'), problem('Denied'));
       expect(relay.log, isEmpty);
       android.grantsRequests = true;
       await outgoing.sendPlain(['111'], 'hi');

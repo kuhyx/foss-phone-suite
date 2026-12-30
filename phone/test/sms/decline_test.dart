@@ -44,7 +44,7 @@ void main() {
 
   testWidgets('an answer of your own', (tester) async {
     await ask(tester);
-    await tester.tapText('Write your own');
+    await tester.tapText('Write');
     await tester.enterText(find.byType(TextField), ' In a meeting ');
     await tester.pump();
     await tester.tapText('Send');
@@ -55,7 +55,7 @@ void main() {
     await ask(tester);
     await tester.tapOutside();
     await tester.tapText('go');
-    await tester.tapText('Write your own');
+    await tester.tapText('Write');
     await tester.tapText('Cancel');
     expect(events(), isEmpty);
   });
@@ -66,10 +66,10 @@ void main() {
     await ask(tester);
     bench.sms.failing['sendText'] = 'The SIM card is missing.';
     await tester.tapText(_answer);
-    expect(find.text('Answer not sent'), findsOneWidget);
+    expect(find.text('Unsent'), findsOneWidget);
     expect(find.textContaining('The SIM card is missing.'), findsOneWidget);
     expect(events(), isNot(contains('declined')));
-    await tester.tapText('Decline anyway');
+    await tester.tapText('Decline');
     expect(events().last, 'declined');
   });
 
@@ -77,9 +77,9 @@ void main() {
     await ask(tester);
     bench.sms.failing['sendText'] = 'The SIM card is missing.';
     await tester.tapText(_answer);
-    await tester.tapText('Back to the call');
+    await tester.tapText('Back');
     expect(events(), isNot(contains('declined')));
-    expect(find.text('Answer not sent'), findsNothing);
+    expect(find.text('Unsent'), findsNothing);
   });
 
   testWidgets('a call that ended meanwhile is not declined', (tester) async {
@@ -96,7 +96,7 @@ void main() {
     tester.view.padding = const FakeViewPadding(top: 32, bottom: 48);
     await tester.pumpAndSettle();
     final row = find.ancestor(
-      of: find.text('Write your own'),
+      of: find.text('Write'),
       matching: find.byType(ListTile),
     );
     final bar = tester.view.physicalSize.height - 48;
@@ -105,10 +105,7 @@ void main() {
 
   testWidgets('another messages app gets the text to send', (tester) async {
     await ask(tester, isDefault: false);
-    expect(
-      find.text('Your messages app opens with the text. Send it there.'),
-      findsOneWidget,
-    );
+    expect(find.text('Messages ↗'), findsOneWidget);
     await tester.tapText(_answer);
     expect(
       bench.android.log.last,
@@ -124,9 +121,9 @@ void main() {
       await ask(tester, look: look);
       bench.sms.failing['sendText'] = 'The SIM card is missing.';
       await tester.tapText(_answer);
-      await tester.tapText('Back to the call');
+      await tester.tapText('Back');
       await tester.tapText('go');
-      await tester.tapText('Write your own');
+      await tester.tapText('Write');
       expect(tester.takeException(), isNull);
     });
   }

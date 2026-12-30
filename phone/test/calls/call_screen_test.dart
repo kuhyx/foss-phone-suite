@@ -38,7 +38,7 @@ void main() {
   group('an incoming call', () {
     testWidgets('is answered', (tester) async {
       await show(tester, const CallsState(calls: [ringing]));
-      expect(find.text('Incoming call'), findsOneWidget);
+      expect(find.text('Incoming'), findsOneWidget);
       expect(find.text('600'), findsOneWidget);
       await tester.tapTip('Answer');
       expect(android.log, ['callAction answer r']);
@@ -50,17 +50,17 @@ void main() {
         id: 'r',
         status: CallStatus.ringing,
         number: '600',
-        warning: 'Suspected spam',
+        warning: 'Spam?',
       );
       await change(tester, const CallsState(calls: [warned]));
-      final text = tester.widget<Text>(find.text('Suspected spam'));
+      final text = tester.widget<Text>(find.text('Spam?'));
       final context = tester.element(find.text('600'));
       expect(text.style?.color, Theme.of(context).colorScheme.error);
     });
 
     testWidgets('is declined', (tester) async {
       await show(tester, const CallsState(calls: [ringing]));
-      expect(find.text('Decline with a text'), findsNothing);
+      expect(find.text('Message'), findsNothing);
       await tester.tapTip('Decline');
       expect(android.log, ['callAction decline r']);
     });
@@ -79,7 +79,7 @@ void main() {
           },
         ),
       );
-      await tester.tapText('Decline with a text');
+      await tester.tapText('Message');
       expect(texts, ['600']);
       expect(android.log, isEmpty, reason: 'No answer is picked yet.');
       pick();
@@ -98,8 +98,8 @@ void main() {
           declineWithText: (_, _, _, {required decline}) async {},
         ),
       );
-      expect(find.text('Hidden number'), findsOneWidget);
-      expect(find.text('Decline with a text'), findsNothing);
+      expect(find.text('Hidden'), findsOneWidget);
+      expect(find.text('Message'), findsNothing);
     });
 
     testWidgets('during a call puts that one on hold', (tester) async {
@@ -114,8 +114,8 @@ void main() {
       );
       expect(find.text('600'), findsOneWidget);
       expect(find.text('700'), findsOneWidget);
-      expect(find.text('In call'), findsOneWidget);
-      await tester.tapTip('Hold and answer');
+      expect(find.text('Connected'), findsOneWidget);
+      await tester.tapTip('Answer');
       expect(android.log, ['callAction answer r']);
     });
 
@@ -123,7 +123,7 @@ void main() {
       android.failing.add('callAction');
       await show(tester, const CallsState(calls: [ringing]));
       await tester.tapTip('Answer');
-      expect(find.textContaining('Could not do that'), findsOneWidget);
+      expect(find.textContaining('✕ Call: '), findsOneWidget);
     });
   });
 
@@ -177,7 +177,7 @@ void main() {
         calls: [Call(id: 'o', status: CallStatus.selectSim, number: '600')],
       ),
     );
-    expect(find.text('Choose a SIM'), findsOneWidget);
+    expect(find.text('SIM?'), findsOneWidget);
     await tester.tapText('Work');
     await tester.tapText('Cancel');
     expect(android.log, ['callAction selectSim o b', 'callAction hangUp o']);
@@ -191,7 +191,7 @@ void main() {
         calls: [Call(id: 'o', status: CallStatus.selectSim, number: '600')],
       ),
     );
-    expect(find.textContaining('Could not list the SIMs'), findsOneWidget);
+    expect(find.textContaining('✕ SIM:'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
   });
 
@@ -232,8 +232,8 @@ void main() {
       await show(tester, running());
       await tester.tapTip('Mute');
       await tester.tapTip('Hold');
-      await tester.tapTip('Add call');
-      await tester.tapTip('End call');
+      await tester.tapTip('Add');
+      await tester.tapTip('End');
       expect(android.log, [
         'callAction mute true',
         'callAction hold a',
@@ -244,7 +244,7 @@ void main() {
 
     testWidgets('unmutes and resumes', (tester) async {
       await show(tester, running(muted: true, status: CallStatus.holding));
-      expect(find.text('On hold'), findsOneWidget);
+      expect(find.text('Held'), findsOneWidget);
       await tester.tapTip('Mute');
       await tester.tapTip('Resume');
       expect(android.log, ['callAction mute false', 'callAction unhold a']);
@@ -313,9 +313,9 @@ void main() {
         ],
       );
       await show(tester, waiting('42#'));
-      expect(find.text('Send 42# now?'), findsOneWidget);
+      expect(find.text('Send 42#?'), findsOneWidget);
       await tester.tapText('Send');
-      await tester.tapText('Do not send');
+      await tester.tapText('Cancel');
       expect(android.log, [
         'callAction postDial a true',
         'callAction postDial a false',
@@ -342,7 +342,7 @@ void main() {
       await tester.tapText('#');
       expect(find.text('4#'), findsOneWidget);
       expect(android.log, ['callAction dtmf a 4', 'callAction dtmf a #']);
-      await tester.tapTip('Hide keys');
+      await tester.tapTip('Hide');
       expect(find.byTooltip('Mute'), findsOneWidget);
     });
 
@@ -358,11 +358,11 @@ void main() {
     testWidgets('closes the screen when it is over', (tester) async {
       await show(tester, running(route: AudioRoute.speaker));
       await change(tester, running(status: CallStatus.ending));
-      expect(find.text('Call ended'), findsOneWidget);
+      expect(find.text('Ended'), findsOneWidget);
       expect(android.log, isEmpty);
       await change(tester, const CallsState());
       expect(android.log, ['closeCallScreen']);
-      expect(find.text('Call ended'), findsNothing);
+      expect(find.text('Ended'), findsNothing);
     });
   });
 
@@ -377,7 +377,7 @@ void main() {
 
     testWidgets('are swapped or merged', (tester) async {
       await show(tester, const CallsState(calls: [active, held]));
-      expect(find.text('On hold'), findsOneWidget);
+      expect(find.text('Held'), findsOneWidget);
       await tester.tapTip('Swap');
       await tester.tapTip('Merge');
       expect(android.log, ['callAction unhold h', 'callAction merge a']);

@@ -33,16 +33,16 @@ void main() {
       await t.openCamera(device);
       expect(find.byTooltip('Flash: auto'), findsNothing);
       expect(find.byTooltip('Effect'), findsNothing);
-      expect(find.byTooltip('Switch camera'), findsNothing);
+      expect(find.byTooltip('Flip'), findsNothing);
       await t.pressText('Video');
       expect(find.byTooltip('Torch: off'), findsNothing);
-      expect(find.byTooltip('Video quality'), findsNothing);
-      expect(find.byTooltip('Frame rate'), findsNothing);
+      expect(find.byTooltip('Quality'), findsNothing);
+      expect(find.byTooltip('FPS'), findsNothing);
     });
 
     testWidgets('aspect ratio and effect are picked from menus', (t) async {
       await t.openCamera(device);
-      await t.choose('Aspect ratio', '1:1');
+      await t.choose('Aspect', '1:1');
       expect(device.binds.last.aspect, PhotoAspect.square);
       expect(find.text('1:1'), findsOneWidget);
       await t.choose('Effect', 'Night');
@@ -53,14 +53,14 @@ void main() {
     testWidgets('video has torch, quality and frame rate', (t) async {
       await t.openCamera(device);
       await t.pressText('Video');
-      expect(find.byTooltip('Aspect ratio'), findsNothing);
+      expect(find.byTooltip('Aspect'), findsNothing);
       await t.pressTip('Torch: off');
       expect(device.calls, contains('torch true'));
       expect(find.byIcon(Icons.flashlight_on), findsOneWidget);
       expect(find.byTooltip('Torch: on'), findsOneWidget);
-      await t.choose('Video quality', '4K');
+      await t.choose('Quality', '4K');
       expect(device.binds.last.quality, VideoQuality.uhd);
-      await t.choose('Frame rate', '60 fps');
+      await t.choose('FPS', '60 fps');
       expect(device.binds.last.fps, 60);
       expect(find.text('60 fps'), findsOneWidget);
     });
@@ -82,12 +82,12 @@ void main() {
     testWidgets('location asks first and says when it was refused', (t) async {
       await t.openCamera(device);
       device.answers[AppPermission.location] = false;
-      await t.pressTip('Save location: off');
-      expect(find.textContaining('Location access was refused'), findsOne);
-      expect(find.byTooltip('Save location: off'), findsOneWidget);
+      await t.pressTip('Location: off');
+      expect(find.text('✕ Location'), findsOne);
+      expect(find.byTooltip('Location: off'), findsOneWidget);
       device.answers[AppPermission.location] = true;
-      await t.pressTip('Save location: off');
-      expect(find.byTooltip('Save location: on'), findsOneWidget);
+      await t.pressTip('Location: off');
+      expect(find.byTooltip('Location: on'), findsOneWidget);
       expect(find.byIcon(Icons.location_on), findsOneWidget);
     });
   });
@@ -95,8 +95,8 @@ void main() {
   group('taking photos', () {
     testWidgets('blinks and shows the shot in the corner', (t) async {
       await t.openCamera(device);
-      expect(find.byTooltip('Last shot'), findsNothing);
-      await t.tap(find.byTooltip('Take photo'));
+      expect(find.byTooltip('Gallery'), findsNothing);
+      await t.tap(find.byTooltip('Shoot'));
       await t.pump();
       await t.pump();
       final blink = find.descendant(
@@ -108,7 +108,7 @@ void main() {
       expect(t.widget<ColoredBox>(blink).color.a, 0);
       expect(
         find.descendant(
-          of: find.byTooltip('Last shot'),
+          of: find.byTooltip('Gallery'),
           matching: find.byType(Image),
         ),
         findsOneWidget,
@@ -118,7 +118,7 @@ void main() {
     testWidgets('the shutter shows it is still saving', (t) async {
       device.shotGate = Completer();
       await t.openCamera(device);
-      await t.tap(find.byTooltip('Take photo'));
+      await t.tap(find.byTooltip('Shoot'));
       await t.pump();
       await t.pump();
       expect(find.byType(AppProgress), findsOneWidget);
@@ -131,18 +131,18 @@ void main() {
     testWidgets('a failed shot says so in red', (t) async {
       device.shotError = StateError('disk');
       await t.openCamera(device);
-      await t.pressTip('Take photo');
-      expect(find.text('The photo was not saved. Try again.'), findsOne);
+      await t.pressTip('Shoot');
+      expect(find.text('✕ Unsaved: Bad state: disk'), findsOne);
       final bar = t.widget<SnackBar>(find.byType(SnackBar));
       expect(bar.backgroundColor, AppPalette.danger);
-      expect(find.byTooltip('Last shot'), findsNothing);
+      expect(find.byTooltip('Gallery'), findsNothing);
     });
 
     testWidgets('a volume key works as the shutter', (t) async {
       await t.openCamera(device);
       await t.deviceSays(device, const ShutterKey());
       await t.settle();
-      expect(find.byTooltip('Last shot'), findsOneWidget);
+      expect(find.byTooltip('Gallery'), findsOneWidget);
     });
 
     testWidgets('the timer counts down in the picture', (t) async {
@@ -150,17 +150,17 @@ void main() {
       expect(find.byIcon(Icons.timer_off_outlined), findsOneWidget);
       await t.pressTip('Timer: off');
       expect(find.byIcon(Icons.timer_3), findsOneWidget);
-      await t.tap(find.byTooltip('Take photo'));
+      await t.tap(find.byTooltip('Shoot'));
       await t.pump();
       expect(find.text('3'), findsOneWidget);
       await t.pump(const Duration(seconds: 1));
       expect(find.text('2'), findsOneWidget);
       await t.pump(const Duration(seconds: 1));
       expect(find.text('1'), findsOneWidget);
-      expect(find.byTooltip('Last shot'), findsNothing);
+      expect(find.byTooltip('Gallery'), findsNothing);
       await t.pump(const Duration(seconds: 1));
       await t.settle();
-      expect(find.byTooltip('Last shot'), findsOneWidget);
+      expect(find.byTooltip('Gallery'), findsOneWidget);
     });
 
     testWidgets('the long timer stops when the app is left', (t) async {
@@ -169,7 +169,7 @@ void main() {
       await t.pressTip('Timer: 3 s');
       expect(find.byIcon(Icons.timer_10), findsOneWidget);
       expect(find.byTooltip('Timer: 10 s'), findsOneWidget);
-      await t.tap(find.byTooltip('Take photo'));
+      await t.tap(find.byTooltip('Shoot'));
       await t.pump();
       expect(find.text('10'), findsOneWidget);
       t.binding
@@ -184,7 +184,7 @@ void main() {
 
     testWidgets('the front camera is one press away', (t) async {
       await t.openCamera(device);
-      await t.pressTip('Switch camera');
+      await t.pressTip('Flip');
       expect(device.binds.last.facing, Facing.front);
     });
   });
@@ -198,12 +198,12 @@ void main() {
 
     testWidgets('the camera switch is a plain icon button', (t) async {
       await t.openCamera(device);
-      expect(t.getSize(find.byTooltip('Switch camera')), const Size.square(48));
+      expect(t.getSize(find.byTooltip('Flip')), const Size.square(48));
     });
 
     testWidgets('shows the time, pauses, resumes and stops', (t) async {
       await t.openCamera(device);
-      await t.pressTip('Start recording');
+      await t.pressTip('Record');
       expect(find.text('0:00'), findsOneWidget);
       await t.deviceSays(
         device,
@@ -211,10 +211,7 @@ void main() {
       );
       expect(find.text('1:05'), findsOneWidget);
       expect(t.getSize(find.byTooltip('Pause')), const Size.square(48));
-      expect(
-        t.getSize(find.byTooltip('Stop recording')),
-        const Size.square(48),
-      );
+      expect(t.getSize(find.byTooltip('Stop')), const Size.square(48));
       expect(find.byIcon(Icons.fiber_manual_record), findsOneWidget);
 
       await t.pressTip('Pause');
@@ -226,24 +223,24 @@ void main() {
       await t.pressTip('Resume');
       expect(device.calls.last, 'resume');
 
-      await t.pressTip('Stop recording');
+      await t.pressTip('Stop');
       expect(device.calls.last, 'stop');
       await t.deviceSays(device, const RecordingFinished(item: clip));
-      expect(find.byTooltip('Start recording'), findsOneWidget);
+      expect(find.byTooltip('Record'), findsOneWidget);
       expect(find.text('1:06'), findsNothing);
-      expect(find.byTooltip('Last shot'), findsOneWidget);
+      expect(find.byTooltip('Gallery'), findsOneWidget);
     });
 
     testWidgets('nothing that would cut it off can be pressed', (t) async {
       await t.openCamera(device);
-      await t.pressTip('Start recording');
+      await t.pressTip('Record');
       final binds = device.binds.length;
-      for (final tip in ['Switch camera', 'Video quality', 'Frame rate']) {
+      for (final tip in ['Flip', 'Quality', 'FPS']) {
         await t.pressTip(tip);
       }
       await t.pressText('Photo');
       expect(device.binds, hasLength(binds));
-      expect(find.byTooltip('Stop recording'), findsOneWidget);
+      expect(find.byTooltip('Stop'), findsOneWidget);
       // Zooming goes on.
       await t.pressText('2×');
       expect(device.calls.last, 'zoom 2.0');
@@ -251,7 +248,7 @@ void main() {
 
     testWidgets('tells why it stopped by itself', (t) async {
       await t.openCamera(device);
-      await t.pressTip('Start recording');
+      await t.pressTip('Record');
       await t.deviceSays(
         device,
         const RecordingFinished(
@@ -259,16 +256,16 @@ void main() {
           problem: RecordingProblem.storageFull,
         ),
       );
-      expect(find.textContaining('Storage is full.'), findsOneWidget);
-      expect(find.byTooltip('Last shot'), findsOneWidget);
+      expect(find.text('✕ Full'), findsOneWidget);
+      expect(find.byTooltip('Gallery'), findsOneWidget);
     });
 
     testWidgets('without the microphone it says there is no sound', (t) async {
       device.answers[AppPermission.microphone] = false;
       await t.openCamera(device);
-      await t.pressTip('Start recording');
-      expect(find.textContaining('recording without sound'), findsOneWidget);
-      expect(find.byTooltip('Stop recording'), findsOneWidget);
+      await t.pressTip('Record');
+      expect(find.text('🔇 Muted'), findsOneWidget);
+      expect(find.byTooltip('Stop'), findsOneWidget);
     });
   });
 }

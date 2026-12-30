@@ -34,7 +34,7 @@ void main() {
       tester,
     ) async {
       final (bench, uri) = await withPicture(tester);
-      expect(find.text('No text'), findsNothing);
+      expect(find.text('Empty'), findsNothing);
       await tester.tap(find.bySemanticsLabel('Picture cat.png'));
       await tester.pumpAndSettle();
       expect(find.byType(PicturePage), findsOneWidget);
@@ -49,9 +49,9 @@ void main() {
       final (bench, _) = await withPicture(tester);
       await tester.longPress(find.bySemanticsLabel('Picture cat.png'));
       await tester.pumpAndSettle();
-      expect(find.text('Share cat.png'), findsOneWidget);
-      expect(find.text('Copy text'), findsNothing);
-      await tester.tapText('Save cat.png');
+      expect(find.text('Share: cat.png'), findsOneWidget);
+      expect(find.text('Copy'), findsNothing);
+      await tester.tapText('Save: cat.png');
       expect(bench.android.saved, pixel);
     });
   });
@@ -87,14 +87,14 @@ void main() {
       );
       await tester.tapTip('Save a.pdf');
       expect(bench.android.saved, isNull);
-      expect(find.textContaining('no longer on this phone'), findsOneWidget);
+      expect(find.textContaining('Missing'), findsOneWidget);
     });
 
     testWidgets('says when it cannot be saved', (tester) async {
       final (bench, _) = await withFile(tester, 'application/pdf', 'a.pdf');
       bench.android.failing.add('readBytes');
       await tester.tapTip('Save a.pdf');
-      expect(find.textContaining('Could not save the file'), findsOneWidget);
+      expect(find.textContaining('✕ Save: '), findsOneWidget);
     });
   });
 
@@ -108,8 +108,8 @@ void main() {
         date: today(),
       );
       await tester.openConversation(bench);
-      expect(find.text('No text'), findsNothing);
-      expect(find.text('Message not downloaded'), findsOneWidget);
+      expect(find.text('Empty'), findsNothing);
+      expect(find.text('Undownloaded'), findsOneWidget);
       await tester.tapText('Download');
       expect(bench.sms.log, contains('download content://mms/$id'));
       bench.messages.mms.single['m_type'] = 132;
@@ -121,7 +121,7 @@ void main() {
       });
       await tester.storedMessagesChanged(bench);
       expect(find.text('Here it is'), findsOneWidget);
-      expect(find.text('Message not downloaded'), findsNothing);
+      expect(find.text('Undownloaded'), findsNothing);
     });
 
     testWidgets('says when the download cannot start', (tester) async {
@@ -137,10 +137,10 @@ void main() {
       final bench = Bench();
       bench.messages.addMms(thread, [], messageType: 130, date: today());
       await tester.openConversation(bench);
-      await tester.choose('Message not downloaded', 'Details');
-      expect(find.textContaining('Multimedia message'), findsOneWidget);
+      await tester.choose('Undownloaded', 'Details');
+      expect(find.textContaining('MMS'), findsOneWidget);
       await tester.tapText('Close');
-      await tester.longPress(find.text('Message not downloaded'));
+      await tester.longPress(find.text('Undownloaded'));
       await tester.pumpAndSettle();
       expect(find.text('Forward'), findsNothing);
       expect(find.text('Delete'), findsOneWidget);

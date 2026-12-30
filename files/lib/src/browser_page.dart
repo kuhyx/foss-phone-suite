@@ -155,9 +155,8 @@ class _BrowserPageState extends State<BrowserPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(entry.name),
-        content: const Text('Extract this zip into a new folder next to it?'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Open with…')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Open')),
           FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Extract')),
         ],
       ),
@@ -172,7 +171,7 @@ class _BrowserPageState extends State<BrowserPage> {
     try {
       await action();
     } on PlatformException catch (e) {
-      if (mounted) showError(context, e.message ?? 'No app can open this');
+      if (mounted) showError(context, e.message ?? 'Unopenable');
     }
   }
 
@@ -186,8 +185,8 @@ class _BrowserPageState extends State<BrowserPage> {
 
   Future<void> _delete() async {
     final paths = _selected.toList();
-    final what = paths.length == 1 ? '"${p.basename(paths.single)}"' : '${paths.length} items';
-    final sure = await confirmDestructive(context, title: 'Delete $what?', message: 'This cannot be undone.');
+    final what = paths.length == 1 ? p.basename(paths.single) : '${paths.length} items';
+    final sure = await confirmDestructive(context, title: 'Delete?', message: what);
     if (sure) await _run(_jobs.delete(paths));
   }
 
@@ -208,7 +207,7 @@ class _BrowserPageState extends State<BrowserPage> {
     final folder = _folder!;
     final name = await promptText(
       context,
-      title: 'New folder',
+      title: 'Folder',
       action: 'Create',
       validate: (name) => nameError(folder, name),
     );
@@ -231,7 +230,7 @@ class _BrowserPageState extends State<BrowserPage> {
         if (!FileSystemEntity.isDirectorySync(path)) path,
     ];
     if (files.isEmpty) {
-      showError(context, 'Folders cannot be shared; compress them first');
+      showError(context, 'Unshareable');
       return;
     }
     final mimes = files.map(mimeOf).toSet();
@@ -296,7 +295,7 @@ class _BrowserPageState extends State<BrowserPage> {
         floatingActionButton: _folder == null || _searching || _selected.isNotEmpty || _jobs.clip != null
             ? null
             : FloatingActionButton(
-                tooltip: 'New folder',
+                tooltip: 'Folder',
                 onPressed: _newFolder,
                 child: const Icon(Icons.create_new_folder_outlined),
               ),
@@ -313,7 +312,7 @@ class _BrowserPageState extends State<BrowserPage> {
         ? TextField(
             controller: _query,
             autofocus: true,
-            decoration: const InputDecoration(hintText: 'File or folder name'),
+            decoration: const InputDecoration(hintText: 'Name'),
             onChanged: (_) {
               // A flat list is already here in full; a folder's subfolders still have to be searched.
               if (_folder == null && !widget.source._isSearch) return setState(() {});
@@ -344,13 +343,13 @@ class _BrowserPageState extends State<BrowserPage> {
             CheckedPopupMenuItem(
               value: () => settings.sort(by),
               checked: by == settings.sortBy,
-              child: Text('Sort by ${by.label.toLowerCase()}'),
+              child: Text('↕ ${by.label}'),
             ),
         CheckedPopupMenuItem(value: settings.toggleGrid, checked: settings.grid, child: const Text('Grid')),
         CheckedPopupMenuItem(
           value: settings.toggleHidden,
           checked: settings.showHidden,
-          child: const Text('Hidden files'),
+          child: const Text('Hidden'),
         ),
       ],
     );
@@ -365,7 +364,7 @@ class _BrowserPageState extends State<BrowserPage> {
 
     return AppBar(
       leading: IconButton(
-        tooltip: 'Clear selection',
+        tooltip: 'Cancel',
         icon: const Icon(Icons.close),
         onPressed: () => setState(_selected.clear),
       ),
@@ -384,12 +383,12 @@ class _BrowserPageState extends State<BrowserPage> {
           itemBuilder: (_) => [
             PopupMenuItem(
               value: () => setState(() => _selected.addAll(_visible().map((entry) => entry.path))),
-              child: const Text('Select all'),
+              child: const Text('All'),
             ),
             if (paths.length == 1) PopupMenuItem(value: _rename, child: const Text('Rename')),
             PopupMenuItem(
               value: () => _run(_jobs.zip(paths, p.dirname(paths.first))),
-              child: const Text('Compress to zip'),
+              child: const Text('Zip'),
             ),
             PopupMenuItem(value: _details, child: const Text('Details')),
           ],
@@ -400,17 +399,13 @@ class _BrowserPageState extends State<BrowserPage> {
 
   Widget _content(BuildContext context) {
     if (_error case final error?) {
-      return EmptyState(icon: Icons.lock_outline, title: 'Cannot open this folder', message: error);
+      return EmptyState(icon: Icons.lock_outline, title: 'Unreadable', message: error);
     }
     if (_entries == null) return const Center(child: AppProgress());
     final entries = _visible();
     if (entries.isEmpty) {
       final asks = widget.source._isSearch && _query.text.trim().isEmpty;
-      return EmptyState(
-        icon: Icons.folder_open,
-        title: asks ? 'Find a file' : 'Nothing here',
-        message: asks ? 'Type part of a file or folder name.' : 'There are no files to show.',
-      );
+      return EmptyState(icon: Icons.folder_open, title: asks ? 'Search' : 'Empty', message: '');
     }
     Widget tile(BuildContext context, int i) => EntryTile(
       entry: entries[i],

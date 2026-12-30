@@ -138,7 +138,7 @@ class MainActivity : FlutterActivity() {
         asking?.cancel()
         val signal = CancellationSignal().also { asking = it }
         BiometricPrompt.Builder(this)
-            .setTitle("Touch the fingerprint sensor")
+            .setTitle("Touch")
             .setAllowedAuthenticators(BIOMETRIC_STRONG)
             .setConfirmationRequired(false)
             .setNegativeButton("Cancel", mainExecutor) { _, _ -> result.success(false) }

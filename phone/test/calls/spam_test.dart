@@ -123,13 +123,10 @@ void main() {
 
   test('others know a stranger who calls for the first time', () {
     final rated = _reason([], ratings: _rated(ratingPage(bad: 9, good: 1)))!;
-    expect(rated.label, 'Suspected spam');
-    expect(
-      rated.words,
-      '9 of 10 ratings on odebractelefon.pl are bad, mostly "Telemarketer".',
-    );
+    expect(rated.label, 'Spam?');
+    expect(rated.words, '👎 9/10 "Telemarketer"');
     final unnamed = _rated(ratingPage(bad: 2, kind: ''));
-    expect(_reason([], ratings: unnamed)!.words, endsWith('are bad.'));
+    expect(_reason([], ratings: unnamed)!.words, '👎 2/2');
     final near = _rated(ratingPage(badNear: _badNear));
     expect(_reason([], ratings: near), SpamReason.neighbours);
     final firm = _rated(ratingPage(good: 5, badNear: _badNear));
@@ -167,7 +164,7 @@ void main() {
       android.isDialer = true;
       expect(await reason(), SpamReason.blocked);
       expect(SpamReason.blocked.label, 'Spam');
-      expect(SpamReason.series.label, 'Suspected spam');
+      expect(SpamReason.series.label, 'Spam?');
       android.failing.add('query');
       expect(await reason(), isNull);
     });
@@ -212,7 +209,7 @@ void main() {
         );
         expect(android.log.where((l) => l.startsWith('fetch')), hasLength(2));
         final list = await store.list([], isContact: (_) => false);
-        expect(list.reasonFor(_stranger)!.words, startsWith('9 of 9'));
+        expect(list.reasonFor(_stranger)!.words, startsWith('👎 9/9'));
       });
 
       test('never about a number you know, or one from abroad', () async {

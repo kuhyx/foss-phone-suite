@@ -73,7 +73,7 @@ class Notifier(private val context: Context) {
         "unsaved",
         text.hashCode(),
         base(MESSAGES, null)
-            .setContentTitle("${Sender.of(context, sender).name} (not saved: is the phone full?)")
+            .setContentTitle("Unsaved: ${Sender.of(context, sender).name}")
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setAutoCancel(false)
@@ -83,12 +83,12 @@ class Notifier(private val context: Context) {
     fun notSent(threadId: Long, text: String? = null) {
         if (threadId == openThread && text == null) return
         val names = Rows(context).numbersOf(threadId).joinToString { Sender.of(context, it).name }
-        val detail = if (text == null) "Tap to open it and try again." else "Not sent: $text"
+        val detail = if (text == null) "Retry" else "Unsent: $text"
         manager.notify(
             PROBLEMS,
             threadId.toInt(),
             base(PROBLEMS, threadId)
-                .setContentTitle(if (names.isEmpty()) "Message not sent" else "Message to $names not sent")
+                .setContentTitle(if (names.isEmpty()) "Unsent" else "Unsent: $names")
                 .setContentText(detail)
                 .setStyle(Notification.BigTextStyle().bigText(detail))
                 .build(),

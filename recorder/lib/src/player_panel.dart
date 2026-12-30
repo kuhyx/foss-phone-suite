@@ -62,7 +62,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              IconButton(tooltip: 'Close player', icon: const Icon(Icons.close), onPressed: widget.onClose),
+              IconButton(tooltip: 'Close', icon: const Icon(Icons.close), onPressed: widget.onClose),
             ],
           ),
           Slider(
@@ -84,7 +84,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               IconButton(
-                tooltip: 'Back 10 seconds',
+                tooltip: '−10 s',
                 icon: const Icon(Icons.replay_10),
                 onPressed: () => _skipBy(-_skip),
               ),
@@ -97,7 +97,7 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   onPressed: widget.onPlay,
                 ),
               IconButton(
-                tooltip: 'Forward 10 seconds',
+                tooltip: '+10 s',
                 icon: const Icon(Icons.forward_10),
                 onPressed: () => _skipBy(_skip),
               ),

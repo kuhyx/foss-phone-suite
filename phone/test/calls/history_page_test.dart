@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/services.dart';
 import 'package:suite_phone/calls/call_log_store.dart';
 import 'package:suite_phone/calls/dialer.dart';
@@ -9,6 +10,11 @@ import 'package:suite_phone/contacts/edit_page.dart';
 import '../support/fake_android.dart';
 import '../support/pump.dart';
 import '../support/sample.dart';
+
+final Finder _deleteAll = find.descendant(
+  of: find.byType(AppBar),
+  matching: find.byTooltip('Delete'),
+);
 
 void main() {
   late FakeAndroid android;
@@ -58,19 +64,19 @@ void main() {
     android.failing.add('openUri');
     await show(tester, [call(1)]);
     await tester.tapText('Message');
-    expect(find.textContaining('Could not write a message'), findsOneWidget);
+    expect(find.textContaining('✕ Message: '), findsOneWidget);
   });
 
   testWidgets('a hidden number offers nothing to call', (tester) async {
     await show(tester, [call(1, number: '')]);
-    expect(find.text('Hidden number'), findsOneWidget);
+    expect(find.text('Hidden'), findsOneWidget);
     expect(find.text('Call'), findsNothing);
     expect(find.text('Block'), findsNothing);
   });
 
   testWidgets('an unknown number becomes a contact', (tester) async {
     final services = await show(tester, [call(1)]);
-    await tester.tapText('Add contact');
+    await tester.tapText('Add');
     expect(find.byType(EditPage), findsOneWidget);
     android
       ..sampleContacts()
@@ -80,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tapText('Discard');
     expect(find.text('Anna Nowak'), findsOneWidget);
-    expect(find.text('Add contact'), findsNothing);
+    expect(find.text('Add'), findsNothing);
     await tester.tapText('Contact');
     expect(find.byType(ContactPage), findsOneWidget);
   });
@@ -94,38 +100,41 @@ void main() {
 
   testWidgets('deletes one call, and closes after the last', (tester) async {
     await show(tester, [call(2, seconds: 65), call(1)]);
-    await tester.tapOn(find.byTooltip('Delete this call').first);
-    expect(find.text('Delete this call?'), findsOneWidget);
+    await tester.tapOn(find.byTooltip('Delete').first);
+    expect(find.text('Delete?'), findsOneWidget);
+    expect(find.textContaining('× 1'), findsOneWidget);
     await tester.tapText('Cancel');
     expect(android.ops, isEmpty);
-    await tester.tapOn(find.byTooltip('Delete this call').first);
+    await tester.tapOn(find.byTooltip('Delete').first);
     await tester.tapText('Delete');
     expect(find.text('Incoming, 1:05'), findsNothing);
     expect(find.text('Missed'), findsOneWidget);
-    await tester.tapTip('Delete this call');
+    await tester.tapOn(_deleteAll);
     await tester.tapText('Delete');
     expect(android.ops.map((op) => op.uri), ['$callsUri/2', '$callsUri/1']);
-    expect(find.text('Call history'), findsNothing);
+    expect(find.text('History'), findsNothing);
   });
 
   testWidgets('deletes all of them', (tester) async {
     await show(tester, [call(2), call(1)]);
-    await tester.tapTip('Delete all of these');
-    expect(find.text('Delete 2 calls?'), findsOneWidget);
+    expect(
+      find.descendant(of: _deleteAll, matching: find.text('2')),
+      findsOneWidget,
+    );
+    await tester.tapOn(_deleteAll);
+    expect(find.text('Delete?'), findsOneWidget);
+    expect(find.textContaining('× 2'), findsOneWidget);
     await tester.tapText('Delete');
     expect(android.ops, hasLength(2));
-    expect(find.text('Call history'), findsNothing);
+    expect(find.text('History'), findsNothing);
   });
 
   testWidgets('keeps the calls when they cannot be deleted', (tester) async {
     android.failing.add('batch');
     await show(tester, [call(1)]);
-    await tester.tapTip('Delete this call');
+    await tester.tapOn(_deleteAll);
     await tester.tapText('Delete');
-    expect(
-      find.textContaining('Could not delete from the log'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('✕ Delete: '), findsOneWidget);
     expect(find.text('Missed'), findsOneWidget);
   });
 }

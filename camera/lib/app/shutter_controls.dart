@@ -42,7 +42,7 @@ class ShutterControls extends StatelessWidget {
     }
     if (latest == null) return const SizedBox();
     return IconButton(
-      tooltip: 'Last shot',
+      tooltip: 'Gallery',
       onPressed: onOpenViewer,
       icon: _Thumbnail(
         key: ValueKey(latest.uri),
@@ -55,10 +55,10 @@ class ShutterControls extends StatelessWidget {
     final video = model.mode == CaptureMode.video;
     return IconButton(
       tooltip: !video
-          ? 'Take photo'
+          ? 'Shoot'
           : model.recording
-          ? 'Stop recording'
-          : 'Start recording',
+          ? 'Stop'
+          : 'Record',
       style: AppButton.tinted(
         video ? AppButtonTone.danger : AppButtonTone.onImage,
       ),
@@ -79,7 +79,7 @@ class ShutterControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final switcher = model.info?.canSwitch ?? false
         ? IconButton(
-            tooltip: 'Switch camera',
+            tooltip: 'Flip',
             icon: const Icon(Icons.cameraswitch),
             onPressed: model.recording
                 ? null

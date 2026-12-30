@@ -11,10 +11,7 @@ Future<void> blockNumber(
 ) async {
   if (!await services.android.isDefaultDialer()) {
     if (context.mounted) {
-      showToast(
-        context,
-        'Set Phone as your default phone app to block numbers.',
-      );
+      showToast(context, '⚠ Default');
     }
     return;
   }
@@ -22,16 +19,12 @@ Future<void> blockNumber(
   final sure = await confirmDestructive(
     context,
     title: 'Block $number?',
-    message: 'Its calls and messages will not reach you.',
+    message: '✕ 📞 ✕ 💬',
     confirmLabel: 'Block',
   );
   if (!sure || !context.mounted) return;
-  if (await attempt(
-        context,
-        'block the number',
-        () => services.blocked.block(number),
-      ) &&
+  if (await attempt(context, 'Block', () => services.blocked.block(number)) &&
       context.mounted) {
-    showToast(context, '$number is blocked.');
+    showToast(context, 'Blocked: $number');
   }
 }

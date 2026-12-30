@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:suite_camera/core/device.dart';
 import 'package:suite_camera/core/preview_geometry.dart';
 import 'package:suite_camera/core/settings.dart';
@@ -10,7 +10,10 @@ import 'package:suite_camera/core/types.dart';
 /// Room that has to be left before a shot or a recording starts.
 const int _minFreeBytes = 100 * 1024 * 1024;
 
-const String _storageFull = 'Storage is full. Free some space and try again.';
+const String _storageFull = '✕ Full';
+
+String _cause(Object error) =>
+    error is PlatformException ? error.message ?? error.code : '$error';
 
 typedef Notice = void Function(String text, {required bool error});
 
@@ -119,11 +122,10 @@ class CameraModel extends ChangeNotifier {
       failure = null;
     } on NoCameraException {
       info = null;
-      failure = 'No camera found on this device.';
-    } on Object {
+      failure = 'Missing';
+    } on Object catch (error) {
       info = null;
-      failure =
-          'The camera could not start. Close other camera apps and retry.';
+      failure = _cause(error);
     }
     zoom = 1;
     exposure = 0;
@@ -172,9 +174,9 @@ class CameraModel extends ChangeNotifier {
       case CameraStateChanged():
         failure = switch (event.problem) {
           null => null,
-          CameraProblem.inUse => 'The camera is in use by another app.',
-          CameraProblem.disabled => 'The camera is turned off on this phone.',
-          CameraProblem.failed => 'The camera stopped. Retry to open it.',
+          CameraProblem.inUse => 'Busy',
+          CameraProblem.disabled => 'Disabled',
+          CameraProblem.failed => 'Stopped',
         };
       case Relaunched():
         unawaited(_relaunched(event.kind));
@@ -203,11 +205,11 @@ class CameraModel extends ChangeNotifier {
       case null:
         break;
       case RecordingProblem.storageFull:
-        _tell('Storage is full. The recording was stopped.', error: true);
+        _tell(_storageFull, error: true);
       case RecordingProblem.interrupted when item != null:
-        _tell('Recording stopped. What was filmed was saved.');
+        _tell('✓ Saved');
       case RecordingProblem.interrupted || RecordingProblem.failed:
-        _tell('Recording failed. Try again.', error: true);
+        _tell('✕ Recording', error: true);
     }
     if (item != null) _keep(item);
   }
@@ -281,15 +283,15 @@ class CameraModel extends ChangeNotifier {
       shots++;
       _notify();
       _keep(await saved);
-    } on Object {
-      _tell('The photo was not saved. Try again.', error: true);
+    } on Object catch (error) {
+      _tell('✕ Unsaved: ${_cause(error)}', error: true);
     }
   }
 
   Future<void> _record() async {
     final audio = await device.request(AppPermission.microphone);
     if (!audio) {
-      _tell('No microphone access: recording without sound.');
+      _tell('🔇 Muted');
     }
     try {
       recording = true;
@@ -299,9 +301,9 @@ class CameraModel extends ChangeNotifier {
         review: forResult,
         audio: audio,
       );
-    } on Object {
+    } on Object catch (error) {
       recording = false;
-      _tell('Recording could not start. Try again.', error: true);
+      _tell('✕ Recording: ${_cause(error)}', error: true);
     }
   }
 
@@ -373,7 +375,7 @@ class CameraModel extends ChangeNotifier {
   Future<void> toggleLocation() async {
     final on = !settings.location;
     if (on && !await device.request(AppPermission.location)) {
-      _tell('Location access was refused. Allow it in Android settings.');
+      _tell('✕ Location');
       return;
     }
     await device.setLocation(enabled: on);
@@ -435,7 +437,7 @@ class CameraModel extends ChangeNotifier {
   Future<void> openQr() async {
     final text = qr;
     if (text == null) return;
-    if (!await device.openLink(text)) _tell('No app can open this.');
+    if (!await device.openLink(text)) _tell('✕ Unopenable');
   }
 
   /// What the viewer may show: from the lock screen, this session only.

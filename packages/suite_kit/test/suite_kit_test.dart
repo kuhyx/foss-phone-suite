@@ -59,9 +59,9 @@ void main() {
     await tester.tap(find.byType(AboutButton));
     await tester.pumpAndSettle();
     expect(find.text('About Clock'), findsOneWidget);
-    await tester.tap(find.text('Source code'));
+    await tester.tap(find.text('Source'));
     expect(calls.single.arguments, {'uri': suiteSourceUrl, 'mime': null});
-    await tester.tap(find.text('Open source licences'));
+    await tester.tap(find.text('Licences'));
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);
   });
@@ -116,9 +116,9 @@ void main() {
     );
     await tester.pump();
     expect(find.text('To record'), findsOneWidget);
-    await tester.tap(find.text('Allow access'));
+    await tester.tap(find.text('Allow'));
     await tester.pump();
-    await tester.tap(find.text('Open app settings'));
+    await tester.tap(find.text('Settings'));
     expect(calls.last.method, 'openAppSettings');
     answers['has'] = true;
     tester.binding

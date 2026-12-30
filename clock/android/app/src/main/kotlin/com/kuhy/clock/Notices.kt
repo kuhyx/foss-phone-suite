@@ -44,8 +44,8 @@ class Notices(private val context: Context) {
     fun missed(ring: Ring) = manager.notify(
         tag(MISSED, ring.id),
         0,
-        builder(MISSED, "Missed alarms", NotificationManager.IMPORTANCE_DEFAULT)
-            .setContentTitle(if (ring.isTimer) "Timer finished at ${time(ring.at)}" else "Missed alarm, ${time(ring.at)}")
+        builder(MISSED, "Missed", NotificationManager.IMPORTANCE_DEFAULT)
+            .setContentTitle(if (ring.isTimer) "Finished: ${time(ring.at)}" else "Missed: ${time(ring.at)}")
             .setContentText(ring.label)
             .setContentIntent(openApp())
             .setAutoCancel(true)
@@ -55,8 +55,8 @@ class Notices(private val context: Context) {
     fun snoozed(alarm: Alarm) = manager.notify(
         tag(SNOOZED, alarm.id),
         0,
-        builder(SNOOZED, "Snoozed alarms", NotificationManager.IMPORTANCE_LOW)
-            .setContentTitle("Snoozed until ${time(alarm.snoozedUntil)}")
+        builder(SNOOZED, "Snoozed", NotificationManager.IMPORTANCE_LOW)
+            .setContentTitle("Snoozed: ${time(alarm.snoozedUntil)}")
             .setContentText(alarm.label)
             .setContentIntent(openApp())
             .setOngoing(true)

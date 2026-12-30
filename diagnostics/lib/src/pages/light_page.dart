@@ -51,17 +51,15 @@ class _LightPageState extends State<LightPage> {
   double get _darkest => _lights.reduce(min);
   double get _brightest => _lights.reduce(max);
 
-  String get _note => [
-    if (_hasProximity) 'Feels the hand',
-    if (_hasLight) 'light from ${_darkest.round()} to ${_brightest.round()} lx',
-  ].join(', ');
+  String get _note =>
+      [if (_hasProximity) 'Sensed', if (_hasLight) '${_darkest.round()}–${_brightest.round()} lx'].join(', ');
 
   Map<String, bool> get _ticks => {
     if (_hasProximity) ...{
-      'Hand is near': _distances.any((distance) => distance < _near),
-      'Hand is away': _distances.any((distance) => distance >= _near),
+      'Near': _distances.any((distance) => distance < _near),
+      'Away': _distances.any((distance) => distance >= _near),
     },
-    if (_hasLight) 'Gets darker under the hand': _lights.isNotEmpty && _darkest * 2 < _brightest,
+    if (_hasLight) 'Darker': _lights.isNotEmpty && _darkest * 2 < _brightest,
   };
 
   @override

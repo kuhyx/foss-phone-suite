@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/home_page.dart';
 import 'package:suite_phone/calls/call_screen.dart';
 import 'package:suite_phone/main.dart' as app;
@@ -39,7 +40,13 @@ void main() {
     app.main();
     await tester.pumpAndSettle();
     expect(find.byType(HomePage), findsOneWidget);
-    expect(find.text('Your call log'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Calls'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Messages'), findsOneWidget);
   });
 
@@ -66,6 +73,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CallScreen), findsOneWidget);
     expect(find.byTooltip('Answer'), findsOneWidget);
-    expect(find.text('Decline with a text'), findsOneWidget);
+    expect(find.text('Message'), findsOneWidget);
   });
 }

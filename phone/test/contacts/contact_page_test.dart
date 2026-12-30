@@ -113,7 +113,7 @@ void main() {
     android.failing.add('openUri');
     await page(tester);
     await tester.tapText('Main 1');
-    expect(find.text('Could not open it. openUri failed'), findsOneWidget);
+    expect(find.text('✕ Open: openUri failed'), findsOneWidget);
   });
 
   testWidgets('a long press on a number offers to block it', (tester) async {
@@ -126,23 +126,20 @@ void main() {
   testWidgets('stars and unstars', (tester) async {
     await page(tester);
     android.tables[contactsUri]!.first['starred'] = 0;
-    await tester.tapTip('Remove from favourites');
+    await tester.tapTip('Unfavourite');
     expect(android.ops.single.values, {'starred': 0});
     android.tables[contactsUri]!.first['starred'] = 1;
-    await tester.tapTip('Add to favourites');
+    await tester.tapTip('Favourite');
     expect(android.ops.last.values, {'starred': 1});
-    expect(find.byTooltip('Remove from favourites'), findsOneWidget);
+    expect(find.byTooltip('Unfavourite'), findsOneWidget);
   });
 
   testWidgets('says so when the favourite cannot be changed', (tester) async {
     android.failing.add('batch');
     await page(tester);
-    await tester.tapTip('Remove from favourites');
-    expect(
-      find.text('Could not change the favourite. batch failed'),
-      findsOneWidget,
-    );
-    expect(find.byTooltip('Remove from favourites'), findsOneWidget);
+    await tester.tapTip('Unfavourite');
+    expect(find.text('✕ Favourite: batch failed'), findsOneWidget);
+    expect(find.byTooltip('Unfavourite'), findsOneWidget);
   });
 
   testWidgets('shares the contact card', (tester) async {
@@ -178,8 +175,12 @@ void main() {
     testWidgets('asks, deletes the contact and goes back', (tester) async {
       await pushed(tester);
       await tester.tapTip('Delete');
+      expect(find.text('Delete?'), findsOneWidget);
       expect(
-        find.text('Anna Nowak is removed from the phone and its account.'),
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Anna Nowak'),
+        ),
         findsOneWidget,
       );
       await tester.tapText('Cancel');
@@ -195,10 +196,7 @@ void main() {
       await pushed(tester);
       await tester.tapTip('Delete');
       await tester.tapText('Delete');
-      expect(
-        find.text('Could not delete the contact. batch failed'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Delete: batch failed'), findsOneWidget);
       expect(find.text('Anna Nowak'), findsOneWidget);
     });
 
@@ -207,10 +205,14 @@ void main() {
     ) async {
       android.tables[contactsUri]!.first['display_name'] = null;
       await page(tester);
-      expect(find.text('(No name)'), findsOneWidget);
+      expect(find.text('Unnamed'), findsOneWidget);
       await tester.tapTip('Delete');
+      expect(find.text('Delete?'), findsOneWidget);
       expect(
-        find.text('This contact is removed from the phone and its account.'),
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Contact'),
+        ),
         findsOneWidget,
       );
     });
@@ -230,16 +232,16 @@ void main() {
 
     testWidgets('says that it was deleted', (tester) async {
       await page(tester, id: 99);
-      expect(find.text('Contact not available'), findsOneWidget);
-      expect(find.text('It was deleted. Go back to the list.'), findsOneWidget);
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(find.textContaining('Go back'), findsNothing);
       expect(find.byTooltip('Delete'), findsNothing);
     });
 
     testWidgets('says what to do when it cannot be read', (tester) async {
       android.failing.add('query');
       await page(tester);
-      expect(find.text('Contact not available'), findsOneWidget);
-      expect(find.text('query failed Go back and try again.'), findsOneWidget);
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(find.text('query failed'), findsOneWidget);
     });
   });
 }

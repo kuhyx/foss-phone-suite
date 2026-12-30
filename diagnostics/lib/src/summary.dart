@@ -31,14 +31,14 @@ class Summary extends StatelessWidget {
           ),
         ),
         if (failed.isNotEmpty && current == null)
-          TextButton(onPressed: () => onWhy(failed), child: const Text('Why failed?')),
+          TextButton(onPressed: () => onWhy(failed), child: const Text('Why?')),
       ],
     );
   }
 
   String get _status {
-    if (current case final check?) return 'Testing: ${check.title}. Let the phone lie still.';
-    if (results.isEmpty) return 'Lay the phone on a table, then start.';
+    if (current case final check?) return 'Still: ${check.title}';
+    if (results.isEmpty) return '📱 ⬇ Table';
     return [
       for (final outcome in Outcome.values)
         if (results.count(outcome) case final count when count > 0) '$count ${outcome.label.toLowerCase()}',

@@ -20,7 +20,7 @@ Future<void> main([List<String> args = const []]) async {
       title: 'Files',
       home: PermissionGate(
         permissions: const [SuitePermission.allFiles],
-        reason: 'To show and manage your files, this app needs access to all of them.',
+        reason: 'Files',
         builder: (_) => HomePage(jobs: jobs, settings: settings),
       ),
     ),

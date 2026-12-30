@@ -121,7 +121,7 @@ class _EditPageState extends State<EditPage> {
     if (_saving) return;
     final after = _after();
     if (_isNew && after.isEmpty) {
-      showError(context, 'Type a name or a number first.');
+      showError(context, '✕ Empty');
       return;
     }
     // From here on, so that a second tap does not add the contact twice.
@@ -129,13 +129,13 @@ class _EditPageState extends State<EditPage> {
     final allowed = await ensurePermissions(context, _services.android, [
       readContacts,
       writeContacts,
-    ], 'To save, Phone needs access to your contacts.');
+    ], 'Contacts');
     if (!mounted) return;
     final saved =
         allowed &&
         await attempt(
           context,
-          'save the contact',
+          'Save',
           () => _isNew
               ? _services.contacts.create(after, _account)
               : _services.contacts.update(_before, after),
@@ -146,7 +146,7 @@ class _EditPageState extends State<EditPage> {
     if (saved) Navigator.pop(context);
   }
 
-  Future<void> _pickPhoto() => attempt(context, 'open the picture', () async {
+  Future<void> _pickPhoto() => attempt(context, 'Picture', () async {
     final picked = await _services.android.pickImage();
     if (picked == null || !mounted) return;
     setState(() {
@@ -174,8 +174,8 @@ class _EditPageState extends State<EditPage> {
   Future<void> _leave() async {
     final discard = await confirmDestructive(
       context,
-      title: 'Discard changes?',
-      message: 'What you typed is not saved.',
+      title: 'Discard?',
+      message: 'Changes',
       confirmLabel: 'Discard',
     );
     if (discard && mounted) Navigator.pop(context);
@@ -186,13 +186,18 @@ class _EditPageState extends State<EditPage> {
     String label, {
     int? lines = 1,
     Widget? suffix,
+    String? hint,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
     child: TextField(
       controller: controller,
       maxLines: lines,
       textCapitalization: TextCapitalization.words,
-      decoration: InputDecoration(labelText: label, suffixIcon: suffix),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        suffixIcon: suffix,
+      ),
       onChanged: (_) => _changed(),
     ),
   );
@@ -205,7 +210,7 @@ class _EditPageState extends State<EditPage> {
     },
     child: Scaffold(
       appBar: AppBar(
-        title: Text(_isNew ? 'New contact' : 'Edit contact'),
+        title: Text(_isNew ? 'New' : 'Edit'),
         actions: [
           IconButton(
             tooltip: 'Save',
@@ -235,10 +240,7 @@ class _EditPageState extends State<EditPage> {
             OverflowBar(
               alignment: MainAxisAlignment.center,
               children: [
-                TextButton(
-                  onPressed: _pickPhoto,
-                  child: const Text('Choose photo'),
-                ),
+                TextButton(onPressed: _pickPhoto, child: const Text('Photo')),
                 // Another app's photo cannot be removed, only covered.
                 if (_photo != null &&
                     (_photo != _before.photo || _before.photoId != null))
@@ -247,7 +249,7 @@ class _EditPageState extends State<EditPage> {
                       _photo = null;
                       _dirty = true;
                     }),
-                    child: const Text('Remove photo'),
+                    child: const Text('Remove'),
                   ),
               ],
             ),
@@ -271,9 +273,9 @@ class _EditPageState extends State<EditPage> {
                   onChanged: (account) => setState(() => _account = account!),
                 ),
               ),
-            _text(_given, 'First name'),
-            _text(_middle, 'Middle name'),
-            _text(_family, 'Last name'),
+            _text(_given, 'Given'),
+            _text(_middle, 'Middle'),
+            _text(_family, 'Surname'),
             _text(_company, 'Company'),
             for (final kind in FieldKind.values)
               FieldEditor(
@@ -283,9 +285,10 @@ class _EditPageState extends State<EditPage> {
               ),
             _text(
               _birthday,
-              'Birthday (YYYY-MM-DD)',
+              'Birthday',
+              hint: 'YYYY-MM-DD',
               suffix: IconButton(
-                tooltip: 'Pick a date',
+                tooltip: 'Calendar',
                 icon: const Icon(Icons.calendar_month),
                 onPressed: _pickBirthday,
               ),

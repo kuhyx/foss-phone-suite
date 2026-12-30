@@ -52,7 +52,7 @@ void main() {
 
     testWidgets('says what to do without contacts', (tester) async {
       await start(tester, Bench()..android.tables.clear());
-      expect(find.text('No contacts with a number'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
     });
 
     testWidgets('shows a contact that has only a number', (tester) async {
@@ -96,7 +96,7 @@ void main() {
       await search(tester, '60');
       // Android learns of other keys only when the field takes the focus.
       tester.testTextInput.log.clear();
-      await tester.tapTip('Number keys');
+      await tester.tapTip('Numbers');
       expect(
         tester.testTextInput.log.map((call) => call.method),
         contains('TextInput.setClient'),
@@ -104,7 +104,7 @@ void main() {
       expect(keys(), 'TextInputType.phone');
       expect(tester.testTextInput.isVisible, isTrue);
       expect(find.widgetWithText(TextField, '60'), findsOneWidget);
-      await tester.tapTip('Letter keys');
+      await tester.tapTip('Letters');
       expect(keys(), 'TextInputType.text');
     });
   });
@@ -209,7 +209,7 @@ void main() {
       expect(find.text('All'), findsNothing);
       await search(tester, '');
       expect(find.text('All'), findsOneWidget);
-      await tester.tapText('New group');
+      await tester.tapText('Group');
       expect(find.text('All'), findsNothing);
     });
   });

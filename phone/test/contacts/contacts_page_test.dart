@@ -39,12 +39,9 @@ void main() {
       ..granted.clear()
       ..grantsRequests = false;
     await page(tester);
-    expect(
-      find.text('To show and edit them, Phone needs access to your contacts.'),
-      findsOneWidget,
-    );
+    expect(find.text('Contacts'), findsOneWidget);
     await tester.tapText('Allow');
-    expect(find.text('Open settings'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
     android.grantsRequests = true;
     await tester.tapText('Allow');
     expect(find.text('Łukasz'), findsOneWidget);
@@ -81,11 +78,8 @@ void main() {
   testWidgets('says how to add the first contact', (tester) async {
     android.tables.clear();
     await page(tester);
-    expect(find.text('No contacts yet'), findsOneWidget);
-    expect(
-      find.text('Add one with +, or import a .vcf file from the menu.'),
-      findsOneWidget,
-    );
+    expect(find.text('Empty'), findsOneWidget);
+    expect(find.textContaining('.vcf file'), findsNothing);
   });
 
   testWidgets('waits for a long list', (tester) async {
@@ -103,11 +97,8 @@ void main() {
   ) async {
     android.failing.add('query');
     final services = await page(tester);
-    expect(find.text('Contacts could not be read'), findsOneWidget);
-    expect(
-      find.text('query failed Open the app again to retry.'),
-      findsOneWidget,
-    );
+    expect(find.text('Unreadable'), findsOneWidget);
+    expect(find.text('query failed'), findsOneWidget);
     android.failing.clear();
     await services.directory.reload(); // What opening the app again does.
     await tester.pumpAndSettle();
@@ -117,7 +108,7 @@ void main() {
   testWidgets('a contact without a name can still be opened', (tester) async {
     android.tables[contactsUri]!.last['display_name'] = null;
     await page(tester);
-    await tester.tapText('(No name)');
+    await tester.tapText('Unnamed');
     expect(find.byType(ContactPage), findsOneWidget);
   });
 
@@ -148,26 +139,26 @@ void main() {
     expect(find.byType(ContactPage), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tapTip('New contact');
+    await tester.tapTip('New');
     expect(find.byType(EditPage), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tapTip('More');
-    await tester.tapText('Blocked numbers');
+    await tester.tapText('Blocked');
     expect(find.byType(BlockedPage), findsOneWidget);
   });
 
   testWidgets('imports and exports from the menu', (tester) async {
     await page(tester);
     await tester.tapTip('More');
-    await tester.tapText('Import .vcf');
+    await tester.tapText('Import');
     expect(android.log.last, 'openDocument');
     android.files[ContactStore(android)
         .multiVcardUri(['k1', 'k2'])] = Uint8List(
       1,
     );
     await tester.tapTip('More');
-    await tester.tapText('Export all');
+    await tester.tapText('Export');
     expect(android.log.last, 'saveDocument contacts.vcf');
   });
 }

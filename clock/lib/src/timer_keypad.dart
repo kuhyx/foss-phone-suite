@@ -60,7 +60,7 @@ class _TimerKeypadState extends State<TimerKeypad> {
                   _key('0'),
                   Expanded(
                     child: IconButton(
-                      tooltip: 'Delete digit',
+                      tooltip: 'Delete',
                       icon: const Icon(Icons.backspace_outlined),
                       onPressed: _digits.isEmpty
                           ? null

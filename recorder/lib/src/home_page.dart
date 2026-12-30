@@ -75,9 +75,9 @@ class _HomePageState extends State<HomePage> {
       if (state.phase == RecordPhase.recording) _levels.add(state.level);
       if (_levels.length > _levelsKept) _levels.removeAt(0);
     });
-    if (state.error case final error?) showError(context, 'Not recorded: $error');
+    if (state.error case final error?) showError(context, 'Unrecorded: $error');
     if (state.saved case final saved?) {
-      showToast(context, 'Saved as ${p.basenameWithoutExtension(saved)}');
+      showToast(context, 'Saved: ${p.basenameWithoutExtension(saved)}');
       unawaited(_reload());
     }
   }
@@ -96,18 +96,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _offerSettings() {
-    showToast(
-      context,
-      'Recording needs the microphone permission',
-      action: (label: 'Settings', onPressed: widget.system.openAppSettings),
-    );
+    showToast(context, 'Microphone', action: (label: 'Settings', onPressed: widget.system.openAppSettings));
   }
 
   Future<void> _discard() async {
     final sure = await confirmDestructive(
       context,
-      title: 'Discard this recording?',
-      message: 'What was recorded so far is lost.',
+      title: 'Discard?',
+      message: formatDuration(_record.elapsed),
       confirmLabel: 'Discard',
     );
     if (sure) await _channel.discard();
@@ -115,13 +111,13 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _open(Recording recording) async {
     if (_record.phase != RecordPhase.idle) {
-      showToast(context, 'Stop recording first');
+      showToast(context, '⏹ Recording');
       return;
     }
     try {
       await _channel.open(recording.path);
     } on PlatformException {
-      if (mounted) showError(context, 'This recording cannot be played');
+      if (mounted) showError(context, 'Unplayable');
     }
   }
 
@@ -138,10 +134,10 @@ class _HomePageState extends State<HomePage> {
       initial: recording.name,
       action: 'Rename',
       validate: (name) {
-        if (name.isEmpty || name.startsWith('.')) return 'Type a name';
-        if (name.contains(RegExp(r'[/\\:*?"<>|]'))) return r'A name cannot contain / \ : * ? " < > |';
+        if (name.isEmpty || name.startsWith('.')) return 'Empty';
+        if (name.contains(RegExp(r'[/\\:*?"<>|]'))) return r'Forbidden: / \ : * ? " < > |';
         final taken = name != recording.name && File(recording.renamed(name)).existsSync();
-        return taken ? 'This name is taken' : null;
+        return taken ? 'Taken' : null;
       },
     );
     if (name == null || name == recording.name) return;
@@ -149,11 +145,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _delete(Recording recording) async {
-    final sure = await confirmDestructive(
-      context,
-      title: 'Delete ${recording.name}?',
-      message: 'It cannot be brought back.',
-    );
+    final sure = await confirmDestructive(context, title: 'Delete ${recording.name}?', message: '');
     if (sure) await _change(recording, (file) => file.deleteSync());
   }
 
@@ -220,7 +212,7 @@ class _HomePageState extends State<HomePage> {
     leading: BackButton(onPressed: () => setState(() => _query = null)),
     title: TextField(
       autofocus: true,
-      decoration: const InputDecoration(hintText: 'Search recordings'),
+      decoration: const InputDecoration(hintText: 'Search'),
       onChanged: (query) => setState(() => _query = query),
     ),
   );
@@ -230,11 +222,7 @@ class _HomePageState extends State<HomePage> {
     if (all == null) return const SizedBox.shrink();
     final shown = arrange(all, widget.settings.order, _query ?? '');
     if (shown.isEmpty) {
-      return const EmptyState(
-        icon: Icons.mic_none,
-        title: 'No recordings yet',
-        message: 'Press the red button to make one.',
-      );
+      return const EmptyState(icon: Icons.mic_none, title: 'Empty', message: '');
     }
     return ListView.builder(
       itemCount: shown.length,

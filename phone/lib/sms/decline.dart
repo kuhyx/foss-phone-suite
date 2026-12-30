@@ -28,12 +28,7 @@ Future<void> declineWithText(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!sms.access.canWrite)
-              const ListTile(
-                title: Text(
-                  'Your messages app opens with the text. Send it there.',
-                ),
-              ),
+            if (!sms.access.canWrite) const ListTile(title: Text('Messages ↗')),
             for (final answer in sms.prefs.answers)
               ListTile(
                 leading: const Icon(Icons.reply),
@@ -42,7 +37,7 @@ Future<void> declineWithText(
               ),
             ListTile(
               leading: const Icon(Icons.edit),
-              title: const Text('Write your own'),
+              title: const Text('Write'),
               onTap: () => Navigator.pop(context, ''),
             ),
           ],
@@ -53,14 +48,14 @@ Future<void> declineWithText(
   if (picked == null || !context.mounted) return;
   final text = picked.isNotEmpty
       ? picked
-      : await askForText(context, title: 'Your answer', action: 'Send');
+      : await askForText(context, title: 'Answer', action: 'Send');
   if (text == null || !context.mounted) return;
   var declines = true;
   try {
     await _send(sms, number, text);
   } on PlatformException catch (e) {
     if (!context.mounted) return;
-    declines = await _declinesAnyway(context, e.message ?? 'Try again.');
+    declines = await _declinesAnyway(context, e.message ?? 'Retry');
   }
   // The caller may have hung up by now, and the call window is gone.
   if (declines && context.mounted) decline();
@@ -93,16 +88,16 @@ Future<bool> _declinesAnyway(BuildContext context, String reason) async =>
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: const Text('Answer not sent'),
+        title: const Text('Unsent'),
         content: Text(reason),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Back to the call'),
+            child: const Text('Back'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Decline anyway'),
+            child: const Text('Decline'),
           ),
         ],
       ),

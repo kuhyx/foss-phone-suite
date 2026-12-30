@@ -86,7 +86,7 @@ void main() {
   testWidgets('the app opens on the storage page', (tester) async {
     await app.main();
     await tester.pumpAndSettle();
-    expect(find.text('1.0 KB used of 2.0 KB'), findsOneWidget);
+    expect(find.text('1.0 KB / 2.0 KB'), findsOneWidget);
     tester.binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -108,16 +108,16 @@ void main() {
     await tap(tester, find.text('a'));
     await tap(tester, find.widgetWithText(TextButton, 'Phone'));
     await back(tester);
-    expect(find.text('Largest files'), findsOneWidget);
+    expect(find.text('Largest'), findsOneWidget);
     await tap(tester, find.text('Downloads'));
-    expect(find.text('Cannot open this folder'), findsOneWidget);
+    expect(find.text('Unreadable'), findsOneWidget);
   });
 
   testWidgets('creates, renames, zips and deletes', (tester) async {
     write('old.txt');
     await open(tester);
     await tap(tester, find.text('Phone'));
-    await tap(tester, find.byTooltip('New folder'));
+    await tap(tester, find.byTooltip('Folder'));
     await tester.enterText(find.byType(TextField), 'made');
     await tap(tester, find.text('Create'));
     expect(Directory(at('made')).existsSync(), isTrue);
@@ -144,19 +144,20 @@ void main() {
     await tester.pumpAndSettle();
 
     await select(tester, 'new.txt');
-    await more(tester, 'Compress to zip');
+    await more(tester, 'Zip');
     await tap(tester, find.text('new.zip'));
     await tap(tester, find.text('Extract'));
     expect(File(at('new/new.txt')).existsSync(), isTrue);
 
     await select(tester, 'new.txt');
-    await more(tester, 'Select all');
+    await more(tester, 'All');
     expect(find.text('4'), findsOneWidget);
     await tap(tester, find.byTooltip('Delete'));
-    expect(find.text('Delete 4 items?'), findsOneWidget);
+    expect(find.text('Delete?'), findsOneWidget);
+    expect(find.text('4 items'), findsOneWidget);
     await tap(tester, find.text('Delete'));
     expect(root.listSync(), isEmpty);
-    expect(find.text('Nothing here'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 
   testWidgets('copies and moves through the clipboard', (tester) async {
@@ -168,7 +169,7 @@ void main() {
     await tap(tester, find.byTooltip('Copy'));
     expect(find.text('1 to copy'), findsOneWidget);
     await tap(tester, find.text('dst'));
-    await tap(tester, find.text('Paste here'));
+    await tap(tester, find.text('Paste'));
     expect(File(at('dst/one.txt')).readAsStringSync(), 'one');
     await select(tester, 'one.txt');
     await tap(tester, find.byTooltip('Move'));
@@ -178,7 +179,7 @@ void main() {
     await select(tester, 'dst');
     await tap(tester, find.byTooltip('Move'));
     await tap(tester, find.text('dst'));
-    await tap(tester, find.text('Paste here'));
+    await tap(tester, find.text('Paste'));
     expect(find.text('A folder cannot go inside itself'), findsOneWidget);
   });
 
@@ -208,11 +209,11 @@ void main() {
     await back(tester);
     await select(tester, 'sub');
     await tap(tester, find.byTooltip('Share'));
-    expect(find.text('Folders cannot be shared; compress them first'), findsOneWidget);
-    await tap(tester, find.byTooltip('Clear selection'));
+    expect(find.text('Unshareable'), findsOneWidget);
+    await tap(tester, find.byTooltip('Cancel'));
     await select(tester, 'a.txt');
     await tap(tester, find.text('a.txt'));
-    expect(find.byTooltip('Clear selection'), findsNothing);
+    expect(find.byTooltip('Cancel'), findsNothing);
   });
 
   testWidgets('opens files with other apps', (tester) async {
@@ -227,9 +228,9 @@ void main() {
     await tester.pumpAndSettle();
     failure = PlatformException(code: 'no_app');
     await tap(tester, find.text('b.zip'));
-    await tap(tester, find.text('Open with…'));
+    await tap(tester, find.text('Open'));
     expect(system.last.arguments, {'path': at('b.zip'), 'mime': 'application/zip'});
-    expect(find.text('No app can open this'), findsOneWidget);
+    expect(find.text('Unopenable'), findsOneWidget);
   });
 
   testWidgets('searches a folder and everywhere', (tester) async {
@@ -248,7 +249,7 @@ void main() {
     await back(tester);
 
     await tap(tester, find.byTooltip('Search'));
-    expect(find.text('Find a file'), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
     // A slip of the finger finds it, and no search is ever empty.
     await tester.enterText(find.byType(TextField), 'nite.txt');
     await tester.pump(const Duration(milliseconds: 300));
@@ -286,7 +287,7 @@ void main() {
     await tap(tester, find.text('Recent'));
     expect(shown(), ['small.jpg', 'big.jpg', 'song.mp3']);
     await back(tester);
-    await tap(tester, find.text('Largest files'));
+    await tap(tester, find.text('Largest'));
     expect(shown(), ['big.jpg', 'song.mp3', 'small.jpg']);
   });
 
@@ -305,11 +306,11 @@ void main() {
     }
 
     expect(shown(), ['sub', 'a.txt', 'b.txt']);
-    await view('Sort by size');
+    await view('↕ Size');
     expect(shown(), ['sub', 'a.txt', 'b.txt']);
-    await view('Sort by size');
+    await view('↕ Size');
     expect(shown(), ['sub', 'b.txt', 'a.txt']);
-    await view('Hidden files');
+    await view('Hidden');
     expect(shown(), contains('.hidden'));
     await view('Grid');
     expect(find.byType(GridView), findsOneWidget);

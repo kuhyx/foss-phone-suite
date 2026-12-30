@@ -55,7 +55,7 @@ void main() {
           (services) => HomePage(services: services),
           look: look,
         );
-        await reach(tester, find.text('Set as default'));
+        await reach(tester, find.text('Default'));
         await reach(tester, find.text('Allow'));
         await reach(tester, find.text('Contacts'));
       });
@@ -69,16 +69,13 @@ void main() {
           (services) => CallLogPage(services: services),
           look: look,
         );
-        await reach(tester, find.text('Turn on'));
+        await reach(tester, find.text('Enable'));
         await tester.tapText('No');
         await tester.tapText('Spam');
-        await reach(tester, find.text('Look up strangers'));
-        await tester.drag(
-          find.text('Look up strangers'),
-          const Offset(0, -100),
-        );
+        await reach(tester, find.text('Lookup'));
+        await tester.drag(find.text('Lookup'), const Offset(0, -100));
         await tester.pumpAndSettle();
-        await reach(tester, find.text('No spam'));
+        await reach(tester, find.text('Clean'));
       });
 
       testWidgets('home with the call log', (tester) async {
@@ -91,7 +88,7 @@ void main() {
           (services) => HomePage(services: services),
           look: look,
         );
-        await reach(tester, find.byTooltip('Dial pad'));
+        await reach(tester, find.byTooltip('Dialpad'));
         await reach(tester, find.byTooltip('Call 600'));
       });
 
@@ -105,10 +102,10 @@ void main() {
           (services) => HomePage(services: services),
           look: look,
         );
-        await reach(tester, find.text('Open the dial pad to make one.'));
+        await reach(tester, find.text('Empty'));
         android.failing.add('query');
         await tester.leaveAndReturn();
-        await reach(tester, find.textContaining('Open the app again'));
+        await reach(tester, find.text('Unreadable'));
       });
 
       testWidgets('contacts while the keyboard is open', (tester) async {
@@ -174,10 +171,16 @@ void main() {
           ),
           look: look,
         );
-        for (final action in ['Call', 'Message', 'Add contact', 'Block']) {
+        for (final action in ['Call', 'Message', 'Add', 'Block']) {
           await reach(tester, find.text(action));
         }
-        await reach(tester, find.byTooltip('Delete this call'));
+        await reach(
+          tester,
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byTooltip('Delete'),
+          ),
+        );
       });
 
       testWidgets('ringing', (tester) async {
@@ -186,17 +189,15 @@ void main() {
           Call(
             id: 'r',
             status: CallStatus.ringing,
-            warning:
-                'Suspected spam · 10 of 10 ratings on odebractelefon.pl are '
-                'bad, mostly "Telemarketer".',
+            warning: 'Spam? · 👎 10/10 "Telemarketer"',
             number: '+48 700 111 222',
             name: _longName,
           ),
         ]);
         await reach(tester, find.text(_longName));
         await reach(tester, find.byTooltip('Decline'));
-        await reach(tester, find.byTooltip('Hold and answer'));
-        await reach(tester, find.text('Decline with a text'));
+        await reach(tester, find.byTooltip('Answer'));
+        await reach(tester, find.text('Message'));
       });
 
       testWidgets('two running calls and the keypad', (tester) async {
@@ -212,13 +213,13 @@ void main() {
           ),
           const Call(id: 'h', status: CallStatus.holding, number: '700'),
         ]);
-        for (final button in ['Mute', 'Merge', 'End call']) {
+        for (final button in ['Mute', 'Merge', 'End']) {
           await reach(tester, find.byTooltip(button));
         }
         await reach(tester, find.text('Send'));
         await tester.tapTip('Keypad');
         await reach(tester, find.text('5'));
-        await reach(tester, find.byTooltip('End call'));
+        await reach(tester, find.byTooltip('End'));
       });
     });
   }

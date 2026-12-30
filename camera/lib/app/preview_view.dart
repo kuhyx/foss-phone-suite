@@ -29,8 +29,8 @@ class _PreviewViewState extends State<PreviewView> {
     if (model.denied) {
       return _Problem(
         icon: Icons.no_photography,
-        title: 'No camera access',
-        message: 'Allow the camera to take photos and videos.',
+        title: 'Camera',
+        message: '',
         action: 'Allow',
         onAction: model.askAgain,
       );
@@ -39,7 +39,7 @@ class _PreviewViewState extends State<PreviewView> {
     if (failure != null) {
       return _Problem(
         icon: Icons.videocam_off,
-        title: 'No picture',
+        title: 'Failed',
         message: failure,
         action: 'Retry',
         onAction: model.retry,

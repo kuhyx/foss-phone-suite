@@ -108,7 +108,7 @@ void main() {
 
   testWidgets('says what to do with an unreadable one', (tester) async {
     await show(tester, bytes: Uint8List.fromList([1, 2, 3]));
-    expect(find.text('This picture cannot be shown'), findsOneWidget);
+    expect(find.text('Unshowable'), findsOneWidget);
     expect(find.byType(ErrorWidget), findsNothing);
     await tester.tapTip('Share');
     expect(log, ['share']);
@@ -133,7 +133,7 @@ void main() {
         attachment: attachment,
         bytes: Uint8List.fromList([4, 5, 6]),
       );
-      expect(find.text('This picture cannot be shown'), findsOneWidget);
+      expect(find.text('Unshowable'), findsOneWidget);
       semantics.dispose();
     });
   }

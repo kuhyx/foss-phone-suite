@@ -65,13 +65,13 @@ class ConversationBar extends StatelessWidget implements PreferredSizeWidget {
           (icon: Icons.call, label: 'Call', run: () => _call(context, number)),
           (
             icon: Icons.message,
-            label: 'Send message',
+            label: 'Message',
             run: () => writeTo(context, sms, [number]),
           ),
         ],
         (
           icon: Icons.person_add,
-          label: 'Add to contacts',
+          label: 'Add',
           run: () =>
               _push(context, EditPage(services: services, number: number)),
         ),
@@ -103,11 +103,7 @@ class ConversationBar extends StatelessWidget implements PreferredSizeWidget {
             run: () => _unblock(context, blocked),
           ),
       if (sms.access.canWrite)
-        (
-          icon: Icons.delete,
-          label: 'Delete conversation',
-          run: () => _delete(context),
-        ),
+        (icon: Icons.delete, label: 'Delete', run: () => _delete(context)),
     ]);
   }
 
@@ -131,10 +127,10 @@ class ConversationBar extends StatelessWidget implements PreferredSizeWidget {
   Future<void> _unblock(BuildContext context, List<int> ids) async {
     final done = await attempt(
       context,
-      'unblock the number',
+      'Unblock',
       () => Future.forEach(ids, sms.services.blocked.unblock),
     );
-    if (done && context.mounted) showToast(context, '$_number is unblocked.');
+    if (done && context.mounted) showToast(context, 'Unblocked: $_number');
   }
 
   Future<void> _delete(BuildContext context) async {

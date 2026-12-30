@@ -1,5 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kuhy_clock/src/timer_keypad.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
@@ -24,9 +25,9 @@ void main() {
       await tester.click(keypad(digit));
     }
     expect(find.text('12h 34m 00s'), findsOneWidget, reason: 'no room for the 5');
-    await tester.click(find.byTooltip('Delete digit'));
+    await tester.click(find.byTooltip('Delete'));
     expect(find.text('01h 23m 40s'), findsOneWidget);
-    await tester.longPress(find.byTooltip('Delete digit'));
+    await tester.longPress(find.byTooltip('Delete'));
     await tester.settle();
     expect(find.text('00h 00m 00s'), findsOneWidget);
     await tester.click(keypad('9'));
@@ -69,11 +70,11 @@ void main() {
     await act(find.byTooltip('Delete 5 min'), 'deleteTimer', 2);
 
     await tester.send(timers: [timer()]);
-    await tester.click(find.byTooltip('New timer'));
+    await tester.click(find.byTooltip('Add'));
     await tester.click(keypad('7'));
     await tester.click(find.text('Start 7 s'));
     expect(phone.calls.last, 'startTimer {lengthMs: 7000, label: }');
-    expect(find.text('New timer'), findsNothing);
+    expect(find.byType(TimerKeypad), findsNothing);
   });
 
   testClock('the stopwatch runs on, also while the app is closed', (tester) async {
@@ -129,7 +130,7 @@ void main() {
     expect(find.textContaining(RegExp('^Here, ')), findsOneWidget);
 
     Future<void> search(String text) async {
-      await tester.click(find.byTooltip('Add a city'));
+      await tester.click(find.byTooltip('Add'));
       await tester.enterText(find.byType(TextField), text);
       await tester.settle();
     }

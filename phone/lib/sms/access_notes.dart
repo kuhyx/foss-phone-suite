@@ -15,15 +15,10 @@ class AskAccess extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          EmptyState(
+          const EmptyState(
             icon: Icons.message_outlined,
-            title: 'Your messages',
-            message: sms.access.paired
-                ? 'Allow Phone to read them. Google Messages sends and '
-                      'receives them.'
-                : 'Make Phone your default messages app to read, send and '
-                      'receive them here. Or only read them, and keep your '
-                      'other messages app.',
+            title: 'Messages',
+            message: '',
           ),
           Wrap(
             alignment: WrapAlignment.center,
@@ -35,13 +30,15 @@ class AskAccess extends StatelessWidget {
                   child: const Text('Allow'),
                 )
               else ...[
-                OutlinedButton(
+                OutlinedButton.icon(
                   onPressed: sms.allowReading,
-                  child: const Text('Only read'),
+                  icon: const Icon(Icons.visibility),
+                  label: const Text('Read'),
                 ),
-                FilledButton(
+                FilledButton.icon(
                   onPressed: sms.becomeDefault,
-                  child: const Text('Set as default'),
+                  icon: const Icon(Icons.message),
+                  label: const Text('Default'),
                 ),
               ],
             ],
@@ -73,10 +70,9 @@ class RoleNote extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Phone can only show your messages. Make it your default '
-            'messages app to send, receive and delete them here. Or link it '
-            'to Google Messages, which also sends RCS chats.',
+          const ListTile(
+            leading: Icon(Icons.visibility),
+            title: Text('Read-only'),
           ),
           OverflowBar(
             alignment: MainAxisAlignment.end,
@@ -84,10 +80,7 @@ class RoleNote extends StatelessWidget {
             overflowAlignment: OverflowBarAlignment.end,
             children: [
               if (onOther != null)
-                TextButton(
-                  onPressed: onOther,
-                  child: const Text('Open in other app'),
-                ),
+                TextButton(onPressed: onOther, child: const Text('Elsewhere')),
               if (sms.access.refused) _OpenSettings(sms),
               TextButton(
                 onPressed: () => Navigator.push(
@@ -98,7 +91,7 @@ class RoleNote extends StatelessWidget {
               ),
               FilledButton(
                 onPressed: sms.becomeDefault,
-                child: const Text('Set as default'),
+                child: const Text('Default'),
               ),
             ],
           ),
@@ -117,6 +110,6 @@ class _OpenSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
     onPressed: sms.services.android.openAppSettings,
-    child: const Text('Open settings'),
+    child: const Text('Settings'),
   );
 }

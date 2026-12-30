@@ -35,7 +35,7 @@ void main() {
       await tester.openInbox(bench);
       expect(find.byType(RoleNote), findsNothing);
       await menuOf(tester, 'Łukasz');
-      for (final missing in ['Mute', 'Mark as read', 'Mark as unread']) {
+      for (final missing in ['Mute', 'Read', 'Unread']) {
         expect(find.text(missing), findsNothing);
       }
       await tester.tapOutside();
@@ -44,21 +44,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(bench.relay.log, ['deleteThread $jan']);
       await menuOf(tester, 'Anna Nowak');
-      await tester.tapText('Mark as read');
+      await tester.tapText('Read');
       expect(bench.relay.log.last, 'markRead $anna');
     });
 
     testWidgets('marks everything as read', (tester) async {
       await tester.openInbox(bench);
       await tester.tapTip('More');
-      await tester.tapText('Mark all as read');
+      await tester.tapText('Read');
       expect(bench.relay.log, ['markRead $anna']);
     });
 
     testWidgets('asks only to be allowed to read', (tester) async {
       bench = linked(canRead: false);
       await tester.openInbox(bench);
-      expect(find.text('Set as default'), findsNothing);
+      expect(find.text('Default'), findsNothing);
       await tester.tapText('Allow');
       expect(
         bench.android.log,
@@ -86,9 +86,9 @@ void main() {
         bench,
         (sms) => SmsSettingsPage(sms: sms),
       );
-      expect(find.text('Through Google Messages, not linked'), findsOneWidget);
-      expect(find.text('Delivery reports'), findsOneWidget);
-      await tester.tapText('RCS chats');
+      expect(find.text('Unlinked'), findsOneWidget);
+      expect(find.text('Reports'), findsOneWidget);
+      await tester.tapText('RCS');
       expect(find.byType(LinkPage), findsOneWidget);
       bench.relay.tapEmoji();
       bench.sms.isRole = false;
@@ -96,9 +96,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('Linked to Google Messages'), findsOneWidget);
+      expect(find.text('Linked'), findsOneWidget);
       expect(find.byType(RoleNote), findsNothing);
-      expect(find.text('Delivery reports'), findsNothing);
+      expect(find.text('Reports'), findsNothing);
       expect(find.text('Notifications'), findsNothing);
     });
   });
@@ -140,14 +140,11 @@ void main() {
       bench.relay.failing['send'] = ('offline', 'There is no internet.');
       await write(tester);
       await tester.tapTip('Send');
-      expect(
-        find.text('Could not send the message. There is no internet.'),
-        findsOneWidget,
-      );
-      await tester.tapText('Send as SMS');
+      expect(find.text('✕ Send: There is no internet.'), findsOneWidget);
+      await tester.tapText('SMS');
       expect(bench.relay.log.last, 'sendPlain $anna "Hello"');
       expect(find.text('Hello'), findsNothing);
-      expect(find.text('Send as SMS'), findsNothing);
+      expect(find.text('SMS'), findsNothing);
     });
 
     testWidgets('never twice when it may have been sent', (tester) async {
@@ -155,7 +152,7 @@ void main() {
       await write(tester);
       await tester.tapTip('Send');
       expect(find.textContaining('Look in the'), findsOneWidget);
-      expect(find.text('Send as SMS'), findsNothing);
+      expect(find.text('SMS'), findsNothing);
     });
 
     testWidgets('to a group is no choice of single SMS', (tester) async {
@@ -163,7 +160,7 @@ void main() {
       await write(tester, numbers: [anna, jan]);
       await tester.tapTip('Send');
       expect(find.textContaining('no internet'), findsOneWidget);
-      expect(find.text('Send as SMS'), findsNothing);
+      expect(find.text('SMS'), findsNothing);
     });
 
     for (final look in Look.values) {
@@ -174,7 +171,7 @@ void main() {
         );
         await write(tester, look: look);
         await tester.tapTip('Send');
-        for (final way in [find.text('Send as SMS'), find.byTooltip('Hide')]) {
+        for (final way in [find.text('SMS'), find.byTooltip('Hide')]) {
           await tester.ensureVisible(way);
           expect(way.hitTestable(), findsOneWidget);
         }
@@ -218,7 +215,7 @@ void main() {
     testWidgets('does not risk to send it twice', (tester) async {
       bench.relay.failing['send'] = ('maybe_sent', 'Look in the conversation.');
       await decline(tester);
-      expect(find.text('Answer not sent'), findsOneWidget);
+      expect(find.text('Unsent'), findsOneWidget);
       expect(bench.relay.log, ['send $anna "$answer" []']);
     });
   });

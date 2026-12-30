@@ -34,7 +34,7 @@ class People {
   }
 
   String nameOf(String number) {
-    if (number.isEmpty) return 'Unknown sender';
+    if (number.isEmpty) return 'Unknown';
     final name = contactOf(number)?.name ?? '';
     return name.isEmpty ? number : name;
   }

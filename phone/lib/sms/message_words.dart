@@ -6,19 +6,19 @@ const Map<MessageState, String> stateNames = {
   MessageState.received: 'Received',
   MessageState.delivered: 'Delivered',
   MessageState.sent: 'Sent',
-  MessageState.undelivered: 'Not delivered',
+  MessageState.undelivered: 'Undelivered',
   MessageState.sending: 'Sending…',
-  MessageState.failed: 'Not sent',
+  MessageState.failed: 'Unsent',
 };
 
 /// What the user can make of Android's reason, `SmsManager.RESULT_*`. Empty
 /// when it would tell them nothing.
 String failureReason(int error) => switch (error) {
-  2 => 'the phone is in airplane mode',
-  4 => 'no network',
-  5 => 'too many messages at once',
-  6 => 'the SIM allows only some numbers',
-  7 || 8 => 'this number is not allowed',
+  2 => '✈',
+  4 => 'Offline',
+  5 => 'Throttled',
+  6 => 'SIM-restricted',
+  7 || 8 => 'Forbidden',
   _ => '',
 };
 
@@ -29,7 +29,7 @@ String outcomeOf(Message message, String Function(String number) nameOf) {
   final concerned = message.copies.where((copy) => copy.state == state);
   final bad = state == .failed || state == .undelivered;
   final to = bad && concerned.length < message.copies.length
-      ? ' to ${concerned.map((copy) => nameOf(copy.number)).join(', ')}'
+      ? ' → ${concerned.map((copy) => nameOf(copy.number)).join(', ')}'
       : '';
   final reason = state == .failed ? failureReason(message.error) : '';
   return '${stateNames[state]}$to${reason.isEmpty ? '' : ': $reason'}';

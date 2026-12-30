@@ -39,7 +39,7 @@ void main() {
     bench.messages.addSms(thread, 'Hello', date: today());
     await tester.openConversation(bench);
     await tester.tapTip('More');
-    await tester.tapText('Delete conversation');
+    await tester.tapText('Delete');
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(bench.relay.log, ['deleteThread $anna']);
@@ -52,7 +52,7 @@ void main() {
 
     testWidgets('is sent anew, and the failed one goes', (tester) async {
       await tester.openConversation(bench);
-      await tester.tapText('Try again');
+      await tester.tapText('Retry');
       expect(bench.relay.log, [
         'send $anna "Hi" []',
         'deleteMessage $anna "Hi"',
@@ -62,22 +62,16 @@ void main() {
     testWidgets('stays when it cannot be sent again', (tester) async {
       bench.relay.failing['send'] = ('offline', 'There is no internet.');
       await tester.openConversation(bench);
-      await tester.tapText('Try again');
-      expect(
-        find.text('Could not send the message. There is no internet.'),
-        findsOneWidget,
-      );
+      await tester.tapText('Retry');
+      expect(find.text('✕ Send: There is no internet.'), findsOneWidget);
       expect(bench.relay.log, ['send $anna "Hi" []']);
     });
 
     testWidgets('says when only the failed one stays', (tester) async {
       bench.relay.failing['deleteMessage'] = ('not_found', 'It is not there.');
       await tester.openConversation(bench);
-      await tester.tapText('Try again');
-      expect(
-        find.text('Could not remove the failed message. It is not there.'),
-        findsOneWidget,
-      );
+      await tester.tapText('Retry');
+      expect(find.text('✕ Remove: It is not there.'), findsOneWidget);
     });
   });
 
@@ -90,16 +84,13 @@ void main() {
     );
     await tester.openConversation(bench);
     await tester.choose('Hello', 'Details');
-    expect(
-      find.text('Type: Chat message (RCS)', findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.text('Type: RCS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Google Messages downloads what is announced', (tester) async {
     bench.messages.addMms(thread, [], messageType: 130, date: today());
     await tester.openConversation(bench);
-    expect(find.text('Message not downloaded'), findsOneWidget);
+    expect(find.text('Undownloaded'), findsOneWidget);
     expect(find.text('Download'), findsNothing);
   });
 }

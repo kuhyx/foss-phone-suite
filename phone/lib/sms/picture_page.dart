@@ -95,9 +95,8 @@ class _PicturePageState extends State<PicturePage> {
                       child: SingleChildScrollView(
                         child: EmptyState(
                           icon: Icons.broken_image_outlined,
-                          title: 'This picture cannot be shown',
-                          message:
-                              'Save or share it to open it in another app.',
+                          title: 'Unshowable',
+                          message: '',
                         ),
                       ),
                     ),

@@ -109,15 +109,15 @@ void main() {
 
     testWidgets('says how to start when it is empty', (tester) async {
       await tester.openInbox(Bench());
-      expect(find.text('No messages yet'), findsOneWidget);
-      expect(find.text('Write one with the button below.'), findsOneWidget);
-      await tester.tapTip('New message');
+      expect(find.text('Empty'), findsOneWidget);
+      expect(find.textContaining('button below'), findsNothing);
+      await tester.tapTip('New');
       expect(find.byType(NewMessagePage), findsOneWidget);
     });
 
     testWidgets('does not offer to write what it may not send', (tester) async {
       await tester.openInbox(Bench(isDefault: false));
-      expect(find.text('No messages yet'), findsOneWidget);
+      expect(find.text('Empty'), findsOneWidget);
       expect(find.textContaining('Write one'), findsNothing);
     });
 
@@ -127,10 +127,10 @@ void main() {
       bench.android.failing.add('query');
       bench.sms.changeController.add(null);
       await tester.pumpAndSettle();
-      expect(find.text('Messages could not be read'), findsOneWidget);
+      expect(find.text('Unreadable'), findsOneWidget);
       expect(find.textContaining('query failed'), findsOneWidget);
       bench.android.failing.clear();
-      await tester.tapText('Try again');
+      await tester.tapText('Retry');
       expect(names(tester), hasLength(3));
     });
 
@@ -196,7 +196,7 @@ void main() {
       await tester.openInbox(bench);
       await choose(tester, ['Anna Nowak', 'Łukasz']);
       await tester.tapTip('More');
-      await tester.tapText('Mark as read');
+      await tester.tapText('Read');
       expect(bench.android.ops.first.values['read'], 1);
       expect(bench.sms.log, contains('clearNotification 7'));
     });
@@ -206,7 +206,7 @@ void main() {
       await tester.openInbox(bench);
       await choose(tester, ['Łukasz']);
       await tester.tapTip('More');
-      await tester.tapText('Mark as unread');
+      await tester.tapText('Unread');
       expect(bench.android.ops.single.values, {'read': 0});
     });
 
@@ -218,9 +218,9 @@ void main() {
       await tester.openInbox(bench);
       await choose(tester, ['Anna Nowak']);
       await tester.tapTip('More');
-      await tester.tapText('Mark as unread');
+      await tester.tapText('Unread');
       expect(bench.android.ops, isEmpty);
-      expect(find.textContaining('no received message'), findsOneWidget);
+      expect(find.text('✕ Unread'), findsOneWidget);
     });
 
     testWidgets('are deleted together, with their drafts', (tester) async {
@@ -229,9 +229,16 @@ void main() {
       await tester.openInbox(bench);
       await choose(tester, ['Łukasz']);
       await tester.tapTip('More');
-      await tester.tapText('Select all');
+      await tester.tapText('All');
       await tester.tapTip('Delete');
-      expect(find.text('Delete 3 conversations?'), findsOneWidget);
+      expect(find.text('Delete?'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Conversations × 3'),
+        ),
+        findsOneWidget,
+      );
       await tester.tapText('Delete');
       expect(bench.android.batches, hasLength(1));
       expect(bench.android.ops.map((op) => (op.type, op.uri.split('/').last)), [
@@ -253,7 +260,14 @@ void main() {
       await tester.openInbox(bench);
       await choose(tester, ['Łukasz']);
       await tester.tapTip('Delete');
-      expect(find.text('Delete this conversation?'), findsOneWidget);
+      expect(find.text('Delete?'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.textContaining('Łukasz'),
+        ),
+        findsOneWidget,
+      );
       await tester.tapText('Cancel');
       expect(bench.android.batches, isEmpty);
       expect(mark('Selected'), findsOneWidget);
@@ -267,10 +281,7 @@ void main() {
       await choose(tester, ['Łukasz']);
       await tester.tapTip('Delete');
       await tester.tapText('Delete');
-      expect(
-        find.text('Could not delete the messages. batch failed'),
-        findsOneWidget,
-      );
+      expect(find.text('✕ Delete: batch failed'), findsOneWidget);
       expect(bench.sms.stored, {'draft.8': 'On my way'});
     });
 
@@ -282,7 +293,7 @@ void main() {
       await tester.tapText('Łukasz');
       expect(mark('Selected'), findsNothing);
       await choose(tester, ['Łukasz']);
-      await tester.tapTip('Stop selecting');
+      await tester.tapTip('Cancel');
       expect(mark('Selected'), findsNothing);
       await choose(tester, ['Łukasz']);
       await back(tester);
@@ -337,7 +348,7 @@ void main() {
       final bench = three();
       await tester.openInbox(bench);
       await tester.tapTip('More');
-      await tester.tapText('Mark all as read');
+      await tester.tapText('Read');
       expect(bench.sms.log.where((entry) => entry.startsWith('clear')), [
         'clearNotification 7',
       ]);
@@ -346,12 +357,12 @@ void main() {
     testWidgets('opens the settings and the blocked numbers', (tester) async {
       await tester.openInbox(three(isDefault: false));
       await tester.tapTip('More');
-      expect(find.text('Mark all as read'), findsNothing);
+      expect(find.text('Read'), findsNothing);
       await tester.tapText('Settings');
       expect(find.byType(SmsSettingsPage), findsOneWidget);
       await back(tester);
       await tester.tapTip('More');
-      await tester.tapText('Blocked numbers');
+      await tester.tapText('Blocked');
       expect(find.byType(BlockedPage), findsOneWidget);
     });
   });

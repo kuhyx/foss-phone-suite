@@ -13,8 +13,8 @@ enum Quality {
   final String label;
   final int bitRate;
 
-  /// `Standard (0.7 MB a minute)`.
-  String get description => '$label (${(bitRate * 60 / 8 / 1024 / 1024).toStringAsFixed(1)} MB a minute)';
+  /// `Standard (0.7 MB/min)`.
+  String get description => '$label (${(bitRate * 60 / 8 / 1024 / 1024).toStringAsFixed(1)} MB/min)';
 }
 
 /// The choices kept between runs.

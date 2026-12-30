@@ -45,11 +45,11 @@ class _WorldPageState extends State<WorldPage> {
     });
     return Scaffold(
       appBar: AppBar(
-        title: const Text('World clock'),
+        title: const Text('World'),
         actions: const [AboutButton(appName: 'Clock')],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Add a city',
+        tooltip: 'Add',
         onPressed: _add,
         child: const Icon(Icons.add),
       ),

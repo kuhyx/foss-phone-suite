@@ -55,7 +55,7 @@ class _ContactPageState extends State<ContactPage> {
   Future<void> _star(Contact contact) async {
     if (!await attempt(
       context,
-      'change the favourite',
+      'Favourite',
       () =>
           _services.contacts.setStarred(contact.id!, starred: !contact.starred),
     )) {
@@ -79,15 +79,13 @@ class _ContactPageState extends State<ContactPage> {
     final name = contact.displayName;
     final sure = await confirmDestructive(
       context,
-      title: 'Delete contact?',
-      message:
-          '${name.isEmpty ? 'This contact' : name} is removed from the phone '
-          'and its account.',
+      title: 'Delete?',
+      message: name.isEmpty ? 'Contact' : name,
     );
     if (!sure || !mounted) return;
     if (await attempt(
       context,
-      'delete the contact',
+      'Delete',
       () => _services.contacts.delete(contact),
     )) {
       await _services.directory.reload();
@@ -95,9 +93,8 @@ class _ContactPageState extends State<ContactPage> {
     }
   }
 
-  void _open(String uri) => unawaited(
-    attempt(context, 'open it', () => _services.android.openUri(uri)),
-  );
+  void _open(String uri) =>
+      unawaited(attempt(context, 'Open', () => _services.android.openUri(uri)));
 
   Widget _phone(Field phone) => ListTile(
     leading: const Icon(Icons.phone),
@@ -153,7 +150,7 @@ class _ContactPageState extends State<ContactPage> {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              contact.displayName.isEmpty ? '(No name)' : contact.displayName,
+              contact.displayName.isEmpty ? 'Unnamed' : contact.displayName,
               style: Theme.of(context).textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
@@ -191,9 +188,7 @@ class _ContactPageState extends State<ContactPage> {
         actions: [
           if (contact != null) ...[
             IconButton(
-              tooltip: contact.starred
-                  ? 'Remove from favourites'
-                  : 'Add to favourites',
+              tooltip: contact.starred ? 'Unfavourite' : 'Favourite',
               icon: Icon(contact.starred ? Icons.star : Icons.star_border),
               onPressed: () => _star(contact),
             ),
@@ -208,7 +203,7 @@ class _ContactPageState extends State<ContactPage> {
               icon: const Icon(Icons.share),
               onPressed: () => attempt(
                 context,
-                'share the contact',
+                'Share',
                 () => _services.android.share(
                   _services.contacts.vcardUri(contact.lookupKey),
                   'text/x-vcard',
@@ -229,10 +224,8 @@ class _ContactPageState extends State<ContactPage> {
           ? const Center(child: AppProgress())
           : Empty(
               icon: Icons.person_off,
-              title: 'Contact not available',
-              message: _error == null
-                  ? 'It was deleted. Go back to the list.'
-                  : '$_error Go back and try again.',
+              title: 'Unavailable',
+              message: _error ?? '',
             ),
     );
   }

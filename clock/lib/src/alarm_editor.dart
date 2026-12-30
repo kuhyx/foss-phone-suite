@@ -77,7 +77,7 @@ class _AlarmEditorState extends State<AlarmEditor> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.alarm == null ? 'New alarm' : 'Edit alarm')),
+    appBar: AppBar(title: Text(widget.alarm == null ? 'New' : 'Edit')),
     bottomNavigationBar: SafeArea(
       minimum: const EdgeInsets.all(AppSpacing.md),
       child: FilledButton(onPressed: () => Navigator.of(context).pop(_edited), child: const Text('Save')),
@@ -130,7 +130,7 @@ class _AlarmEditorState extends State<AlarmEditor> {
         ),
         ListTile(
           leading: const Icon(Icons.snooze),
-          title: const Text('Snooze for'),
+          title: const Text('Snooze'),
           trailing: AppMenuField(
             tooltip: 'Snooze',
             initialValue: _snooze,

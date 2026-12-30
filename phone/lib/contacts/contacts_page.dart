@@ -41,7 +41,7 @@ class _ContactsPageState extends State<ContactsPage> {
       version: contact,
     ),
     title: Text(
-      contact.name.isEmpty ? '(No name)' : contact.name,
+      contact.name.isEmpty ? 'Unnamed' : contact.name,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     ),
@@ -56,8 +56,8 @@ class _ContactsPageState extends State<ContactsPage> {
     if (directory.error != null) {
       return Empty(
         icon: Icons.error_outline,
-        title: 'Contacts could not be read',
-        message: '${directory.error} Open the app again to retry.',
+        title: 'Unreadable',
+        message: '${directory.error}',
       );
     }
     if (!directory.loaded) {
@@ -67,8 +67,8 @@ class _ContactsPageState extends State<ContactsPage> {
     if (contacts.isEmpty) {
       return const Empty(
         icon: Icons.people_outline,
-        title: 'No contacts yet',
-        message: 'Add one with +, or import a .vcf file from the menu.',
+        title: 'Empty',
+        message: '',
       );
     }
     var found = contacts
@@ -102,7 +102,7 @@ class _ContactsPageState extends State<ContactsPage> {
       title: TextField(
         decoration: const InputDecoration(
           prefixIcon: Icon(Icons.search),
-          hintText: 'Search name or number',
+          hintText: 'Search',
         ),
         onChanged: (text) => setState(() => _query = text),
       ),
@@ -115,16 +115,16 @@ class _ContactsPageState extends State<ContactsPage> {
             _ => _open(BlockedPage(services: _services)),
           },
           itemBuilder: (context) => const [
-            PopupMenuItem(value: 'import', child: Text('Import .vcf')),
-            PopupMenuItem(value: 'export', child: Text('Export all')),
-            PopupMenuItem(value: 'blocked', child: Text('Blocked numbers')),
+            PopupMenuItem(value: 'import', child: Text('Import')),
+            PopupMenuItem(value: 'export', child: Text('Export')),
+            PopupMenuItem(value: 'blocked', child: Text('Blocked')),
           ],
         ),
       ],
     ),
     floatingActionButton: FloatingActionButton(
       heroTag: null,
-      tooltip: 'New contact',
+      tooltip: 'New',
       onPressed: () => _open(EditPage(services: _services)),
       child: const Icon(Icons.person_add),
     ),
@@ -132,8 +132,8 @@ class _ContactsPageState extends State<ContactsPage> {
       android: _services.android,
       permissions: const [readContacts, writeContacts],
       icon: Icons.people_outline,
-      title: 'Your contacts',
-      reason: 'To show and edit them, Phone needs access to your contacts.',
+      title: 'Contacts',
+      reason: '',
       onGranted: () => unawaited(_services.directory.reload()),
       child: ListenableBuilder(
         listenable: _services.directory,

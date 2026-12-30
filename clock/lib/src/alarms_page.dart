@@ -24,13 +24,13 @@ class AlarmsPage extends StatelessWidget {
     if (edited == null) return;
     await access.ask();
     final next = await channel.saveAlarm(edited);
-    if (context.mounted) showToast(context, 'Rings in ${untilText(next.difference(clock.now()))}');
+    if (context.mounted) showToast(context, 'Rings: ${untilText(next.difference(clock.now()))}');
   }
 
   Future<void> _delete(BuildContext context, Alarm alarm) async {
     final sure = await confirmDestructive(
       context,
-      title: 'Delete the ${alarm.time} alarm?',
+      title: 'Delete ${alarm.time}?',
       message: alarm.label.isEmpty ? alarm.repeat : alarm.label,
     );
     if (sure) await channel.deleteAlarm(alarm.id);
@@ -43,12 +43,12 @@ class AlarmsPage extends StatelessWidget {
       actions: const [AboutButton(appName: 'Clock')],
     ),
     floatingActionButton: FloatingActionButton(
-      tooltip: 'New alarm',
+      tooltip: 'Add',
       onPressed: () => _edit(context),
       child: const Icon(Icons.add),
     ),
     body: alarms.isEmpty
-        ? const EmptyState(icon: Icons.alarm, title: 'No alarms', message: 'Tap + to set one.')
+        ? const EmptyState(icon: Icons.alarm, title: 'Empty', message: '')
         : Ticking(
             builder: (context, now) => ListView(
               // Room to scroll the last switch out from under the button.
@@ -76,8 +76,8 @@ class AlarmsPage extends StatelessWidget {
         [
           if (alarm.label.isNotEmpty) alarm.label,
           alarm.repeat,
-          if (snoozed != null && snoozed.isAfter(now)) 'snoozed until ${formatTime(snoozed)}',
-          if (alarm.skipUntil?.isAfter(now) ?? false) 'next one skipped',
+          if (snoozed != null && snoozed.isAfter(now)) 'snoozed: ${formatTime(snoozed)}',
+          if (alarm.skipUntil?.isAfter(now) ?? false) 'skipped',
           if (next != null) 'in ${untilText(next.difference(now))}',
         ].join(' · '),
       ),
@@ -89,14 +89,11 @@ class AlarmsPage extends StatelessWidget {
             onChanged: (on) => channel.switchAlarm(alarm.id, on: on),
           ),
           PopupMenuButton<VoidCallback>(
-            tooltip: 'Actions for ${alarm.time}',
+            tooltip: 'Actions: ${alarm.time}',
             onSelected: (action) => action(),
             itemBuilder: (_) => [
               if (alarm.enabled && alarm.days != 0)
-                PopupMenuItem(
-                  value: () => channel.skipAlarm(alarm.id),
-                  child: const Text('Skip the next one'),
-                ),
+                PopupMenuItem(value: () => channel.skipAlarm(alarm.id), child: const Text('Skip')),
               PopupMenuItem(value: () => _delete(context, alarm), child: const Text('Delete')),
             ],
           ),

@@ -28,19 +28,17 @@ class _MicrophonePageState extends State<MicrophonePage> {
 
   Future<void> _start() async {
     if (!await widget.system.request([SuitePermission.microphone])) {
-      if (mounted) context.leave(const Result.untested('Needs the microphone permission'));
+      if (mounted) context.leave(const Result.untested('Denied'));
       return;
     }
     try {
-      setState(() => _busy = 'Speak now');
+      setState(() => _busy = 'Speak');
       final sound = await widget.device.record(const Duration(seconds: 3));
       if (!mounted) return;
       final (first, second) = loudness(sound);
       if (first < _dead || second < _dead) {
-        final which = first < _dead && second < _dead
-            ? 'Both microphones record'
-            : 'One of the two microphones records';
-        context.leave(Result.failed('$which only silence'));
+        final which = first < _dead && second < _dead ? 'Silent: 2/2' : 'Silent: 1/2';
+        context.leave(Result.failed(which));
         return;
       }
       setState(() => _busy = 'Listen');
@@ -62,7 +60,7 @@ class _MicrophonePageState extends State<MicrophonePage> {
     body: Center(child: Text(_busy ?? '', style: Theme.of(context).textTheme.displaySmall)),
     actions: [
       if (_busy == null) ...[
-        if (_played) const Verdict(question: 'Did you hear yourself clearly?', failed: 'Not heard clearly'),
+        if (_played) const Verdict(question: 'Clear?', failed: 'Unclear'),
         const SizedBox(height: AppSpacing.sm),
         if (_played)
           OutlinedButton(onPressed: _start, child: const Text('Again'))

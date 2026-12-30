@@ -20,7 +20,7 @@ Future<List<OutgoingFile>> _describe(
   final files = <OutgoingFile>[];
   for (final uri in uris) {
     await attempt(
-      'attach a file',
+      'Attach',
       () async => files.add((uri: uri, info: await sms.android.fileInfo(uri))),
     );
   }
@@ -37,7 +37,7 @@ class AttachButton extends StatelessWidget {
   Future<void> _attach(Future<List<String>> Function() pick) async {
     var uris = const <String>[];
     draft.forgetProblem();
-    await draft.attempt('open your files', () async => uris = await pick());
+    await draft.attempt('Files', () async => uris = await pick());
     final known = {for (final file in draft.files) file.uri};
     draft.addFiles(
       await _describe(sms, uris.toSet().difference(known), draft.attempt),

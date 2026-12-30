@@ -85,9 +85,9 @@ class _RecipientFieldState extends State<RecipientField> {
           textInputAction: TextInputAction.go,
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search),
-            hintText: 'Name or number',
+            hintText: 'Recipient',
             suffixIcon: IconButton(
-              tooltip: _digits ? 'Letter keys' : 'Number keys',
+              tooltip: _digits ? 'Letters' : 'Numbers',
               onPressed: _switchKeys,
               icon: Icon(_digits ? Icons.keyboard : Icons.dialpad),
             ),

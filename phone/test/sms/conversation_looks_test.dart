@@ -40,7 +40,7 @@ void main() {
       )
       ..addSms(thread, '', date: next())
       ..addSms(thread, 'On its way', type: 4, date: latest())
-      ..addSms(thread, 'Not sent', type: 5, error: 4, date: next())
+      ..addSms(thread, 'Unsent', type: 5, error: 4, date: next())
       ..addSms(thread, 'Arrived', type: 2, status: 0, date: next())
       ..addMms(
         thread,
@@ -103,8 +103,8 @@ void main() {
         double? checked;
         for (final shown in [
           find.text('On its way'),
-          find.text('This message is no longer available'),
-          find.text('Could not download this message'),
+          find.text('Unavailable'),
+          find.text('Failed'),
           find.text('Downloading…'),
           find.text('Download'),
           find.byTooltip('Save jan.vcf'),
@@ -113,9 +113,9 @@ void main() {
           find.bySemanticsLabel('Picture cat.png'),
           find.textContaining('A subject'),
           find.textContaining('Delivered'),
-          find.text('Try again').last,
-          find.text('Not sent'),
-          find.text('No text'),
+          find.text('Retry').last,
+          find.text('Unsent'),
+          find.text('Empty'),
           find.textContaining('See https'),
           find.text('Copy 123456'),
           find.textContaining('A long message'),
@@ -134,7 +134,7 @@ void main() {
         await reach(tester, find.text('With a picture'));
         await tester.longPress(find.text('With a picture'));
         await tester.pumpAndSettle();
-        for (final label in ['Copy text', 'Save cat.png', 'Delete']) {
+        for (final label in ['Copy', 'Save: cat.png', 'Delete']) {
           await tester.ensureVisible(find.text(label));
           await tester.pumpAndSettle();
           expect(find.text(label).hitTestable(), findsOneWidget);

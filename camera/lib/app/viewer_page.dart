@@ -58,7 +58,7 @@ class _ViewerPageState extends State<ViewerPage> {
     final details = await model.device.details(item.uri);
     if (!mounted) return;
     if (details == null) {
-      showError(context, 'Details are not available for this file.');
+      showError(context, 'Unavailable');
       return;
     }
     final lines = [
@@ -68,7 +68,7 @@ class _ViewerPageState extends State<ViewerPage> {
       megabytes(details.bytes),
       if (details.duration case final duration?) 'Length ${clock(duration)}',
       if (!item.isVideo)
-        if (details.hasLocation) 'Has location' else 'No location',
+        if (details.hasLocation) '✓ Location' else '✕ Location',
       'DCIM/Camera',
     ];
     await showDialog<void>(
@@ -126,8 +126,8 @@ class _ViewerPageState extends State<ViewerPage> {
     if (items.isEmpty) {
       return const EmptyState(
         icon: Icons.photo_library_outlined,
-        title: 'Nothing here yet',
-        message: 'Take a photo or a video and it shows here.',
+        title: 'Empty',
+        message: '',
       );
     }
     return Listener(

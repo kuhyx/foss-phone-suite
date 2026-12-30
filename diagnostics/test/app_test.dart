@@ -42,13 +42,13 @@ void main() {
         }
 
         await expectAll();
-        await tap(tester, 'Include tests that need your help');
-        await tap(tester, 'Start 13 tests');
+        await tap(tester, '✋ Manual');
+        await tap(tester, 'Start (13)');
         await tester.tapAt(const Offset(10, 10));
         await tester.pumpAndSettle();
-        expect(find.text('12 untested, 11 passed, 1 failed, 1 not there'), findsOne);
-        await tap(tester, 'Include tests that need your help');
-        expect(find.text('Test again (25)'), findsOne);
+        expect(find.text('12 untested, 11 passed, 1 failed, 1 absent'), findsOne);
+        await tap(tester, '✋ Manual');
+        expect(find.text('Again (25)'), findsOne);
         await expectAll();
       });
     }
@@ -63,29 +63,29 @@ void main() {
 
     testWidgets('leaves out loud checks and those that need the user, also after a restart', (tester) async {
       await open(tester);
-      await tap(tester, 'Include loud tests');
-      expect(find.text('Start 23 tests'), findsOne);
-      await tap(tester, 'Include tests that need your help');
+      await tap(tester, '🔊 Loud');
+      expect(find.text('Start (23)'), findsOne);
+      await tap(tester, '✋ Manual');
       await tester.pumpWidget(const SizedBox());
       await open(tester);
-      await tap(tester, 'Start 12 tests');
+      await tap(tester, 'Start (12)');
       expect(find.text('13 untested, 12 passed'), findsOne);
       expect(phone.named('play'), isEmpty);
-      expect(find.text('Test again (12)'), findsOne);
-      expect(find.textContaining('Test the rest'), findsNothing);
+      expect(find.text('Again (12)'), findsOne);
+      expect(find.textContaining('Continue'), findsNothing);
 
       // A check that is left out still runs when it is tapped.
       await tap(tester, Check.speakers.title);
-      await expectResult(tester, Check.speakers, Outcome.passed, 'The microphone hears both');
-      await tap(tester, 'Include loud tests');
-      expect(find.text('Test again (13)'), findsOne);
+      await expectResult(tester, Check.speakers, Outcome.passed, 'Heard: 2/2');
+      await tap(tester, '🔊 Loud');
+      expect(find.text('Again (13)'), findsOne);
     });
 
     testWidgets('runs what needs no hands, then opens the first page; back ends the run', (tester) async {
       await open(tester);
-      expect(find.textContaining('Lay the phone on a table'), findsOne);
-      expect(find.byTooltip('Share report'), findsNothing);
-      await tap(tester, 'Start 25 tests');
+      expect(find.textContaining('Table'), findsOne);
+      expect(find.byTooltip('Share'), findsNothing);
+      await tap(tester, 'Start (25)');
       expect(find.text(Check.touch.hint!), findsOne);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -94,19 +94,19 @@ void main() {
         tester,
         Check.battery,
         Outcome.passed,
-        'Holds about 4200 of 4400 mAh (95 %), charged 120 times, 30\u00a0°C',
+        '≈ 4200/4400 mAh (95 %), Cycles: 120, 30\u00a0°C',
       );
-      await expectResult(tester, Check.vibration, Outcome.passed, 'The motion sensor feels it');
-      await expectResult(tester, Check.speakers, Outcome.passed, 'The microphone hears both');
-      await expectResult(tester, Check.mobile, Outcome.passed, 'The SIM card answers');
+      await expectResult(tester, Check.vibration, Outcome.passed, 'Felt');
+      await expectResult(tester, Check.speakers, Outcome.passed, 'Heard: 2/2');
+      await expectResult(tester, Check.mobile, Outcome.passed, 'SIM ✓');
       await expectResult(tester, Check.touch, Outcome.untested, '');
       expect(phone.volume, 0.2);
-      expect(find.text('Test again (25)'), findsOne);
+      expect(find.text('Again (25)'), findsOne);
 
       // Only what is left runs, and a skipped page moves on to the next.
       phone.calls.clear();
-      await tap(tester, 'Test the rest (12)');
-      await tap(tester, 'The rest does not answer');
+      await tap(tester, 'Continue (12)');
+      await tap(tester, 'Broken');
       await tap(tester, 'Skip');
       expect(find.text(Check.display.hint!), findsOne);
       expect(phone.named('battery'), isEmpty);
@@ -114,9 +114,9 @@ void main() {
 
     testWidgets('stop ends the run after the check that runs', (tester) async {
       await open(tester);
-      await tester.tap(find.text('Start 25 tests'));
+      await tester.tap(find.text('Start (25)'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Testing: Motion sensor. Let the phone lie still.'), findsOne);
+      expect(find.text('Still: Motion'), findsOne);
       await tap(tester, 'Stop');
       expect(find.text('22 untested, 3 passed'), findsOne);
       await expectResult(tester, Check.gyroscope, Outcome.untested, '');
@@ -129,19 +129,19 @@ void main() {
       await expectResult(tester, Check.vibration, Outcome.absent, absent);
       await tap(tester, Check.battery.title);
       await expectResult(tester, Check.battery, Outcome.failed, 'It is on fire');
-      expect(find.text('23 untested, 1 failed, 1 not there'), findsOne);
+      expect(find.text('23 untested, 1 failed, 1 absent'), findsOne);
     });
 
     testWidgets('a run ends with the reason of every failure, which can be read again', (tester) async {
       phone.broken['battery'] = PlatformException(code: 'failed', message: 'It is on fire');
       phone.broken['vibrate'] = PlatformException(code: 'failed', message: 'The motor is gone');
       await open(tester);
-      await tap(tester, 'Include tests that need your help');
-      await tap(tester, 'Start 13 tests');
+      await tap(tester, '✋ Manual');
+      await tap(tester, 'Start (13)');
       final sheet = find.byType(BottomSheet);
       Future<void> expectReasons(List<String> reasons) async {
         final texts = tester.widgetList<Text>(find.descendant(of: sheet, matching: find.byType(Text)));
-        expect(texts.map((text) => text.data), [...reasons, 'Test again']);
+        expect(texts.map((text) => text.data), [...reasons, 'Retest']);
         await tester.tapAt(const Offset(10, 10));
         await tester.pumpAndSettle();
       }
@@ -150,23 +150,23 @@ void main() {
       const vibration = ['Vibration', 'Failed', 'The motor is gone'];
       await expectReasons([...battery, ...vibration]);
       expect(sheet, findsNothing);
-      await tap(tester, 'Why failed?');
+      await tap(tester, 'Why?');
       phone.broken.remove('battery');
       phone.calls.clear();
-      await tap(tester, 'Test again');
+      await tap(tester, 'Retest');
       expect(phone.named('radio'), isEmpty);
       await expectReasons(vibration);
 
       phone.broken.clear();
-      await tap(tester, 'Test the rest (1)');
-      await expectReasons(['Vibration', 'Passed', 'The motion sensor feels it']);
-      expect(find.text('Why failed?'), findsNothing);
+      await tap(tester, 'Continue (1)');
+      await expectReasons(['Vibration', 'Passed', 'Felt']);
+      expect(find.text('Why?'), findsNothing);
     });
 
     testWidgets('speakers need the microphone to listen', (tester) async {
       phone.granted.clear();
       await start(tester, Check.speakers);
-      await expectResult(tester, Check.speakers, Outcome.untested, 'Needs the microphone permission');
+      await expectResult(tester, Check.speakers, Outcome.untested, 'Denied');
       expect(phone.named('play'), isEmpty);
     });
 
@@ -176,7 +176,7 @@ void main() {
       await open(tester);
       await expectResult(tester, Check.wifi, Outcome.passed, 'Works');
       Future<void> clear(String answer) async {
-        await tester.tap(find.byTooltip('Clear results'));
+        await tester.tap(find.byTooltip('Clear'));
         await tester.pumpAndSettle();
         await tap(tester, answer);
       }
@@ -185,13 +185,13 @@ void main() {
       await expectResult(tester, Check.wifi, Outcome.passed, 'Works');
       await clear('Clear');
       await expectResult(tester, Check.wifi, Outcome.untested, '');
-      expect(find.text('Start 25 tests'), findsOne);
+      expect(find.text('Start (25)'), findsOne);
     });
 
     testWidgets('the report is a text file for other apps', (tester) async {
       await start(tester, Check.wifi);
       await expectResult(tester, Check.wifi, Outcome.passed, 'Works');
-      await tester.tap(find.byTooltip('Share report'));
+      await tester.tap(find.byTooltip('Share'));
       await tester.pumpAndSettle();
       final MethodCall(:method, :arguments) = phone.system.last;
       expect(method, 'shareFiles');
@@ -201,8 +201,8 @@ void main() {
         text,
         startsWith('Diagnostics report\nGoogle Pixel 6a, Android 17, security patch 2026-12-05\n'),
       );
-      expect(text, contains('\nPassed     Wi-Fi: Works\n'));
-      expect(text, contains('\nUntested   Battery\n'));
+      expect(text, contains('\nPassed    Wi-Fi: Works\n'));
+      expect(text, contains('\nUntested  Battery\n'));
     });
   });
 }

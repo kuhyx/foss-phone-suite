@@ -126,7 +126,7 @@ void main() {
   testWidgets('says when there is nothing to search', (tester) async {
     await tester.openInbox(Bench());
     await search(tester, 'zebra');
-    expect(find.text('No messages yet'), findsOneWidget);
+    expect(find.text('Empty'), findsOneWidget);
   });
 
   testWidgets('can be tried again after a failure', (tester) async {
@@ -134,11 +134,11 @@ void main() {
     await tester.openInbox(bench);
     bench.android.failing.add('query');
     await search(tester, 'waits');
-    expect(find.text('Messages could not be searched'), findsOneWidget);
+    expect(find.text('Unsearchable'), findsOneWidget);
     expect(find.text('query failed'), findsOneWidget);
     expect(find.byType(ThreadRow), findsNothing);
     bench.android.failing.clear();
-    await tester.tapText('Try again');
+    await tester.tapText('Retry');
     expect(find.text('Your PARCEL waits'), findsOneWidget);
   });
 

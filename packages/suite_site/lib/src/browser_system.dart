@@ -23,7 +23,7 @@ void answerSystemCalls({Future<void> Function(List<String> paths)? share}) {
         if (permissions.contains(SuitePermission.microphone)) microphone = await _askForMicrophone();
         return await has(permissions);
       case 'openAppSettings':
-        web.window.alert("Allow the microphone in your browser's address bar, then try again.");
+        web.window.alert('⬆ 🔒 Microphone');
       case 'openUri':
         web.window.open(arguments['uri']! as String, '_blank', 'noopener');
       case 'shareFiles' when share != null:

@@ -45,7 +45,7 @@ class _CameraPageState extends State<CameraPage> {
 
   Future<void> _open() async {
     if (!await widget.system.request([SuitePermission.camera])) {
-      if (mounted) context.leave(const Result.untested('Needs the camera permission'));
+      if (mounted) context.leave(const Result.untested('Denied'));
       return;
     }
     await _orLeave(() async {
@@ -94,13 +94,10 @@ class _CameraPageState extends State<CameraPage> {
     ),
     actions: [
       if (_photo == null)
-        FilledButton(onPressed: _view == null || _taking ? null : _take, child: const Text('Take a photo'))
+        FilledButton(onPressed: _view == null || _taking ? null : _take, child: const Text('Shoot'))
       else ...[
-        TextButton(onPressed: _retake, child: const Text('Take another')),
-        const Verdict(
-          question: 'Is the photo sharp, without spots or stripes?',
-          failed: 'Not sharp, or with spots or stripes',
-        ),
+        TextButton(onPressed: _retake, child: const Text('Retake')),
+        const Verdict(question: 'Flawless?', failed: 'Flawed'),
       ],
     ],
   );

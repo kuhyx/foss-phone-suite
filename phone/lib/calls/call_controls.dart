@@ -77,7 +77,7 @@ class RingingControls extends StatelessWidget {
         TextButton.icon(
           onPressed: onReply,
           icon: const Icon(Icons.message),
-          label: const Text('Decline with a text'),
+          label: const Text('Message'),
         ),
       Wrap(
         alignment: WrapAlignment.center,
@@ -91,8 +91,8 @@ class RingingControls extends StatelessWidget {
             onPressed: onDecline,
           ),
           CallButton(
-            icon: Icons.call,
-            label: holds ? 'Hold and answer' : 'Answer',
+            icon: holds ? Icons.phone_paused : Icons.call,
+            label: 'Answer',
             tone: AppButtonTone.success,
             onPressed: onAnswer,
           ),
@@ -189,13 +189,10 @@ class _OngoingControlsState extends State<OngoingControls> {
   Widget _postDial() => AppCard(
     child: Column(
       children: [
-        Text('Send ${_call.postDial} now?'),
+        Text('Send ${_call.postDial}?'),
         Wrap(
           children: [
-            for (final (label, send) in [
-              ('Do not send', false),
-              ('Send', true),
-            ])
+            for (final (label, send) in [('Cancel', false), ('Send', true)])
               TextButton(
                 onPressed: () =>
                     widget.onAction('postDial', {'id': _call.id, 'on': send}),
@@ -248,7 +245,7 @@ class _OngoingControlsState extends State<OngoingControls> {
               ),
               CallButton(
                 icon: Icons.add_call,
-                label: 'Add call',
+                label: 'Add',
                 onPressed: widget.onAddCall,
               ),
               if (second?.status == CallStatus.holding)
@@ -273,13 +270,13 @@ class _OngoingControlsState extends State<OngoingControls> {
           children: [
             CallButton(
               icon: Icons.dialpad,
-              label: _keypad ? 'Hide keys' : 'Keypad',
+              label: _keypad ? 'Hide' : 'Keypad',
               selected: _keypad,
               onPressed: () => setState(() => _keypad = !_keypad),
             ),
             CallButton(
               icon: Icons.call_end,
-              label: 'End call',
+              label: 'End',
               tone: AppButtonTone.danger,
               onPressed: () => widget.onAction('hangUp', {'id': _call.id}),
             ),
