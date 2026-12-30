@@ -150,7 +150,7 @@ class _LinkPageState extends State<LinkPage> {
       children: [Icon(Icons.touch_app), Text('Tap')],
     ),
     Center(child: Text(emoji, style: const TextStyle(fontSize: 96))),
-    const LinearProgressIndicator(),
+    const AppProgress(),
     FilledButton.icon(
       onPressed: () => attempt(context, 'Open', _relay.openGoogleMessages),
       icon: const Icon(Icons.open_in_new),
