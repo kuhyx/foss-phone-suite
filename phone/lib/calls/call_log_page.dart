@@ -301,11 +301,11 @@ class _CallLogPageState extends State<CallLogPage> {
     ),
   );
 
-  Widget _switch() => SwitchListTile(
+  Widget _switch() => CheckboxListTile(
     title: const Text('Lookup'),
     subtitle: const Text(spamSwitchConsent),
     value: _lookup ?? false,
-    onChanged: (on) => _setLookup(on: on),
+    onChanged: (on) => _setLookup(on: on!),
   );
 
   Widget _filter(String label, {required bool spam}) => ChoiceChip(

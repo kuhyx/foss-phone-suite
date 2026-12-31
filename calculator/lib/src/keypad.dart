@@ -2,32 +2,31 @@ import 'package:design_system/design_system.dart';
 import 'package:kuhy_calculator/src/calculator.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Look { digit, operator, action, function }
-
 /// One key: what it shows, what a screen reader says, and what it does.
 class CalcKey {
-  const new _(this.label, this._look, this.apply, {this.spoken, this.icon});
+  const new _(this.label, this.apply, {this.spoken, this.icon, this.main = false});
 
-  new _types(String label, _Look look, {String? text, String? spoken})
-    : this._(label, look, (c) => c.type(text ?? label), spoken: spoken);
+  new _types(String label, {String? text, String? spoken})
+    : this._(label, (c) => c.type(text ?? label), spoken: spoken);
 
   final String label;
-  final _Look _look;
   final void Function(Calculator calculator) apply;
   final String? spoken;
   final IconData? icon;
+
+  /// One of the two gold keys: all clear and equals.
+  final bool main;
 }
 
-CalcKey _digit(String digit) => CalcKey._types(digit, _Look.digit);
-CalcKey _operator(String symbol, {required String spoken}) =>
-    CalcKey._types(symbol, _Look.operator, spoken: spoken);
+CalcKey _digit(String digit) => CalcKey._types(digit);
+CalcKey _operator(String symbol, {required String spoken}) => CalcKey._types(symbol, spoken: spoken);
 CalcKey _function(String label, {String? text, String? spoken}) =>
-    CalcKey._types(label, _Look.function, text: text ?? '$label(', spoken: spoken);
+    CalcKey._types(label, text: text ?? '$label(', spoken: spoken);
 
 final List<List<CalcKey>> _basic = [
   [
-    CalcKey._('AC', _Look.action, (c) => c.clear(), spoken: 'All clear'),
-    CalcKey._('( )', _Look.operator, (c) => c.typeBracket(), spoken: 'Bracket'),
+    CalcKey._('AC', (c) => c.clear(), spoken: 'All clear', main: true),
+    CalcKey._('( )', (c) => c.typeBracket(), spoken: 'Bracket'),
     _operator('%', spoken: 'Percent'),
     _operator('÷', spoken: 'Divided by'),
   ],
@@ -36,9 +35,9 @@ final List<List<CalcKey>> _basic = [
   [_digit('1'), _digit('2'), _digit('3'), _operator('+', spoken: 'Plus')],
   [
     _digit('0'),
-    CalcKey._types('.', _Look.digit, spoken: 'Point'),
-    CalcKey._('⌫', _Look.digit, (c) => c.backspace(), spoken: 'Backspace', icon: Icons.backspace_outlined),
-    CalcKey._('=', _Look.action, (c) => c.equals(), spoken: 'Equals'),
+    CalcKey._types('.', spoken: 'Point'),
+    CalcKey._('⌫', (c) => c.backspace(), spoken: 'Backspace', icon: Icons.backspace_outlined),
+    CalcKey._('=', (c) => c.equals(), spoken: 'Equals', main: true),
   ],
 ];
 
@@ -122,17 +121,11 @@ class _KeyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = calcKey.icon;
-    final label = icon != null
-        ? Icon(icon, semanticLabel: calcKey.spoken)
-        : Text(calcKey.label, semanticsLabel: calcKey.spoken);
-    return AppKey(
-      kind: switch (calcKey._look) {
-        _Look.digit => AppKeyKind.digit,
-        _Look.operator || _Look.function => AppKeyKind.function,
-        _Look.action => AppKeyKind.action,
-      },
+    return AppButton.floating(
+      label: calcKey.spoken ?? calcKey.label,
+      quiet: !calcKey.main,
       onPressed: onPressed,
-      child: label,
+      sign: icon != null ? Icon(icon) : Text(calcKey.label),
     );
   }
 }

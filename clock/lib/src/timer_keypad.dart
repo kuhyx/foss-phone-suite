@@ -103,7 +103,12 @@ class _TimerKeypadState extends State<TimerKeypad> {
   Widget _key(String digits) => Expanded(
     child: SizedBox(
       height: AppSpacing.xxl + AppSpacing.lg,
-      child: AppKey(onPressed: () => _type(digits), child: Text(digits)),
+      child: AppButton.floating(
+        label: digits,
+        quiet: true,
+        onPressed: () => _type(digits),
+        sign: Text(digits),
+      ),
     ),
   );
 }

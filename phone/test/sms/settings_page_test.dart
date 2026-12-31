@@ -25,8 +25,8 @@ void main() {
     await tester.tapText('Reports');
     await tester.tapText('Groups');
     expect(bench.sms.stored, {'delivery_reports': '1', 'group_sms': '1'});
-    for (final tile in tester.widgetList<SwitchListTile>(
-      find.byType(SwitchListTile),
+    for (final tile in tester.widgetList<CheckboxListTile>(
+      find.byType(CheckboxListTile),
     )) {
       expect(tile.value, isTrue);
     }

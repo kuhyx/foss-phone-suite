@@ -122,11 +122,11 @@ class _AlarmEditorState extends State<AlarmEditor> {
           subtitle: Text(_edited.soundText),
           onTap: _pickSound,
         ),
-        SwitchListTile(
+        CheckboxListTile(
           secondary: const Icon(Icons.vibration),
           title: const Text('Vibrate'),
           value: _vibrate,
-          onChanged: (on) => setState(() => _vibrate = on),
+          onChanged: (on) => setState(() => _vibrate = on!),
         ),
         ListTile(
           leading: const Icon(Icons.snooze),

@@ -9,7 +9,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Finder key(String label) =>
-      find.ancestor(of: find.text(label), matching: find.bySubtype<ButtonStyleButton>());
+      find.ancestor(of: find.text(label), matching: find.byType(FloatingActionButton));
   String line(WidgetTester tester) => tester.widget<TextField>(find.byType(TextField)).controller!.text;
 
   Future<void> open(WidgetTester tester, {Size size = const Size(400, 800)}) async {
@@ -20,14 +20,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('every key is a button: = and AC the main ones, digits outlined', (tester) async {
+  testWidgets('every key is the floating button, only = and AC are gold', (tester) async {
     await open(tester);
+    final gold = Theme.of(tester.element(key('7'))).colorScheme.primary;
+    Color? fill(String label) => tester.widget<FloatingActionButton>(key(label)).backgroundColor;
     for (final label in ['AC', '=']) {
-      expect(find.widgetWithText(FilledButton, label), findsOneWidget);
+      expect(fill(label), gold);
     }
-    expect(find.widgetWithText(OutlinedButton, '7'), findsOneWidget);
-    for (final label in ['÷', '( )', '%']) {
-      expect(find.widgetWithText(TextButton, label), findsOneWidget);
+    for (final label in ['7', '÷', '( )', '%']) {
+      expect(fill(label), isNot(gold));
     }
   });
 

@@ -97,7 +97,7 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     expect(find.text('Every day · snoozed: 09:35 · in 4 min'), findsOneWidget);
 
-    await tester.click(find.byType(Switch).first);
+    await tester.click(find.byType(Checkbox).first);
     expect(phone.calls.last, 'switchAlarm {id: 1, on: false}');
 
     await tester.click(find.byTooltip('Actions: 09:05'));

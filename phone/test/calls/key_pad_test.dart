@@ -19,7 +19,7 @@ void main() {
   );
 
   Size key(WidgetTester tester) =>
-      tester.getSize(find.widgetWithText(OutlinedButton, '7'));
+      tester.getSize(find.widgetWithText(FloatingActionButton, '7'));
 
   double words(WidgetTester tester) => tester
       .widget<RichText>(

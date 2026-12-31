@@ -82,9 +82,9 @@ class AlarmsPage extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Switch(
+          Checkbox(
             value: alarm.enabled,
-            onChanged: (on) => channel.switchAlarm(alarm.id, on: on),
+            onChanged: (on) => channel.switchAlarm(alarm.id, on: on!),
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: 'Actions: ${alarm.time}',

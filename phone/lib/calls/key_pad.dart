@@ -34,14 +34,16 @@ class KeyPad extends StatelessWidget {
     ),
   );
 
-  Widget _key(String key, String letters) => AppKey(
+  Widget _key(String key, String letters) => AppButton.floating(
+    label: '$key $letters'.trim(),
+    quiet: true,
     onPressed: () => onKey(key),
     onLongPress: switch (key) {
       '0' => () => onKey('+'),
       '1' => onLongOne,
       _ => null,
     },
-    child: Column(
+    sign: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(key),

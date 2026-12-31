@@ -27,18 +27,18 @@ class SmsSettingsPage extends StatelessWidget {
 
   /// How this app sends and announces messages.
   List<Widget> _sending() => [
-    SwitchListTile(
+    CheckboxListTile(
       title: const Text('Reports'),
       // Some operators charge for each one.
       subtitle: const Text('💰?'),
       value: sms.prefs.deliveryReports,
-      onChanged: (on) => sms.prefs.setDeliveryReports(on: on),
+      onChanged: (on) => sms.prefs.setDeliveryReports(on: on!),
     ),
-    SwitchListTile(
+    CheckboxListTile(
       title: const Text('Groups'),
       subtitle: Text(sms.prefs.groupAsSms ? 'SMS' : 'MMS'),
       value: sms.prefs.groupAsSms,
-      onChanged: (on) => sms.prefs.setGroupAsSms(on: on),
+      onChanged: (on) => sms.prefs.setGroupAsSms(on: on!),
     ),
     ListTile(
       title: const Text('Notifications'),
