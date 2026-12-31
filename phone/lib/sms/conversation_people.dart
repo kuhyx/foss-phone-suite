@@ -160,7 +160,12 @@ class ConversationPeople extends StatelessWidget {
           : null;
       final picture = PeopleAvatar(sms: sms, numbers: numbers);
       if (!named) {
-        return IconButton(tooltip: names, onPressed: open, icon: picture);
+        // 32 px and the button's own space: as high as every icon button.
+        return IconButton(
+          tooltip: names,
+          onPressed: open,
+          icon: SizedBox.square(dimension: 32, child: picture),
+        );
       }
       return ListTile(
         onTap: open,

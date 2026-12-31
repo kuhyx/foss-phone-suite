@@ -10,6 +10,7 @@ import 'package:suite_phone/contacts/edit_page.dart';
 import 'package:suite_phone/sms/conversation_page.dart';
 import 'package:suite_phone/sms/conversation_people.dart';
 import 'package:suite_phone/sms/sms.dart';
+import 'package:suite_phone/sms/thread_row.dart';
 
 import '../support/pump.dart';
 import 'conversation_support.dart';
@@ -18,6 +19,17 @@ import 'support/bench.dart';
 const _stranger = '+48500600700';
 
 void main() {
+  testWidgets('the button of the person is as high as every icon button', (
+    tester,
+  ) async {
+    await tester.openConversation(Bench());
+    final button = find.ancestor(
+      of: find.byType(PeopleAvatar),
+      matching: find.byType(IconButton),
+    );
+    expect(tester.getSize(button), const Size.square(48));
+  });
+
   late Bench bench;
 
   setUp(() {
