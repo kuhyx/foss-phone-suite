@@ -62,39 +62,17 @@ class _CalculatorPageState extends State<CalculatorPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: TextButton(
-        onPressed: _calculator.toggleDegrees,
-        child: Text(
-          _calculator.degrees ? 'DEG' : 'RAD',
-          semanticsLabel: _calculator.degrees ? 'Degrees' : 'Radians',
-        ),
-      ),
-      actions: [
-        IconButton(
-          tooltip: 'History',
-          icon: const Icon(Icons.history),
-          onPressed: () =>
-              Navigator.of(context)
-                  .push(MaterialPageRoute<void>(builder: (_) => HistoryPage(calculator: _calculator))),
-        ),
-        const AboutButton(appName: 'Calculator'),
-      ],
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Calculator',
     body: SafeArea(
+      top: false,
       child: OrientationBuilder(
         builder: (context, orientation) {
           final wide = orientation == Orientation.landscape;
           return Column(
             children: [
               Expanded(flex: wide ? 2 : 3, child: _display(context)),
-              if (!wide)
-                IconButton(
-                  tooltip: _scientific ? 'Less' : 'More',
-                  icon: Icon(_scientific ? Icons.expand_less : Icons.expand_more),
-                  onPressed: () => setState(() => _scientific = !_scientific),
-                ),
+              _tools(context, wide: wide),
               Expanded(
                 flex: 5,
                 child: Keypad(wide: wide, scientific: wide || _scientific, onKey: _press),
@@ -104,6 +82,34 @@ class _CalculatorPageState extends State<CalculatorPage> {
         },
       ),
     ),
+  );
+
+  /// The angle unit, the keypad's size, past sums and About, over the keys.
+  Widget _tools(BuildContext context, {required bool wide}) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    children: [
+      TextButton(
+        onPressed: _calculator.toggleDegrees,
+        child: Text(
+          _calculator.degrees ? 'DEG' : 'RAD',
+          semanticsLabel: _calculator.degrees ? 'Degrees' : 'Radians',
+        ),
+      ),
+      if (!wide)
+        IconButton(
+          tooltip: _scientific ? 'Less' : 'More',
+          icon: Icon(_scientific ? Icons.expand_less : Icons.expand_more),
+          onPressed: () => setState(() => _scientific = !_scientific),
+        ),
+      IconButton(
+        tooltip: 'History',
+        icon: const Icon(Icons.history),
+        onPressed: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => HistoryPage(calculator: _calculator))),
+      ),
+      const AboutButton(appName: 'Calculator'),
+    ],
   );
 
   Widget _display(BuildContext context) {

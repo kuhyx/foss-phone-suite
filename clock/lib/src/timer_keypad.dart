@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Digits typed as hours, minutes and seconds, filling up from the right like on a microwave oven.
 class TimerKeypad extends StatefulWidget {
-  const new({required this.onStart, super.key});
+  const new({required this.onStart, this.trailing, super.key});
 
   final Future<void> Function(Duration length, String label) onStart;
+
+  /// Stands beside the Start button.
+  final Widget? trailing;
 
   @override
   State<TimerKeypad> createState() => _TimerKeypadState();
@@ -45,7 +48,9 @@ class _TimerKeypadState extends State<TimerKeypad> {
     final started = _length > Duration.zero;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        // Without a button of its own beside Start, leave room for the page's way back.
+        padding:
+            const EdgeInsets.all(AppSpacing.md) + (widget.trailing == null ? AppPage.room : EdgeInsets.zero),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: Column(
@@ -76,13 +81,17 @@ class _TimerKeypadState extends State<TimerKeypad> {
                 decoration: const InputDecoration(labelText: 'Label'),
               ),
               const SizedBox(height: AppSpacing.md),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: started ? () => widget.onStart(_length, _label.text.trim()) : null,
-                  icon: const Icon(Icons.play_arrow),
-                  label: Text(started ? 'Start ${lengthText(_length)}' : 'Start'),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: started ? () => widget.onStart(_length, _label.text.trim()) : null,
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(started ? 'Start ${lengthText(_length)}' : 'Start'),
+                    ),
+                  ),
+                  ?widget.trailing,
+                ],
               ),
             ],
           ),

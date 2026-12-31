@@ -57,19 +57,18 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final roots = [for (final volume in _volumes) volume.path];
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Files'),
-        actions: [
-          IconButton(
-            tooltip: 'Search',
-            icon: const Icon(Icons.search),
-            onPressed: () => _open(BrowserSource.search(roots)),
-          ),
-          const AboutButton(appName: 'Files'),
-        ],
-      ),
+    return AppPage(
+      name: 'Files',
+      actions: [
+        IconButton(
+          tooltip: 'Search',
+          icon: const Icon(Icons.search),
+          onPressed: () => _open(BrowserSource.search(roots)),
+        ),
+        const AboutButton(appName: 'Files'),
+      ],
       body: ListView(
+        padding: AppPage.room,
         children: [
           for (final volume in _volumes)
             ListTile(

@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/sms/message.dart';
@@ -53,13 +52,22 @@ void main() {
     await tester.tapTip('Save');
     await tester.tapTip('Share');
     expect(log, ['save', 'share']);
-    await tester.tapTip('Back');
+    await tester.systemBack();
     expect(_picture, findsNothing);
   });
 
-  testWidgets('the top bar has the fill of the page', (tester) async {
+  testWidgets('has no top bar and light icons over the dark', (tester) async {
     await show(tester);
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, isNull);
+    expect(find.byType(AppBar), findsNothing);
+    final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find
+          .ancestor(
+            of: _picture,
+            matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+          )
+          .first,
+    );
+    expect(region.value.statusBarIconBrightness, Brightness.light);
   });
 
   testWidgets('a double tap goes to that place and back', (tester) async {
@@ -126,7 +134,7 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
-      await tester.tapTip('Back');
+      await tester.systemBack();
       await show(
         tester,
         look: look,

@@ -172,7 +172,7 @@ void main() {
       await tester.tapTip('Pin');
       expect(bench.sms.stored, {'pinned.8': '1', 'pinned.9': '1'});
       expect(names(tester), ['InPost', 'Łukasz', 'Anna Nowak']);
-      expect(find.text('Messages'), findsOneWidget);
+      expect(find.byTooltip('Cancel'), findsNothing);
       await choose(tester, ['Łukasz']);
       await tester.tapTip('Unpin');
       expect(bench.sms.stored, {'pinned.9': '1'});

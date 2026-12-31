@@ -16,8 +16,6 @@ const _needsRole =
     'To send files, make Phone your default messages app in the Messages tab '
     'first.';
 
-final Finder _back = find.byType(BackButton);
-
 void main() {
   late Bench bench;
   late Sms sms;
@@ -194,7 +192,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.byType(ConversationPage), findsOneWidget);
-      await tester.tapOn(_back);
+      await tester.systemBack();
       expect(find.byType(ConversationPage), findsNothing);
     });
   });
@@ -217,7 +215,7 @@ void main() {
     await sms.prepare();
     await tester.tapText('choose Anna');
     expect(find.text('See you at six'), findsOneWidget);
-    await tester.tapOn(_back);
+    await tester.systemBack();
     expect(find.text('go'), findsOneWidget);
   });
 

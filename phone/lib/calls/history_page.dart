@@ -87,24 +87,22 @@ class _HistoryPageState extends State<HistoryPage> {
     final number = latest.number;
     final contact = _services.directory.byNumber(number);
     final now = DateTime.now();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('History'),
-        actions: [
-          IconButton(
-            tooltip: 'Delete',
-            // The count tells it apart from the delete of one row.
-            icon: Badge.count(
-              count: _calls.length,
-              child: const Icon(Icons.delete_sweep),
-            ),
-            onPressed: () => _delete([..._calls]),
+    return AppPage(
+      name: 'History',
+      actions: [
+        IconButton(
+          tooltip: 'Delete',
+          // The count tells it apart from the delete of one row.
+          icon: Badge.count(
+            count: _calls.length,
+            child: const Icon(Icons.delete_sweep),
           ),
-        ],
-      ),
+          onPressed: () => _delete([..._calls]),
+        ),
+      ],
       body: ListView(
         padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.md,
+          bottom: MediaQuery.paddingOf(context).bottom + AppPage.room.bottom,
         ),
         children: [
           ListTile(

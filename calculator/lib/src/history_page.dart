@@ -23,21 +23,20 @@ class HistoryPage extends StatelessWidget {
     listenable: calculator,
     builder: (context, _) {
       final entries = calculator.history;
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('History'),
-          actions: [
-            if (entries.isNotEmpty)
-              IconButton(
-                tooltip: 'Clear',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _clear(context),
-              ),
-          ],
-        ),
+      return AppPage(
+        name: 'History',
+        actions: [
+          if (entries.isNotEmpty)
+            IconButton(
+              tooltip: 'Clear',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _clear(context),
+            ),
+        ],
         body: entries.isEmpty
             ? const EmptyState(icon: Icons.history, title: 'Empty', message: '')
             : ListView.builder(
+                padding: AppPage.room,
                 itemCount: entries.length,
                 itemBuilder: (context, i) => ListTile(
                   title: Text(entries[i].result, textAlign: TextAlign.end),

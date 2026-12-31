@@ -38,7 +38,7 @@ void main() {
   testWidgets('so is the conversation', (tester) async {
     bench.messages.addSms(thread, 'Hello', date: today());
     await tester.openConversation(bench);
-    await tester.tapTip('More');
+    await tester.tapTip('Anna Nowak');
     await tester.tapText('Delete');
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();

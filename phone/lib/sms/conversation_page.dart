@@ -7,7 +7,6 @@ import 'package:suite_phone/app/when.dart';
 import 'package:suite_phone/sms/bubble.dart';
 import 'package:suite_phone/sms/composer.dart';
 import 'package:suite_phone/sms/conversation.dart';
-import 'package:suite_phone/sms/conversation_bar.dart';
 import 'package:suite_phone/sms/conversation_presence.dart';
 import 'package:suite_phone/sms/message.dart';
 import 'package:suite_phone/sms/message_actions.dart';
@@ -160,12 +159,8 @@ class _ConversationPageState extends State<ConversationPage> {
   Widget build(BuildContext context) => ConversationPresence(
     sms: _sms,
     conversation: _conversation,
-    child: Scaffold(
-      appBar: ConversationBar(
-        sms: _sms,
-        threadId: widget.threadId,
-        numbers: widget.numbers,
-      ),
+    child: AppPage(
+      name: _sms.people.titleOf(widget.numbers),
       body: LayoutBuilder(
         builder: (context, room) => Column(
           children: [

@@ -37,11 +37,9 @@ class AlarmsPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Alarms'),
-      actions: const [AboutButton(appName: 'Clock')],
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Alarms',
+    actions: const [AboutButton(appName: 'Clock')],
     floatingActionButton: FloatingActionButton(
       tooltip: 'Add',
       onPressed: () => _edit(context),
@@ -51,8 +49,8 @@ class AlarmsPage extends StatelessWidget {
         ? const EmptyState(icon: Icons.alarm, title: 'Empty', message: '')
         : Ticking(
             builder: (context, now) => ListView(
-              // Room to scroll the last switch out from under the button.
-              padding: const EdgeInsets.only(bottom: 88),
+              // Room to scroll the last switch out from under the buttons.
+              padding: AppPage.room + const EdgeInsets.only(bottom: kMinInteractiveDimension + AppSpacing.sm),
               children: [
                 AccessCard(access: access),
                 for (final alarm in alarms) _tile(context, alarm, now),

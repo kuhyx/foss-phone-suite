@@ -176,10 +176,7 @@ void main() {
         }
         await reach(
           tester,
-          find.descendant(
-            of: find.byType(AppBar),
-            matching: find.byTooltip('Delete'),
-          ),
+          find.widgetWithIcon(IconButton, Icons.delete_sweep),
         );
       });
 

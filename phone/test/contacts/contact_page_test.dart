@@ -153,14 +153,13 @@ void main() {
     await tester.tapTip('Edit');
     expect(find.byType(EditPage), findsOneWidget);
     await tester.enterText(find.bySemanticsLabel('Company'), 'Initech');
-    await tester.tapTip('Save');
+    await tester.tapText('Save');
     expect(find.byType(EditPage), findsNothing);
     expect(android.ops.single.uri, '$dataUri/106');
     android.tables[dataUri]!.firstWhere((r) => r['_id'] == 106)['data1'] =
         'Initech';
     await tester.tapTip('Edit');
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.systemBack();
     expect(find.text('Initech'), findsOneWidget);
   });
 

@@ -94,8 +94,7 @@ void main() {
       bench.sms.isRole = false;
       await sms.access.check();
       await tester.pumpAndSettle();
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      await tester.systemBack();
       expect(find.text('Linked'), findsOneWidget);
       expect(find.byType(RoleNote), findsNothing);
       expect(find.text('Reports'), findsNothing);

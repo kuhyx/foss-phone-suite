@@ -163,8 +163,8 @@ class _LinkPageState extends State<LinkPage> {
   ];
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('RCS')),
+  Widget build(BuildContext context) => AppPage(
+    name: 'RCS',
     body: ListenableBuilder(
       listenable: _access,
       builder: (context, _) => SafeArea(

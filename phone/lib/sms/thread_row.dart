@@ -120,12 +120,16 @@ class ThreadRow extends StatelessWidget {
   }
 }
 
-/// Lets the last row of a list scroll clear of the round button or of the
-/// keyboard, which covers the button. The page itself keeps its size: held
+/// Lets the last row of a list scroll clear of the corner buttons or of the
+/// keyboard, which covers them. The page itself keeps its size: held
 /// sideways, a phone has no room left above the keyboard for a search field and
 /// a list.
-EdgeInsets listPadding(BuildContext context) =>
-    EdgeInsets.only(bottom: max(88, MediaQuery.viewInsetsOf(context).bottom));
+EdgeInsets listPadding(BuildContext context) => EdgeInsets.only(
+  bottom: max(
+    AppPage.room.bottom + kMinInteractiveDimension + AppSpacing.sm,
+    MediaQuery.viewInsetsOf(context).bottom,
+  ),
+);
 
 /// Says in a list why it is empty, with a way to try again.
 class ReadFailure extends StatelessWidget {

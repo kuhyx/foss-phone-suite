@@ -144,8 +144,8 @@ class _BlockedPageState extends State<BlockedPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Blocked')),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Blocked',
     floatingActionButton: _allowed != true
         ? null
         : FloatingActionButton(

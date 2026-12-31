@@ -1,11 +1,12 @@
 import 'package:design_system/design_system.dart';
+import 'package:flutter/foundation.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_kit/src/suite_system.dart';
 
 const suiteSourceUrl = 'https://github.com/kuhyx/foss-phone-suite';
 
-/// App bar button that opens [AboutPage].
+/// Button that opens [AboutPage].
 class AboutButton extends StatelessWidget {
   const new({required this.appName, super.key});
 
@@ -28,8 +29,8 @@ class AboutPage extends StatelessWidget {
   final SuiteSystem system;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('About $appName')),
+  Widget build(BuildContext context) => AppPage(
+    name: 'About $appName',
     body: ListView(
       children: [
         const ListTile(leading: Icon(Icons.balance), title: Text('MIT')),
@@ -42,13 +43,58 @@ class AboutPage extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.article_outlined),
           title: const Text('Licences'),
-          onTap: () => showLicensePage(context: context, applicationName: appName),
+          onTap: () =>
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LicencesPage())),
         ),
         const Padding(
           padding: EdgeInsets.all(AppSpacing.lg),
           child: Center(child: KuhyCredit()),
         ),
       ],
+    ),
+  );
+}
+
+/// The licences of every package in the app. Flutter's own page has a top bar.
+class LicencesPage extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<LicencesPage> createState() => _LicencesPageState();
+}
+
+class _LicencesPageState extends State<LicencesPage> {
+  final Future<Map<String, List<String>>> _texts = _load();
+
+  static Future<Map<String, List<String>>> _load() async {
+    final texts = <String, List<String>>{};
+    await for (final licence in LicenseRegistry.licenses) {
+      final text = licence.paragraphs.map((p) => p.text).join('\n\n');
+      for (final package in licence.packages) {
+        texts.putIfAbsent(package, () => []).add(text);
+      }
+    }
+    return texts;
+  }
+
+  @override
+  Widget build(BuildContext context) => AppPage(
+    name: 'Licences',
+    body: FutureBuilder(
+      future: _texts,
+      builder: (context, snapshot) {
+        final texts = snapshot.data;
+        if (texts == null) return const Center(child: CircularProgressIndicator());
+        final packages = texts.keys.toList()..sort();
+        return ListView.builder(
+          itemCount: packages.length,
+          itemBuilder: (context, i) => ExpansionTile(
+            title: Text(packages[i]),
+            childrenPadding: const EdgeInsets.all(AppSpacing.lg),
+            children: [Text(texts[packages[i]]!.join('\n\n'))],
+          ),
+        );
+      },
     ),
   );
 }

@@ -169,9 +169,10 @@ void main() {
     expect(android.log.last, 'placeCall +48 700 200 300');
   });
 
-  testWidgets('has a way back in landscape', (tester) async {
+  testWidgets('draws no bar and no back button in landscape', (tester) async {
     await show(tester, look: Look.landscape);
-    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.byType(BackButton), findsNothing);
     await type(tester, '2662');
     expect(find.text('Anna Nowak'), findsOneWidget);
   });

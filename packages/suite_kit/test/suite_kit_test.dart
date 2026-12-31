@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,12 +59,19 @@ void main() {
     );
     await tester.tap(find.byType(AboutButton));
     await tester.pumpAndSettle();
-    expect(find.text('About Clock'), findsOneWidget);
+    expect(find.byType(AboutPage), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    LicenseRegistry.addLicense(
+      () => Stream.value(const LicenseEntryWithLineBreaks(['made_up'], 'Do as you like.')),
+    );
     await tester.tap(find.text('Source'));
     expect(calls.single.arguments, {'uri': suiteSourceUrl, 'mime': null});
     await tester.tap(find.text('Licences'));
     await tester.pumpAndSettle();
-    expect(find.byType(LicensePage), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    await tester.tap(find.text('made_up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Do as you like.'), findsOneWidget);
   });
 
   testWidgets('text prompt validates, submits and cancels', (tester) async {

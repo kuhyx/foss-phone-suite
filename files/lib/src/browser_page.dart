@@ -278,10 +278,23 @@ class _BrowserPageState extends State<BrowserPage> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: Scaffold(
-        appBar: _selected.isEmpty ? _appBar() : _selectionBar(),
+      child: AppPage(
+        name: _atRoot ? widget.source.title : p.basename(_folder!),
+        actions: _selected.isNotEmpty
+            ? _selectionActions()
+            : _searching
+            ? const []
+            : [
+                IconButton(
+                  tooltip: 'Search',
+                  icon: const Icon(Icons.search),
+                  onPressed: () => setState(() => _searching = true),
+                ),
+                _viewMenu(),
+              ],
         body: Column(
           children: [
+            if (_searching && _selected.isEmpty) _searchField(),
             if (_folder != null && !_searching)
               Breadcrumbs(
                 root: widget.source.root!,
@@ -307,29 +320,20 @@ class _BrowserPageState extends State<BrowserPage> {
     ),
   );
 
-  AppBar _appBar() => AppBar(
-    title: _searching
-        ? TextField(
-            controller: _query,
-            autofocus: true,
-            decoration: const InputDecoration(hintText: 'Name'),
-            onChanged: (_) {
-              // A flat list is already here in full; a folder's subfolders still have to be searched.
-              if (_folder == null && !widget.source._isSearch) return setState(() {});
-              _typing?.cancel();
-              _typing = Timer(const Duration(milliseconds: 300), () => unawaited(_load()));
-            },
-          )
-        : Text(_atRoot ? widget.source.title : p.basename(_folder!)),
-    actions: [
-      if (!_searching)
-        IconButton(
-          tooltip: 'Search',
-          icon: const Icon(Icons.search),
-          onPressed: () => setState(() => _searching = true),
-        ),
-      _viewMenu(),
-    ],
+  /// A page with a text field has no corner buttons, so the view menu is in the field.
+  Widget _searchField() => Padding(
+    padding: const EdgeInsets.all(AppSpacing.sm),
+    child: TextField(
+      controller: _query,
+      autofocus: true,
+      decoration: InputDecoration(hintText: 'Name', prefixIcon: const BackButton(), suffixIcon: _viewMenu()),
+      onChanged: (_) {
+        // A flat list is already here in full; a folder's subfolders still have to be searched.
+        if (_folder == null && !widget.source._isSearch) return setState(() {});
+        _typing?.cancel();
+        _typing = Timer(const Duration(milliseconds: 300), () => unawaited(_load()));
+      },
+    ),
   );
 
   Widget _viewMenu() {
@@ -355,46 +359,53 @@ class _BrowserPageState extends State<BrowserPage> {
     );
   }
 
-  AppBar _selectionBar() {
+  List<Widget> _selectionActions() {
     final paths = _selected.toList();
     void pick({required bool move}) {
       _jobs.pick(paths, move: move);
       setState(_selected.clear);
     }
 
-    return AppBar(
-      leading: IconButton(
+    return [
+      IconButton(
         tooltip: 'Cancel',
         icon: const Icon(Icons.close),
         onPressed: () => setState(_selected.clear),
       ),
-      title: Text('${paths.length}'),
-      actions: [
-        IconButton(tooltip: 'Copy', icon: const Icon(Icons.copy), onPressed: () => pick(move: false)),
-        IconButton(
-          tooltip: 'Move',
-          icon: const Icon(Icons.drive_file_move_outline),
-          onPressed: () => pick(move: true),
-        ),
-        IconButton(tooltip: 'Share', icon: const Icon(Icons.share), onPressed: _share),
-        IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: _delete),
-        PopupMenuButton<VoidCallback>(
-          onSelected: (action) => action(),
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              value: () => setState(() => _selected.addAll(_visible().map((entry) => entry.path))),
-              child: const Text('All'),
-            ),
-            if (paths.length == 1) PopupMenuItem(value: _rename, child: const Text('Rename')),
-            PopupMenuItem(
-              value: () => _run(_jobs.zip(paths, p.dirname(paths.first))),
-              child: const Text('Zip'),
-            ),
-            PopupMenuItem(value: _details, child: const Text('Details')),
-          ],
-        ),
-      ],
-    );
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Text('${paths.length}'),
+      ),
+      IconButton(tooltip: 'Copy', icon: const Icon(Icons.copy), onPressed: () => pick(move: false)),
+      IconButton(
+        tooltip: 'Move',
+        icon: const Icon(Icons.drive_file_move_outline),
+        onPressed: () => pick(move: true),
+      ),
+      IconButton(tooltip: 'Share', icon: const Icon(Icons.share), onPressed: _share),
+      IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: _delete),
+      PopupMenuButton<VoidCallback>(
+        onSelected: (action) => action(),
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: () => setState(() => _selected.addAll(_visible().map((entry) => entry.path))),
+            child: const Text('All'),
+          ),
+          if (paths.length == 1) PopupMenuItem(value: _rename, child: const Text('Rename')),
+          PopupMenuItem(
+            value: () => _run(_jobs.zip(paths, p.dirname(paths.first))),
+            child: const Text('Zip'),
+          ),
+          PopupMenuItem(value: _details, child: const Text('Details')),
+        ],
+      ),
+    ];
+  }
+
+  /// Frees the last entry from the buttons in the corner.
+  EdgeInsets get _listPadding {
+    if (_searching && _selected.isEmpty) return EdgeInsets.zero;
+    return AppPage.room + const EdgeInsets.only(bottom: kMinInteractiveDimension + AppSpacing.sm);
   }
 
   Widget _content(BuildContext context) {
@@ -421,12 +432,14 @@ class _BrowserPageState extends State<BrowserPage> {
       child: widget.settings.grid
           ? GridView.builder(
               key: PageStorageKey('grid $_folder'),
+              padding: _listPadding,
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 130),
               itemCount: entries.length,
               itemBuilder: tile,
             )
           : ListView.builder(
               key: PageStorageKey('list $_folder'),
+              padding: _listPadding,
               itemCount: entries.length,
               itemBuilder: tile,
             ),

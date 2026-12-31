@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/contacts/directory.dart';
+import 'package:suite_phone/sms/new_message_page.dart';
 import 'package:suite_phone/sms/recipient_row.dart';
 
 import '../support/pump.dart';
@@ -68,10 +69,10 @@ void main() {
       await start(tester, Bench());
       await tester.tapText('Group');
       await tester.tapText('Anna Nowak');
-      await tester.tapTip('Back');
-      expect(find.text('New'), findsOneWidget);
+      await tester.systemBack();
+      expect(find.byType(NewMessagePage), findsOneWidget);
       expect(find.byType(InputChip), findsNothing);
-      await tester.tapTip('Back');
+      await tester.systemBack();
       expect(find.text('go'), findsOneWidget);
     });
   });

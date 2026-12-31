@@ -7,8 +7,8 @@ import 'package:suite_phone/contacts/blocked_store.dart';
 import 'package:suite_phone/contacts/contact_page.dart';
 import 'package:suite_phone/contacts/contact_store.dart';
 import 'package:suite_phone/contacts/edit_page.dart';
-import 'package:suite_phone/sms/conversation_bar.dart';
 import 'package:suite_phone/sms/conversation_page.dart';
+import 'package:suite_phone/sms/conversation_people.dart';
 import 'package:suite_phone/sms/sms.dart';
 
 import '../support/pump.dart';
@@ -41,12 +41,16 @@ void main() {
             onPressed: () => pushPage(
               context,
               Scaffold(
-                appBar: ConversationBar(
-                  sms: sms,
-                  threadId: thread,
-                  numbers: numbers,
+                body: Column(
+                  children: [
+                    const Text('the messages'),
+                    ConversationPeople(
+                      sms: sms,
+                      threadId: thread,
+                      numbers: numbers,
+                    ),
+                  ],
                 ),
-                body: const Text('the messages'),
               ),
             ),
             child: const Text('go'),
@@ -59,21 +63,29 @@ void main() {
     return sms;
   }
 
+  /// The picture of the people opens all there is to do about them.
+  Future<void> menu(WidgetTester tester) async {
+    await tester.tap(find.byType(ConversationPeople));
+    await tester.pumpAndSettle();
+  }
+
   void blocked(List<String> numbers) => bench.android.tables[blockedUri] = [
     for (final (i, number) in numbers.indexed)
       {'_id': i + 1, 'original_number': number},
   ];
 
-  group('the title', () {
+  group('the people', () {
     testWidgets('leads to the contact', (tester) async {
       await bar(tester, [anna]);
-      await tester.tapText('Anna Nowak');
+      await menu(tester);
+      await tester.tapText('Contact');
       expect(tester.widget<ContactPage>(find.byType(ContactPage)).id, 1);
     });
 
     testWidgets('offers to add an unknown number', (tester) async {
       final sms = await bar(tester, [_stranger]);
-      await tester.tapText(_stranger);
+      await menu(tester);
+      await tester.tapText('Contact');
       await tester.tapText('Add');
       final page = tester.widget<EditPage>(find.byType(EditPage));
       expect((page.contact, page.number), (null, _stranger));
@@ -91,38 +103,41 @@ void main() {
       await sms.services.directory.reload();
       Navigator.pop(tester.element(find.byType(EditPage)));
       await tester.pumpAndSettle();
-      expect(find.text('Ewa'), findsOneWidget);
+      expect(find.byTooltip('Ewa'), findsOneWidget);
     });
 
     testWidgets('lets an unknown number be copied', (tester) async {
       final copied = tester.watchClipboard();
       await bar(tester, [_stranger]);
-      await tester.tapText(_stranger);
-      expect(find.text('Call'), findsNothing); // The bar has a button for it.
+      await menu(tester);
+      await tester.tapText('Contact');
+      expect(find.text('Call'), findsNothing); // The first menu has it.
       await tester.tapText('Copy');
       expect(copied, [_stranger]);
     });
 
     testWidgets('of a sender with letters cannot be added', (tester) async {
       await bar(tester, ['InPost']);
-      await tester.tapText('InPost');
+      await menu(tester);
+      await tester.tapText('Contact');
       expect(find.text('Copy'), findsOneWidget);
       expect(find.text('Add'), findsNothing);
     });
 
     testWidgets('of an unknown sender leads nowhere', (tester) async {
       await bar(tester, ['']);
-      await tester.tapText('Unknown');
-      expect(find.byType(BottomSheet), findsNothing);
-      expect(find.byTooltip('Call'), findsNothing);
-      await tester.tapTip('More');
+      expect(find.byTooltip('Unknown'), findsOneWidget);
+      await menu(tester);
+      expect(find.text('Contact'), findsNothing);
+      expect(find.text('Call'), findsNothing);
       expect(find.text('Block'), findsNothing);
       expect(find.text('Delete'), findsOneWidget);
     });
 
     testWidgets('of a group leads to its people', (tester) async {
       await bar(tester, [anna, _stranger]);
-      await tester.tapText('Anna Nowak, $_stranger');
+      await menu(tester);
+      await tester.tapText('People');
       expect(find.text('2 people'), findsOneWidget);
       await tester.tapText('Anna Nowak');
       expect(tester.widget<ContactPage>(find.byType(ContactPage)).id, 1);
@@ -134,7 +149,8 @@ void main() {
       bench.sms.threads[_stranger] = 8;
       await bar(tester, [anna, _stranger]);
       Future<void> pick(String action) async {
-        await tester.tapText('Anna Nowak, $_stranger');
+        await menu(tester);
+        await tester.tapText('People');
         await tester.tapText(_stranger);
         await tester.tapText(action);
       }
@@ -151,9 +167,10 @@ void main() {
   });
 
   group('a call', () {
-    testWidgets('is one tap away', (tester) async {
+    testWidgets('is in the menu', (tester) async {
       await bar(tester, [anna]);
-      await tester.tapTip('Call');
+      await menu(tester);
+      await tester.tapText('Call');
       expect(bench.android.log, contains('placeCall $anna'));
     });
 
@@ -163,8 +180,9 @@ void main() {
         [anna, jan],
       ]) {
         await bar(tester, numbers);
-        expect(find.text('the messages'), findsOneWidget);
-        expect(find.byTooltip('Call'), findsNothing);
+        await menu(tester);
+        expect(find.text('Delete'), findsOneWidget);
+        expect(find.text('Call'), findsNothing);
         await tester.pumpWidget(const SizedBox());
       }
     });
@@ -173,7 +191,7 @@ void main() {
   group('blocking', () {
     testWidgets('asks, and can be taken back', (tester) async {
       await bar(tester, [anna]);
-      await tester.tapTip('More');
+      await menu(tester);
       await tester.tapText('Block');
       expect(bench.android.ops, isEmpty);
       await tester.tapText('Block');
@@ -183,7 +201,7 @@ void main() {
       // The same number may be on the list in several writings.
       blocked(['997', '600 100 200', anna]);
       bench.android.batches.clear();
-      await tester.tapTip('More');
+      await menu(tester);
       expect(find.text('Block'), findsNothing);
       await tester.tapText('Unblock');
       expect(
@@ -197,7 +215,7 @@ void main() {
       blocked([anna]);
       bench.android.failing.add('batch');
       await bar(tester, [anna]);
-      await tester.tapTip('More');
+      await menu(tester);
       await tester.tapText('Unblock');
       expect(find.text('✕ Unblock: batch failed'), findsOneWidget);
       expect(find.text('Unblocked: $anna'), findsNothing);
@@ -206,13 +224,13 @@ void main() {
     testWidgets('works for senders with letters', (tester) async {
       blocked(['24', 'Play']);
       await bar(tester, ['Play24']);
-      await tester.tapTip('More');
+      await menu(tester);
       expect(find.text('Unblock'), findsNothing);
       await tester.tapText('Block');
       await tester.tapText('Block');
       expect(bench.android.ops.single.values, {'original_number': 'Play24'});
       blocked(['Play24']);
-      await tester.tapTip('More');
+      await menu(tester);
       expect(find.text('Unblock'), findsOneWidget);
     });
 
@@ -221,14 +239,14 @@ void main() {
       bench.android
         ..isDialer = false
         ..failing.add('query');
-      await tester.tapTip('More');
+      await menu(tester);
       await tester.tapText('Block');
       expect(find.text('⚠ Default'), findsOneWidget);
     });
 
     testWidgets('is not offered for a group', (tester) async {
       await bar(tester, [anna, jan]);
-      await tester.tapTip('More');
+      await menu(tester);
       expect(find.text('Delete'), findsOneWidget);
       expect(find.text('Block'), findsNothing);
     });
@@ -238,8 +256,8 @@ void main() {
     await bar(tester, [anna]);
     final slow = Completer<void>();
     bench.android.waitFor['query'] = slow.future;
-    await tester.tap(find.byTooltip('More'));
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(find.byType(ConversationPeople));
+    await tester.tap(find.byType(ConversationPeople));
     slow.complete();
     await tester.pumpAndSettle();
     expect(find.text('Block'), findsOneWidget);
@@ -247,7 +265,7 @@ void main() {
 
   group('deleting the conversation', () {
     Future<void> ask(WidgetTester tester) async {
-      await tester.tapTip('More');
+      await menu(tester);
       await tester.tapText('Delete');
       expect(find.text('Delete?'), findsOneWidget);
     }
@@ -292,7 +310,7 @@ void main() {
       final slow = Completer<void>();
       bench.android.waitFor['query'] = slow.future;
       await tester.tapText('Delete');
-      await tester.pageBack();
+      Navigator.pop(tester.element(find.byType(ConversationPeople)));
       await tester.pump();
       slow.complete();
       await tester.pumpAndSettle();
@@ -302,7 +320,11 @@ void main() {
     testWidgets('is only for the default messages app', (tester) async {
       bench.sms.isRole = false;
       final sms = await bar(tester, [anna, jan]);
-      expect(find.byTooltip('More'), findsNothing); // It would be empty.
+      await menu(tester);
+      expect(find.text('Delete'), findsNothing);
+      await tester.tapText('People'); // Closes this menu; nothing else to do.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
       await sms.becomeDefault();
       await tester.pumpAndSettle();
       await ask(tester);
@@ -314,24 +336,11 @@ void main() {
       const long = 'Konstantynopolitańska Spółdzielnia Mieszkaniowa Centrum';
       bench.android.tables[contactsUri]!.first['display_name'] = long;
       await bar(tester, [anna], look: look);
-      final title = find.byType(PeopleTitle);
-      final tooltip = find.descendant(
-        of: title,
-        matching: find.byType(Tooltip),
-      );
-      expect(tester.widget<Tooltip>(tooltip).message, long);
-      for (final target in [
-        title,
-        for (final tip in ['Back', 'Call', 'More'])
-          find.ancestor(
-            of: find.byTooltip(tip),
-            matching: find.byType(IconButton),
-          ),
-      ]) {
-        expect(target.hitTestable(), findsOneWidget);
-        expect(tester.getSize(target).height, greaterThanOrEqualTo(48));
-      }
-      await tester.tapTip('More');
+      final people = find.byType(ConversationPeople);
+      expect(find.byTooltip(long), findsOneWidget);
+      expect(people.hitTestable(), findsOneWidget);
+      expect(tester.getSize(people).height, greaterThanOrEqualTo(48));
+      await menu(tester);
       await tester.tapText('Delete');
       await tester.tapText('Delete');
       expect(find.text('go'), findsOneWidget);
@@ -340,8 +349,8 @@ void main() {
     testWidgets('a large group fits: ${look.name}', (tester) async {
       final numbers = [for (var i = 10; i < 40; i++) '+486001000$i'];
       await bar(tester, numbers, look: look);
-      await tester.tap(find.byType(PeopleTitle));
-      await tester.pumpAndSettle();
+      await menu(tester);
+      await tester.tapText('People');
       await tester.tapText(numbers.last);
       await tester.tapText('Copy');
     });

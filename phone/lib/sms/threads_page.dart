@@ -154,89 +154,86 @@ class _ThreadsPageState extends State<ThreadsPage> {
     await _finish('Delete', _sms.edits.deleteThreads);
   }
 
-  AppBar _selectionBar() {
+  List<Widget> _selectionActions() {
     final prefs = _sms.prefs;
     final pinned = _selected.every(prefs.isPinned);
     final muted = _selected.every(prefs.isMuted);
     final unread = _selected.any((id) => _sms.inbox.byId(id)?.unread ?? false);
     // Google Messages cannot be told this, and it is the one that announces.
     final linked = _sms.access.linked;
-    return AppBar(
-      leading: IconButton(
+    return [
+      IconButton(
         tooltip: 'Cancel',
         onPressed: _stopSelecting,
         icon: const Icon(Icons.close),
       ),
-      title: Text('${_selected.length}'),
-      actions: [
-        IconButton(
-          tooltip: pinned ? 'Unpin' : 'Pin',
-          onPressed: () =>
-              _forChosen('Pin', (id) => prefs.pin(id, on: !pinned)),
-          icon: Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined),
-        ),
-        IconButton(
-          tooltip: 'Delete',
-          onPressed: _delete,
-          icon: const Icon(Icons.delete_outline),
-        ),
-        PopupMenuButton<VoidCallback>(
-          tooltip: 'More',
-          onSelected: (action) => action(),
-          itemBuilder: (_) => [
-            if (unread || !linked)
-              PopupMenuItem(
-                value: () => _forChosen(
-                  unread ? 'Read' : 'Unread',
-                  unread ? _sms.edits.markRead : _markUnread,
-                ),
-                child: Text(unread ? 'Read' : 'Unread'),
-              ),
-            if (!linked)
-              PopupMenuItem(
-                value: () =>
-                    _forChosen('Mute', (id) => prefs.mute(id, on: !muted)),
-                child: Text(muted ? 'Unmute' : 'Mute'),
-              ),
-            PopupMenuItem(
-              value: () => setState(
-                () => _selected.addAll(_sms.inbox.threads.map((t) => t.id)),
-              ),
-              child: const Text('All'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  AppBar _bar() => AppBar(
-    title: const Text('Messages'),
-    actions: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Text('${_selected.length}'),
+      ),
+      IconButton(
+        tooltip: pinned ? 'Unpin' : 'Pin',
+        onPressed: () => _forChosen('Pin', (id) => prefs.pin(id, on: !pinned)),
+        icon: Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined),
+      ),
+      IconButton(
+        tooltip: 'Delete',
+        onPressed: _delete,
+        icon: const Icon(Icons.delete_outline),
+      ),
       PopupMenuButton<VoidCallback>(
         tooltip: 'More',
         onSelected: (action) => action(),
         itemBuilder: (_) => [
-          if (_sms.access.canWrite)
+          if (unread || !linked)
             PopupMenuItem(
-              value: _markAllRead,
-              child: const Row(
-                spacing: AppSpacing.sm,
-                children: [Icon(Icons.done_all), Text('Read')],
+              value: () => _forChosen(
+                unread ? 'Read' : 'Unread',
+                unread ? _sms.edits.markRead : _markUnread,
               ),
+              child: Text(unread ? 'Read' : 'Unread'),
+            ),
+          if (!linked)
+            PopupMenuItem(
+              value: () =>
+                  _forChosen('Mute', (id) => prefs.mute(id, on: !muted)),
+              child: Text(muted ? 'Unmute' : 'Mute'),
             ),
           PopupMenuItem(
-            value: () => _push(SmsSettingsPage(sms: _sms)),
-            child: const Text('Settings'),
-          ),
-          PopupMenuItem(
-            value: () => _push(BlockedPage(services: _sms.services)),
-            child: const Text('Blocked'),
+            value: () => setState(
+              () => _selected.addAll(_sms.inbox.threads.map((t) => t.id)),
+            ),
+            child: const Text('All'),
           ),
         ],
       ),
-    ],
-  );
+    ];
+  }
+
+  List<Widget> _actions() => [
+    PopupMenuButton<VoidCallback>(
+      tooltip: 'More',
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        if (_sms.access.canWrite)
+          PopupMenuItem(
+            value: _markAllRead,
+            child: const Row(
+              spacing: AppSpacing.sm,
+              children: [Icon(Icons.done_all), Text('Read')],
+            ),
+          ),
+        PopupMenuItem(
+          value: () => _push(SmsSettingsPage(sms: _sms)),
+          child: const Text('Settings'),
+        ),
+        PopupMenuItem(
+          value: () => _push(BlockedPage(services: _sms.services)),
+          child: const Text('Blocked'),
+        ),
+      ],
+    ),
+  ];
 
   Widget _rows() {
     final inbox = _sms.inbox;
@@ -309,10 +306,11 @@ class _ThreadsPageState extends State<ThreadsPage> {
   Widget _page() {
     final access = _sms.access;
     final query = _query.text.trim();
-    return Scaffold(
+    return AppPage(
+      name: 'Messages',
       // See [listPadding].
       resizeToAvoidBottomInset: false,
-      appBar: _selected.isEmpty ? _bar() : _selectionBar(),
+      actions: _selected.isEmpty ? _actions() : _selectionActions(),
       floatingActionButton: access.canRead
           ? FloatingActionButton(
               heroTag: null,

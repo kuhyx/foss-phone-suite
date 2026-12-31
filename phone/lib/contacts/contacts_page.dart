@@ -96,32 +96,23 @@ class _ContactsPageState extends State<ContactsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      // In the bar, so a keyboard in landscape leaves room for the results.
-      title: TextField(
-        decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.search),
-          hintText: 'Search',
-        ),
-        onChanged: (text) => setState(() => _query = text),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Contacts',
+    actions: [
+      PopupMenuButton<String>(
+        tooltip: 'More',
+        onSelected: (choice) => switch (choice) {
+          'import' => unawaited(importContacts(context, _services)),
+          'export' => unawaited(exportContacts(context, _services)),
+          _ => _open(BlockedPage(services: _services)),
+        },
+        itemBuilder: (context) => const [
+          PopupMenuItem(value: 'import', child: Text('Import')),
+          PopupMenuItem(value: 'export', child: Text('Export')),
+          PopupMenuItem(value: 'blocked', child: Text('Blocked')),
+        ],
       ),
-      actions: [
-        PopupMenuButton<String>(
-          tooltip: 'More',
-          onSelected: (choice) => switch (choice) {
-            'import' => unawaited(importContacts(context, _services)),
-            'export' => unawaited(exportContacts(context, _services)),
-            _ => _open(BlockedPage(services: _services)),
-          },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'import', child: Text('Import')),
-            PopupMenuItem(value: 'export', child: Text('Export')),
-            PopupMenuItem(value: 'blocked', child: Text('Blocked')),
-          ],
-        ),
-      ],
-    ),
+    ],
     floatingActionButton: FloatingActionButton(
       heroTag: null,
       tooltip: 'New',
@@ -135,9 +126,28 @@ class _ContactsPageState extends State<ContactsPage> {
       title: 'Contacts',
       reason: '',
       onGranted: () => unawaited(_services.directory.reload()),
-      child: ListenableBuilder(
-        listenable: _services.directory,
-        builder: (context, _) => _list(),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Search',
+              ),
+              onChanged: (text) => setState(() => _query = text),
+            ),
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _services.directory,
+              builder: (context, _) => _list(),
+            ),
+          ),
+        ],
       ),
     ),
   );

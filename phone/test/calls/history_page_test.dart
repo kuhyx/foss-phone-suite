@@ -11,10 +11,8 @@ import '../support/fake_android.dart';
 import '../support/pump.dart';
 import '../support/sample.dart';
 
-final Finder _deleteAll = find.descendant(
-  of: find.byType(AppBar),
-  matching: find.byTooltip('Delete'),
-);
+// The count marks the delete of all of them; the rows have their own.
+final Finder _deleteAll = find.widgetWithIcon(IconButton, Icons.delete_sweep);
 
 void main() {
   late FakeAndroid android;
@@ -82,8 +80,7 @@ void main() {
       ..sampleContacts()
       ..granted.add('android.permission.READ_CONTACTS');
     await services.directory.reload();
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.systemBack();
     await tester.tapText('Discard');
     expect(find.text('Anna Nowak'), findsOneWidget);
     expect(find.text('Add'), findsNothing);

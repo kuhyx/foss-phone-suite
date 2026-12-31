@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/contacts/fold.dart';
+import 'package:suite_phone/sms/thread_row.dart' show listPadding;
 
 /// Rows of one height with the alphabet down the side.
 class LetterList extends StatefulWidget {
@@ -60,7 +61,7 @@ class _LetterListState extends State<LetterList> {
         Expanded(
           child: ListView.builder(
             controller: _scroll,
-            padding: const EdgeInsets.only(bottom: 88),
+            padding: listPadding(context),
             itemExtent: extent,
             itemCount: widget.names.length,
             itemBuilder: widget.itemBuilder,

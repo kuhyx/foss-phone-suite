@@ -22,8 +22,8 @@ class TimersPage extends StatelessWidget {
 
   void _add(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (context) => Scaffold(
-        appBar: AppBar(title: const Text('Timer')),
+      builder: (context) => AppPage(
+        name: 'Timer',
         body: TimerKeypad(
           onStart: (length, label) {
             Navigator.of(context).pop();
@@ -35,21 +35,23 @@ class TimersPage extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Timers'),
-      actions: const [AboutButton(appName: 'Clock')],
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Timers',
+    // The keypad does not scroll past a corner button, so About is beside its Start.
+    actions: timers.isEmpty ? const [] : const [AboutButton(appName: 'Clock')],
     floatingActionButton: timers.isEmpty
         ? null
         : FloatingActionButton(tooltip: 'Add', onPressed: () => _add(context), child: const Icon(Icons.add)),
     body: timers.isEmpty
-        ? TimerKeypad(onStart: _start)
+        ? TimerKeypad(
+            onStart: _start,
+            trailing: const AboutButton(appName: 'Clock'),
+          )
         : Ticking(
             // Often enough that no second is seen to be skipped.
             every: timers.any((timer) => timer.running) ? const Duration(milliseconds: 200) : null,
             builder: (context, now) => ListView(
-              padding: const EdgeInsets.only(bottom: 88),
+              padding: AppPage.room + const EdgeInsets.only(bottom: kMinInteractiveDimension + AppSpacing.sm),
               children: [
                 AccessCard(access: access),
                 for (final timer in timers) _card(context, timer, timer.leftAt(now)),

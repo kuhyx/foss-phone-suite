@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/access.dart';
 import 'package:suite_phone/calls/call_log_page.dart';
 import 'package:suite_phone/calls/call_log_store.dart';
+import 'package:suite_phone/calls/dial_pad_page.dart';
 import 'package:suite_phone/calls/dialer.dart';
+import 'package:suite_phone/calls/history_page.dart';
 import 'package:suite_phone/calls/ratings.dart';
 import 'package:suite_phone/contacts/contact_page.dart';
 import 'package:suite_phone/contacts/directory.dart';
@@ -180,14 +182,12 @@ void main() {
     android.sampleCalls();
     await show(tester);
     await tester.tapTip('Dialpad');
-    expect(find.text('Dial'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    expect(find.byType(DialPadPage), findsOneWidget);
+    await tester.systemBack();
     await tester.tapText('600');
-    expect(find.text('History'), findsOneWidget);
+    expect(find.byType(HistoryPage), findsOneWidget);
     android.tables[callsUri] = [];
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.systemBack();
     expect(find.text('Empty'), findsOneWidget);
   });
 
@@ -240,8 +240,7 @@ void main() {
     await tester.tapText('Spam');
     expect(find.text('Reported'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Spam'), findsNothing);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.systemBack();
     expect(find.textContaining('Spam · Outgoing'), findsOneWidget);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Spam'));
     await tester.pumpAndSettle();
@@ -251,8 +250,7 @@ void main() {
     await tester.tapText('Trust');
     expect(find.text('Reported'), findsNothing);
     expect(find.widgetWithText(ListTile, 'Spam'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.systemBack();
     expect(find.text('Clean'), findsOneWidget);
   });
 

@@ -66,7 +66,7 @@ void main() {
       await type(tester, 'Address', 'Main 1');
       await type(tester, 'Birthday', '1990-05-31');
       await type(tester, 'Note', 'Hi');
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(find.byType(EditPage), findsNothing);
       final ops = android.ops;
       expect(ops.first.values['account_type'], 'com.google');
@@ -87,7 +87,7 @@ void main() {
       await edit(tester, number: '600');
       await tester.tapText('me@example.com');
       await tester.tapOn(_phoneAccount.last);
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.ops.first.values['account_type'], isNull);
       expect(android.ops.last.values['data1'], '600');
     });
@@ -97,13 +97,13 @@ void main() {
       await edit(tester, number: '600');
       expect(_phoneAccount, findsOneWidget);
       android.failing.clear();
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.ops.first.values['account_type'], isNull);
     });
 
     testWidgets('needs something to save', (tester) async {
       await edit(tester);
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(find.text('✕ Empty'), findsOneWidget);
       expect(android.batches, isEmpty);
     });
@@ -114,12 +114,12 @@ void main() {
         ..grantsRequests = false;
       await edit(tester);
       await type(tester, 'Given', 'Jan');
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(find.text('Contacts'), findsOneWidget);
       await tester.tapText('Continue');
       expect(find.text('Jan'), findsOneWidget);
       android.grantsRequests = true;
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       await tester.tapText('Continue');
       expect(find.byType(EditPage), findsNothing);
       expect(android.batches, hasLength(1));
@@ -129,19 +129,19 @@ void main() {
       android.failing.add('batch');
       await edit(tester);
       await type(tester, 'Given', 'Jan');
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(find.text('✕ Save: batch failed'), findsOneWidget);
       expect(find.text('Jan'), findsOneWidget);
       android.failing.clear();
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.batches, hasLength(1));
       expect(find.byType(EditPage), findsNothing);
     });
 
     testWidgets('is saved once when Save is tapped twice', (tester) async {
       await edit(tester, number: '600');
-      final save = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.check),
+      final save = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Save'),
       );
       save.onPressed!();
       save.onPressed!();
@@ -155,10 +155,10 @@ void main() {
   group('editing', () {
     testWidgets('writes only what was typed over', (tester) async {
       await edit(tester, id: 1);
-      expect(find.text('Edit'), findsOneWidget);
+      expect(find.byType(EditPage), findsOneWidget);
       expect(find.text('Account'), findsNothing);
       await type(tester, 'Surname', 'Kowalska');
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       final op = android.ops.single;
       expect(op.uri, '$dataUri/100');
       expect(op.values['data2'], 'Anna');
@@ -170,7 +170,7 @@ void main() {
       expect(field('Phone'), findsOneWidget);
       expect(find.text('+48600100200'), findsNothing);
       await tester.tapTip('Remove phone');
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.ops.map((op) => '${op.type} ${op.uri}'), [
         'delete $dataUri/101',
       ]);
@@ -180,7 +180,7 @@ void main() {
       await edit(tester, id: 1);
       await tester.tapText('Mobile');
       await tester.tapOn(find.text('Work').last);
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.ops.single.values, {'data2': 3, 'data3': null});
     });
 
@@ -192,27 +192,24 @@ void main() {
       await tester.tapText('Work');
       await tester.tapOn(find.text('Uni').last);
       expect(find.text('Work'), findsNothing);
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.batches, isEmpty);
     });
 
     testWidgets('leaving unchanged asks nothing', (tester) async {
       await edit(tester, id: 1);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      await tester.systemBack();
       expect(find.byType(EditPage), findsNothing);
     });
 
     testWidgets('leaving with changes asks first', (tester) async {
       await edit(tester, id: 1);
       await type(tester, 'Note', 'New');
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      await tester.systemBack();
       expect(find.text('Discard?'), findsOneWidget);
       await tester.tapText('Cancel');
       expect(find.text('New'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      await tester.systemBack();
       await tester.tapText('Discard');
       expect(find.byType(EditPage), findsNothing);
       expect(android.batches, isEmpty);
@@ -231,7 +228,7 @@ void main() {
       await tester.tapTip('Calendar');
       await tester.tapText('7');
       await tester.tapText('OK');
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.ops.single.values['data1'], '1990-05-07');
     });
 
@@ -258,7 +255,7 @@ void main() {
       android.image = pixel;
       await tester.tapText('Photo');
       expect(photo(tester), isNotNull);
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.ops.last.values['data15'], pixel);
     });
 
@@ -266,7 +263,7 @@ void main() {
       await edit(tester, id: 1);
       await tester.tapText('Remove');
       expect(photo(tester), isNull);
-      await tester.tapTip('Save');
+      await tester.tapText('Save');
       expect(android.ops.single.uri, '$dataUri/108');
       expect(android.ops.single.type, 'delete');
     });

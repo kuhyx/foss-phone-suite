@@ -157,19 +157,18 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([_results, _plan]),
-    builder: (context, _) => Scaffold(
-      appBar: AppBar(
-        title: const Text('Diagnostics'),
-        actions: [
-          if (!_results.isEmpty) ...[
-            IconButton(tooltip: 'Share', icon: const Icon(Icons.share), onPressed: _share),
-            IconButton(tooltip: 'Clear', icon: const Icon(Icons.delete_outline), onPressed: _clear),
-          ],
-          const AboutButton(appName: 'Diagnostics'),
+    builder: (context, _) => AppPage(
+      name: 'Diagnostics',
+      actions: [
+        if (!_results.isEmpty) ...[
+          IconButton(tooltip: 'Share', icon: const Icon(Icons.share), onPressed: _share),
+          IconButton(tooltip: 'Clear', icon: const Icon(Icons.delete_outline), onPressed: _clear),
         ],
-      ),
+        const AboutButton(appName: 'Diagnostics'),
+      ],
       body: SafeArea(
         child: SingleChildScrollView(
+          padding: AppPage.room,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

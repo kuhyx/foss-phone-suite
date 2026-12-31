@@ -208,16 +208,20 @@ class _EditPageState extends State<EditPage> {
     onPopInvokedWithResult: (popped, _) {
       if (!popped) unawaited(_leave());
     },
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(_isNew ? 'New' : 'Edit'),
-        actions: [
-          IconButton(
-            tooltip: 'Save',
-            icon: const Icon(Icons.check),
+    child: AppPage(
+      name: _isNew ? 'New' : 'Edit',
+      bottomNavigationBar: Padding(
+        // Stays in reach above the keyboard.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SafeArea(
+          minimum: const EdgeInsets.all(AppSpacing.md),
+          child: FilledButton(
             onPressed: _saving ? null : _save,
+            child: const Text('Save'),
           ),
-        ],
+        ),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(

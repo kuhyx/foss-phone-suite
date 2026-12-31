@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_files/main.dart' as app;
@@ -102,9 +103,9 @@ void main() {
     await tap(tester, find.text('b'));
     expect(find.text('c.txt'), findsOneWidget);
     await tap(tester, find.widgetWithText(TextButton, 'a'));
-    expect(find.widgetWithText(AppBar, 'a'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppPage && w.name == 'a'), findsOneWidget);
     await back(tester);
-    expect(find.widgetWithText(AppBar, 'Phone'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppPage && w.name == 'Phone'), findsOneWidget);
     await tap(tester, find.text('a'));
     await tap(tester, find.widgetWithText(TextButton, 'Phone'));
     await back(tester);

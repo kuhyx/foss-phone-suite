@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/attempt.dart';
 import 'package:suite_phone/sms/access_notes.dart';
 import 'package:suite_phone/sms/attach.dart';
+import 'package:suite_phone/sms/conversation_people.dart';
 import 'package:suite_phone/sms/drafts.dart';
 import 'package:suite_phone/sms/file_tile.dart';
 import 'package:suite_phone/sms/message.dart';
@@ -59,24 +60,45 @@ class Composer extends StatelessWidget {
   );
 
   Widget _content(BuildContext context, {required bool isLow}) {
+    final people = ConversationPeople(
+      sms: sms,
+      threadId: threadId,
+      numbers: numbers,
+      named: true,
+    );
     if (!canAnswer(numbers)) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.md),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          children: [Icon(Icons.block), Text('Unanswerable')],
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            people,
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.md),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                children: [Icon(Icons.block), Text('Unanswerable')],
+              ),
+            ),
+          ],
         ),
       );
     }
     if (sms.access.canWrite) return _Writer(this, isLow: isLow);
     final text = sms.drafts.of(threadId).field.text;
     return SingleChildScrollView(
-      child: RoleNote(
-        sms: sms,
-        onOther: () =>
-            attempt(context, 'Open', () => openInOtherApp(sms, numbers, text)),
+      child: Column(
+        children: [
+          people,
+          RoleNote(
+            sms: sms,
+            onOther: () => attempt(
+              context,
+              'Open',
+              () => openInOtherApp(sms, numbers, text),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -253,6 +275,11 @@ class _WriterState extends State<_Writer> {
   Widget _row() => Row(
     crossAxisAlignment: CrossAxisAlignment.end,
     children: [
+      ConversationPeople(
+        sms: _sms,
+        threadId: _threadId,
+        numbers: widget.of.numbers,
+      ),
       AttachButton(sms: _sms, draft: _draft),
       Expanded(
         child: TextField(
@@ -267,7 +294,12 @@ class _WriterState extends State<_Writer> {
             if (_draft.sending)
               TextInputFormatter.withFunction((old, _) => old),
           ],
-          decoration: InputDecoration(hintText: _linked ? 'Message' : 'SMS'),
+          // Who it goes to stays in sight, with nothing above the messages.
+          decoration: InputDecoration(
+            labelText: _sms.people.titleOf(widget.of.numbers),
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            hintText: _linked ? 'Message' : 'SMS',
+          ),
         ),
       ),
       IconButton(

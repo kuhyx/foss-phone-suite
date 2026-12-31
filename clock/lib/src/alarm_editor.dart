@@ -76,14 +76,14 @@ class _AlarmEditorState extends State<AlarmEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.alarm == null ? 'New' : 'Edit')),
+  Widget build(BuildContext context) => AppPage(
+    name: widget.alarm == null ? 'New' : 'Edit',
     bottomNavigationBar: SafeArea(
       minimum: const EdgeInsets.all(AppSpacing.md),
       child: FilledButton(onPressed: () => Navigator.of(context).pop(_edited), child: const Text('Save')),
     ),
     body: ListView(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md) + AppPage.room,
       children: [
         Center(
           child: AppCard(

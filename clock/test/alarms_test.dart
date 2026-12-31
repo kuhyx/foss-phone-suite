@@ -116,7 +116,7 @@ void main() {
     expect(phone.calls.last, 'deleteAlarm {id: 1}');
 
     await tester.click(find.text('07:05'));
-    expect(find.text('Edit'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is AppPage && w.name == 'Edit'), findsOneWidget);
     await tester.click(find.text('07:05'));
     await tester.click(find.text('Cancel'));
     await tester.click(find.text('Save'));
@@ -125,7 +125,8 @@ void main() {
 
     final saves = phone.calls.length;
     await tester.click(find.text('07:05'));
-    await tester.click(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(phone.calls, hasLength(saves));
   });
 

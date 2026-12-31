@@ -20,6 +20,7 @@ import 'package:suite_phone/contacts/contact_page.dart';
 import 'package:suite_phone/contacts/directory.dart';
 import 'package:suite_phone/contacts/empty.dart';
 import 'package:suite_phone/contacts/fold.dart';
+import 'package:suite_phone/sms/thread_row.dart' show listPadding;
 
 const readCallLog = 'android.permission.READ_CALL_LOG';
 const writeCallLog = 'android.permission.WRITE_CALL_LOG';
@@ -353,7 +354,7 @@ class _CallLogPageState extends State<CallLogPage> {
       ...people.map(_person),
     ];
     return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 88),
+      padding: listPadding(context),
       itemCount: top.length + groups.length,
       itemBuilder: (context, row) {
         if (row < top.length) return top[row];
@@ -375,25 +376,16 @@ class _CallLogPageState extends State<CallLogPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      // In the bar, so a keyboard in landscape leaves room for the results.
-      title: TextField(
-        decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.search),
-          hintText: 'Search',
+  Widget build(BuildContext context) => AppPage(
+    name: 'Calls',
+    actions: [
+      if (_calls?.isNotEmpty ?? false)
+        IconButton(
+          tooltip: 'Clear',
+          icon: const Icon(Icons.delete_sweep),
+          onPressed: _clear,
         ),
-        onChanged: (text) => setState(() => _query = text),
-      ),
-      actions: [
-        if (_calls?.isNotEmpty ?? false)
-          IconButton(
-            tooltip: 'Clear',
-            icon: const Icon(Icons.delete_sweep),
-            onPressed: _clear,
-          ),
-      ],
-    ),
+    ],
     floatingActionButton: FloatingActionButton(
       heroTag: null,
       tooltip: 'Dialpad',
@@ -415,6 +407,21 @@ class _CallLogPageState extends State<CallLogPage> {
         builder: (context, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                0,
+              ),
+              child: TextField(
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: 'Search',
+                ),
+                onChanged: (text) => setState(() => _query = text),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Wrap(

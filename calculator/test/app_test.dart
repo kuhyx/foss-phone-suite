@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.byTooltip('History'));
     await tester.pumpAndSettle();
     expect(find.text('Empty'), findsOneWidget);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     for (final label in ['6', '×', '7', '=', 'AC', '1', '+']) {
       await tester.tap(key(label));

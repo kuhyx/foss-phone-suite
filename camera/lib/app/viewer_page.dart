@@ -90,34 +90,47 @@ class _ViewerPageState extends State<ViewerPage> {
   Widget build(BuildContext context) {
     final items = _items;
     final item = items == null || items.isEmpty ? null : items[_index];
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(item == null ? '' : '${_index + 1} of ${items!.length}'),
-        actions: [
-          if (item != null) ...[
-            // Sharing needs other apps, which stay behind the lock screen.
-            if (!model.secure)
-              IconButton(
-                tooltip: 'Share',
-                icon: const Icon(Icons.share),
-                onPressed: () => unawaited(model.device.share(item)),
-              ),
-            IconButton(
-              tooltip: 'Delete',
-              icon: const Icon(Icons.delete),
-              onPressed: () => unawaited(_delete(item)),
-            ),
-            IconButton(
-              tooltip: 'Details',
-              icon: const Icon(Icons.info_outline),
-              onPressed: () => unawaited(_details(item)),
-            ),
+    return AppPage(
+      name: 'Viewer',
+      // A pager does not scroll past corner buttons, so they sit under it.
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(child: _body(items)),
+            if (item != null) _tools(item, items!.length),
           ],
-        ],
+        ),
       ),
-      body: SafeArea(child: _body(items)),
     );
   }
+
+  Widget _tools(MediaItem item, int count) => Row(
+    children: [
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Text('${_index + 1} of $count'),
+        ),
+      ),
+      // Sharing needs other apps, which stay behind the lock screen.
+      if (!model.secure)
+        IconButton(
+          tooltip: 'Share',
+          icon: const Icon(Icons.share),
+          onPressed: () => unawaited(model.device.share(item)),
+        ),
+      IconButton(
+        tooltip: 'Delete',
+        icon: const Icon(Icons.delete),
+        onPressed: () => unawaited(_delete(item)),
+      ),
+      IconButton(
+        tooltip: 'Details',
+        icon: const Icon(Icons.info_outline),
+        onPressed: () => unawaited(_details(item)),
+      ),
+    ],
+  );
 
   Widget _body(List<MediaItem>? items) {
     if (items == null) {

@@ -189,27 +189,29 @@ class _NewMessagePageState extends State<NewMessagePage> {
       onPopInvokedWithResult: (popped, _) {
         if (!popped) setState(() => _group = null);
       },
-      child: Scaffold(
+      child: AppPage(
+        name: group == null ? 'New' : 'Group',
         // See [listPadding].
         resizeToAvoidBottomInset: false,
-        appBar: AppBar(
-          title: Text(group == null ? 'New' : 'Group'),
-          actions: [
-            if (group != null)
-              TextButton(
-                onPressed: group.isEmpty ? null : () => _write(group),
-                child: const Text('Next'),
-              ),
-          ],
-        ),
         body: SearchList(
           controller: _scroll,
-          field: RecipientField(
-            query: _query,
-            group: group ?? const [],
-            onChanged: _showOther,
-            onEnter: _enter,
-            onRemove: _pick,
+          field: Row(
+            children: [
+              Expanded(
+                child: RecipientField(
+                  query: _query,
+                  group: group ?? const [],
+                  onChanged: _showOther,
+                  onEnter: _enter,
+                  onRemove: _pick,
+                ),
+              ),
+              if (group != null)
+                TextButton(
+                  onPressed: group.isEmpty ? null : () => _write(group),
+                  child: const Text('Next'),
+                ),
+            ],
           ),
           rows: ListenableBuilder(
             listenable: Listenable.merge([_sms.services.directory, _sms.inbox]),

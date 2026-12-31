@@ -22,7 +22,6 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
     body: LayoutBuilder(
       builder: (_, room) => Column(
         children: [

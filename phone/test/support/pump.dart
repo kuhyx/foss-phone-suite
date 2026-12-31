@@ -89,6 +89,12 @@ extension Pump on WidgetTester {
     await pumpAndSettle();
   }
 
+  /// Android's own way back: a page draws no button for it.
+  Future<void> systemBack() async {
+    await binding.handlePopRoute();
+    await pumpAndSettle();
+  }
+
   Future<void> tapText(String text) => tapOn(find.text(text));
 
   Future<void> tapTip(String tooltip) => tapOn(find.byTooltip(tooltip));

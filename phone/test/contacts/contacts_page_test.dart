@@ -137,12 +137,10 @@ void main() {
     await page(tester);
     await tester.tapText('Łukasz');
     expect(find.byType(ContactPage), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.systemBack();
     await tester.tapTip('New');
     expect(find.byType(EditPage), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.systemBack();
     await tester.tapTip('More');
     await tester.tapText('Blocked');
     expect(find.byType(BlockedPage), findsOneWidget);

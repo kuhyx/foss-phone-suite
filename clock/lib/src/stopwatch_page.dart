@@ -16,11 +16,8 @@ class StopwatchPage extends StatelessWidget {
       final running = model.running;
       final started = running || model.elapsed > Duration.zero;
       final laps = lapsOf(model.totals);
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Stopwatch'),
-          actions: const [AboutButton(appName: 'Clock')],
-        ),
+      return AppPage(
+        name: 'Stopwatch',
         body: Column(
           children: [
             Padding(
@@ -55,6 +52,7 @@ class StopwatchPage extends StatelessWidget {
                       child: Text(running ? 'Pause' : (started ? 'Resume' : 'Start')),
                     ),
                   ),
+                  const AboutButton(appName: 'Clock'),
                 ],
               ),
             ),

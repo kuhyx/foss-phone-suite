@@ -43,11 +43,9 @@ class _WorldPageState extends State<WorldPage> {
       final byTime = a.offsetAt(now).compareTo(b.offsetAt(now));
       return byTime == 0 ? a.name.compareTo(b.name) : byTime;
     });
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('World'),
-        actions: const [AboutButton(appName: 'Clock')],
-      ),
+    return AppPage(
+      name: 'World',
+      actions: const [AboutButton(appName: 'Clock')],
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add',
         onPressed: _add,
@@ -55,7 +53,7 @@ class _WorldPageState extends State<WorldPage> {
       ),
       body: Ticking(
         builder: (context, now) => ListView(
-          padding: const EdgeInsets.only(bottom: 88),
+          padding: AppPage.room + const EdgeInsets.only(bottom: kMinInteractiveDimension + AppSpacing.sm),
           children: [
             Center(child: Text(formatTime(now), style: text.displayLarge)),
             Center(child: Text('Here, ${now.timeZoneName}')),

@@ -134,7 +134,7 @@ class _ContactPageState extends State<ContactPage> {
 
   Widget _body(Contact contact) => ListView(
     padding: EdgeInsets.only(
-      bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
+      bottom: MediaQuery.paddingOf(context).bottom + AppPage.room.bottom,
     ),
     children: [
       Padding(
@@ -183,41 +183,40 @@ class _ContactPageState extends State<ContactPage> {
   @override
   Widget build(BuildContext context) {
     final contact = _contact;
-    return Scaffold(
-      appBar: AppBar(
-        actions: [
-          if (contact != null) ...[
+    return AppPage(
+      name: 'Contact',
+      actions: [
+        if (contact != null) ...[
+          IconButton(
+            tooltip: contact.starred ? 'Unfavourite' : 'Favourite',
+            icon: Icon(contact.starred ? Icons.star : Icons.star_border),
+            onPressed: () => _star(contact),
+          ),
+          if (contact.rawId != null)
             IconButton(
-              tooltip: contact.starred ? 'Unfavourite' : 'Favourite',
-              icon: Icon(contact.starred ? Icons.star : Icons.star_border),
-              onPressed: () => _star(contact),
+              tooltip: 'Edit',
+              icon: const Icon(Icons.edit),
+              onPressed: () => _edit(contact),
             ),
-            if (contact.rawId != null)
-              IconButton(
-                tooltip: 'Edit',
-                icon: const Icon(Icons.edit),
-                onPressed: () => _edit(contact),
+          IconButton(
+            tooltip: 'Share',
+            icon: const Icon(Icons.share),
+            onPressed: () => attempt(
+              context,
+              'Share',
+              () => _services.android.share(
+                _services.contacts.vcardUri(contact.lookupKey),
+                'text/x-vcard',
               ),
-            IconButton(
-              tooltip: 'Share',
-              icon: const Icon(Icons.share),
-              onPressed: () => attempt(
-                context,
-                'Share',
-                () => _services.android.share(
-                  _services.contacts.vcardUri(contact.lookupKey),
-                  'text/x-vcard',
-                ),
-              ),
             ),
-            IconButton(
-              tooltip: 'Delete',
-              icon: const Icon(Icons.delete),
-              onPressed: () => _delete(contact),
-            ),
-          ],
+          ),
+          IconButton(
+            tooltip: 'Delete',
+            icon: const Icon(Icons.delete),
+            onPressed: () => _delete(contact),
+          ),
         ],
-      ),
+      ],
       body: contact != null
           ? _body(contact)
           : _loading

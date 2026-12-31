@@ -160,23 +160,13 @@ class _DialPadPageState extends State<DialPadPage> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.orientationOf(context) == Orientation.landscape;
-    return Scaffold(
-      appBar: wide ? null : AppBar(title: const Text('Dial')),
+    return AppPage(
+      name: 'Dial',
       body: SafeArea(
         child: wide
             ? Row(
                 children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        const Align(
-                          alignment: Alignment.centerLeft,
-                          child: BackButton(),
-                        ),
-                        Expanded(child: _matches()),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: _matches()),
                   Expanded(child: _pad()),
                 ],
               )

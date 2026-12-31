@@ -14,21 +14,22 @@ import 'package:suite_phone/sms/open.dart';
 import 'package:suite_phone/sms/sms.dart';
 import 'package:suite_phone/sms/thread_row.dart';
 
-/// Who a conversation is with, and what one can do about them.
-class ConversationBar extends StatelessWidget implements PreferredSizeWidget {
+/// Who a conversation is with, and what one can do about them. It stands by the
+/// composer: a picture alone, or with the names where there is no field to
+/// carry them.
+class ConversationPeople extends StatelessWidget {
   const new({
     required this.sms,
     required this.threadId,
     required this.numbers,
+    this.named = false,
     super.key,
   });
 
   final Sms sms;
   final int threadId;
   final List<String> numbers;
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  final bool named;
 
   bool get _isGroup => numbers.length > 1;
 
@@ -88,7 +89,15 @@ class ConversationBar extends StatelessWidget implements PreferredSizeWidget {
     final blocked = await _blockedIds();
     // The user may have tapped twice, or gone back.
     if (!context.mounted || !ModalRoute.of(context)!.isCurrent) return;
-    await showActions(context, [
+    await showActions(context, title: sms.people.titleOf(numbers), [
+      if (_isGroup || _number.isNotEmpty)
+        (
+          icon: _isGroup ? Icons.people : Icons.person,
+          label: _isGroup ? 'People' : 'Contact',
+          run: () => _openPeople(context),
+        ),
+      if (!_isGroup && canAnswer(numbers))
+        (icon: Icons.call, label: 'Call', run: () => _call(context, _number)),
       if (_number.isNotEmpty)
         if (blocked.isEmpty)
           (
@@ -143,59 +152,21 @@ class ConversationBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([sms.services.directory, sms.access]),
-    builder: (_, _) => AppBar(
-      titleSpacing: 0,
-      title: PeopleTitle(
-        sms: sms,
-        numbers: numbers,
-        onTap: _isGroup || _number.isNotEmpty
-            ? () => _openPeople(context)
-            : null,
-      ),
-      actions: [
-        if (!_isGroup && canAnswer(numbers))
-          IconButton(
-            tooltip: 'Call',
-            onPressed: () => _call(context, _number),
-            icon: const Icon(Icons.call),
-          ),
-        if (_number.isNotEmpty || sms.access.canWrite)
-          IconButton(
-            tooltip: 'More',
-            onPressed: () => _openMenu(context),
-            icon: const Icon(Icons.more_vert),
-          ),
-      ],
-    ),
-  );
-}
-
-/// The picture and names of the people in a conversation.
-class PeopleTitle extends StatelessWidget {
-  const new({
-    required this.sms,
-    required this.numbers,
-    required this.onTap,
-    super.key,
-  });
-
-  final Sms sms;
-  final List<String> numbers;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final names = sms.people.titleOf(numbers);
-    return Tooltip(
-      message: names, // There is often no room for all of it.
-      excludeFromSemantics: true,
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: EdgeInsets.zero,
-        horizontalTitleGap: AppSpacing.sm,
-        leading: PeopleAvatar(sms: sms, numbers: numbers),
+    builder: (_, _) {
+      final names = sms.people.titleOf(numbers);
+      // A hidden sender that cannot be deleted leaves nothing to offer.
+      final open = _isGroup || _number.isNotEmpty || sms.access.canWrite
+          ? () => _openMenu(context)
+          : null;
+      final picture = PeopleAvatar(sms: sms, numbers: numbers);
+      if (!named) {
+        return IconButton(tooltip: names, onPressed: open, icon: picture);
+      }
+      return ListTile(
+        onTap: open,
+        leading: picture,
         title: Text(names, overflow: TextOverflow.ellipsis),
-      ),
-    );
-  }
+      );
+    },
+  );
 }

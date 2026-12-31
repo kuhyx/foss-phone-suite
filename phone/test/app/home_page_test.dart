@@ -55,6 +55,8 @@ void main() {
     });
 
     testWidgets('makes room while the keyboard is open', (tester) async {
+      // The search field is there once the contacts may be read.
+      android.granted.addAll(_contacts);
       await show(tester);
       await tester.tapText('Contacts');
       await tester.showKeyboard(find.byType(TextField));

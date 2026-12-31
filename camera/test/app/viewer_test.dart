@@ -140,7 +140,8 @@ void main() {
     testWidgets('the volume keys take photos again afterwards', (t) async {
       await openViewer(t);
       expect(device.calls, contains('keys false'));
-      await t.pressTip('Back');
+      await t.binding.handlePopRoute();
+      await t.settle();
       expect(device.calls.last, 'keys true');
       expect(viewfinder, findsOneWidget);
     });
@@ -279,7 +280,8 @@ void main() {
       await t.drag(find.byType(PageView), const Offset(300, 0));
       await t.settle();
       expect(videos.open, hasLength(1));
-      await t.pressTip('Back');
+      await t.binding.handlePopRoute();
+      await t.settle();
       expect(videos.open, isEmpty);
     });
   });

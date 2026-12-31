@@ -20,17 +20,15 @@ class CheckPage extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(check.title),
-      actions: [TextButton(onPressed: () => context.leave(Result.skipped), child: const Text('Skip'))],
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: check.title,
     body: SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(check.title, style: Theme.of(context).textTheme.titleLarge),
             Text(check.hint!, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.md),
             Expanded(child: body),
@@ -39,6 +37,7 @@ class CheckPage extends StatelessWidget {
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
                 child: action,
               ),
+            TextButton(onPressed: () => context.leave(Result.skipped), child: const Text('Skip')),
           ],
         ),
       ),

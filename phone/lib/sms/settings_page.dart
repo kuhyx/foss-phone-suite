@@ -48,8 +48,8 @@ class SmsSettingsPage extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Settings')),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Settings',
     body: ListenableBuilder(
       listenable: Listenable.merge([sms.prefs, sms.access]),
       builder: (context, _) {

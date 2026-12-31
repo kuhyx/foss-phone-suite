@@ -168,51 +168,58 @@ class _HomePageState extends State<HomePage> {
       onPopInvokedWithResult: (popped, _) {
         if (!popped) setState(() => _query = null);
       },
-      child: Scaffold(
-        appBar: _query == null ? _titleBar() : _searchBar(),
-        body: _list(),
+      child: AppPage(
+        name: 'Recorder',
+        actions: _query == null ? _actions() : const [],
+        body: _query == null
+            ? _list()
+            : Column(
+                children: [
+                  _searchField(),
+                  Expanded(child: _list()),
+                ],
+              ),
         // Down here, messages show above the buttons instead of on them.
         bottomNavigationBar: _panel(),
       ),
     ),
   );
 
-  AppBar _titleBar() => AppBar(
-    title: const Text('Recorder'),
-    actions: [
-      IconButton(
-        tooltip: 'Search',
-        icon: const Icon(Icons.search),
-        onPressed: () => setState(() => _query = ''),
-      ),
-      PopupMenuButton<RecordingOrder>(
-        tooltip: 'Sort',
-        icon: const Icon(Icons.sort),
-        initialValue: widget.settings.order,
-        onSelected: (order) => widget.settings.order = order,
-        itemBuilder: (_) => [
-          for (final order in RecordingOrder.values) PopupMenuItem(value: order, child: Text(order.label)),
-        ],
-      ),
-      PopupMenuButton<Quality>(
-        tooltip: 'Quality',
-        icon: const Icon(Icons.tune),
-        initialValue: widget.settings.quality,
-        onSelected: (quality) => widget.settings.quality = quality,
-        itemBuilder: (_) => [
-          for (final quality in Quality.values)
-            PopupMenuItem(value: quality, child: Text(quality.description)),
-        ],
-      ),
-      const AboutButton(appName: 'Recorder'),
-    ],
-  );
+  List<Widget> _actions() => [
+    IconButton(
+      tooltip: 'Search',
+      icon: const Icon(Icons.search),
+      onPressed: () => setState(() => _query = ''),
+    ),
+    PopupMenuButton<RecordingOrder>(
+      tooltip: 'Sort',
+      icon: const Icon(Icons.sort),
+      initialValue: widget.settings.order,
+      onSelected: (order) => widget.settings.order = order,
+      itemBuilder: (_) => [
+        for (final order in RecordingOrder.values) PopupMenuItem(value: order, child: Text(order.label)),
+      ],
+    ),
+    PopupMenuButton<Quality>(
+      tooltip: 'Quality',
+      icon: const Icon(Icons.tune),
+      initialValue: widget.settings.quality,
+      onSelected: (quality) => widget.settings.quality = quality,
+      itemBuilder: (_) => [
+        for (final quality in Quality.values) PopupMenuItem(value: quality, child: Text(quality.description)),
+      ],
+    ),
+    const AboutButton(appName: 'Recorder'),
+  ];
 
-  AppBar _searchBar() => AppBar(
-    leading: BackButton(onPressed: () => setState(() => _query = null)),
-    title: TextField(
+  Widget _searchField() => Padding(
+    padding: const EdgeInsets.all(AppSpacing.sm),
+    child: TextField(
       autofocus: true,
-      decoration: const InputDecoration(hintText: 'Search'),
+      decoration: InputDecoration(
+        hintText: 'Search',
+        prefixIcon: BackButton(onPressed: () => setState(() => _query = null)),
+      ),
       onChanged: (query) => setState(() => _query = query),
     ),
   );
@@ -225,6 +232,7 @@ class _HomePageState extends State<HomePage> {
       return const EmptyState(icon: Icons.mic_none, title: 'Empty', message: '');
     }
     return ListView.builder(
+      padding: _query == null ? AppPage.room : EdgeInsets.zero,
       itemCount: shown.length,
       itemBuilder: (_, index) {
         final recording = shown[index];
