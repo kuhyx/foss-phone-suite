@@ -87,6 +87,10 @@ class _CitySearch extends SearchDelegate<City?> {
 
   final List<City> _all = allCities();
 
+  /// The app's own look: Flutter's for a search draws grey icons, under 3:1 on light.
+  @override
+  ThemeData appBarTheme(BuildContext context) => Theme.of(context);
+
   @override
   List<Widget> buildActions(BuildContext context) => [
     IconButton(tooltip: 'Clear', icon: const Icon(Icons.clear), onPressed: () => query = ''),

@@ -83,11 +83,12 @@ class _PreviewViewState extends State<PreviewView> {
   Widget _viewfinder(int textureId, PreviewGeometry geometry) => LayoutBuilder(
     builder: (context, constraints) {
       final size = constraints.biggest;
-      // A screen reader's tap has no position.
-      return Semantics(
+      // A screen reader's tap and a key have no position.
+      void middle() => model.tapFocus(const Offset(0.5, 0.5));
+      // AppTap gives the keyboard its way in, and the ring.
+      return AppTap(
         label: 'Focus in the middle',
-        button: true,
-        onTap: () => model.tapFocus(const Offset(0.5, 0.5)),
+        onTap: middle,
         child: GestureDetector(
           key: const Key('viewfinder'),
           excludeFromSemantics: true,
@@ -128,9 +129,9 @@ class _PreviewViewState extends State<PreviewView> {
                 Positioned(
                   left: point.dx * size.width - AppSpacing.lg,
                   top: point.dy * size.height - AppSpacing.lg,
-                  child: const Icon(
+                  child: Icon(
                     Icons.center_focus_weak,
-                    color: AppPalette.accent,
+                    color: Theme.of(context).colorScheme.primary,
                     size: AppSpacing.lg * 2,
                   ),
                 ),
@@ -151,9 +152,11 @@ class _PreviewViewState extends State<PreviewView> {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.sm,
           children: [
-            Icon(
-              model.pausedRecording ? Icons.pause : Icons.fiber_manual_record,
-              color: AppPalette.danger,
+            Builder(
+              builder: (context) => Icon(
+                model.pausedRecording ? Icons.pause : Icons.fiber_manual_record,
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
             Text(clock(model.elapsed)),
           ],

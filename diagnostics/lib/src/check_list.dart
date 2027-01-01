@@ -53,7 +53,8 @@ class CheckList extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, Check check) {
-    final color = plan.includes(check) ? null : Theme.of(context).disabledColor;
+    // Left out of the plan, yet still a button: quieter, not faded (WCAG 1.4.6).
+    final color = plan.includes(check) ? null : Theme.of(context).colorScheme.onSurfaceVariant;
     return ListTile(
       key: ValueKey(check),
       onTap: current == null ? () => onTap(check) : null,
@@ -79,7 +80,7 @@ class OutcomeIcon extends StatelessWidget {
     color: switch (outcome) {
       Outcome.passed => context.statusColors.success,
       Outcome.failed => context.statusColors.danger,
-      _ => Theme.of(context).disabledColor,
+      _ => Theme.of(context).colorScheme.onSurfaceVariant,
     },
   );
 }

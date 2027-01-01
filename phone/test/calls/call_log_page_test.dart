@@ -106,7 +106,8 @@ void main() {
     expect(find.text('Yesterday'), findsOneWidget);
     expect(find.text('Anna Nowak (2)'), findsOneWidget);
     expect(find.text('Hidden'), findsOneWidget);
-    expect(find.text('Pizza'), findsOneWidget); // The name in the log itself.
+    // The name in the log itself, on a row below the fold.
+    expect(find.text('Pizza', skipOffstage: false), findsOneWidget);
     expect(find.byTooltip('Call Hidden'), findsNothing);
     final context = tester.element(find.text('Anna Nowak (2)'));
     final missed = tester.widget<Text>(find.text('Anna Nowak (2)'));

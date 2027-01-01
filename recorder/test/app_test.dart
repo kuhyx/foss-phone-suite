@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_recorder/main.dart' as app;
@@ -328,5 +329,64 @@ void main() {
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(names(), hasLength(4));
+  });
+
+  group('WCAG 2.2 AAA', () {
+    testWidgets('empty, then the list, the search and the menus', (tester) async {
+      await open(tester);
+      await expectWcagAaa(tester);
+      add('Walk in the park', 65, DateTime(2026, 5, 4, 10));
+      await tester.pumpWidget(const SizedBox());
+      await open(tester);
+      await expectWcagAaa(tester);
+      await tap(tester, find.byTooltip('Sort'));
+      await expectWcagAaa(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip('Quality'));
+      await expectWcagAaa(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip('Search'));
+      await expectWcagAaa(tester);
+      await tester.enterText(find.byType(TextField), 'no such');
+      await tester.pumpAndSettle();
+      await expectWcagAaa(tester);
+    });
+
+    testWidgets('the menu of a recording and its dialogs', (tester) async {
+      add('Walk', 65, DateTime(2026, 5, 4, 10));
+      await open(tester);
+      await tap(tester, find.byTooltip('Actions: Walk'));
+      await expectWcagAaa(tester);
+      await tap(tester, find.text('Rename'));
+      await expectWcagAaa(tester);
+      await tester.enterText(find.byType(TextField), '.');
+      await tester.pumpAndSettle();
+      await expectWcagAaa(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await act(tester, 'Walk', 'Delete');
+      await expectWcagAaa(tester);
+    });
+
+    testWidgets('recording, paused and the question before discarding', (tester) async {
+      await open(tester);
+      await recording(tester, 'recording', elapsedMs: 65000, level: 0.5);
+      await expectWcagAaa(tester);
+      await recording(tester, 'paused', elapsedMs: 65000);
+      await expectWcagAaa(tester);
+      await tap(tester, find.byTooltip('Discard'));
+      await expectWcagAaa(tester);
+    });
+
+    testWidgets('the player', (tester) async {
+      add('Walk', 60, DateTime(2026, 5, 4, 10));
+      await open(tester);
+      await playing(tester, at('Walk'), positionMs: 5000);
+      await expectWcagAaa(tester);
+      await playing(tester, at('Walk'), on: false, speed: 1.25);
+      await expectWcagAaa(tester);
+    });
   });
 }

@@ -116,6 +116,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
     final text = Theme.of(context).textTheme;
     final error = _calculator.error;
     final result = error ?? _calculator.preview;
+    final copy = result == null || error != null ? null : () => _copy(result);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Column(
@@ -135,16 +136,20 @@ class _CalculatorPageState extends State<CalculatorPage> {
           ),
           Flexible(
             flex: 2,
+            // A tap copies too, so the keyboard can: it has no long press.
             child: AppTap(
-              onTap: null,
-              onLongPress: result == null || error != null ? null : () => _copy(result),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(
-                  result ?? '',
-                  style: text.headlineMedium?.copyWith(
-                    color: error == null ? null : Theme.of(context).colorScheme.error,
+              onTap: copy,
+              onLongPress: copy,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    result ?? '',
+                    style: text.headlineMedium?.copyWith(
+                      color: error == null ? null : Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
               ),

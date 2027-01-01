@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/contacts/fold.dart';
 import 'package:suite_phone/sms/thread_row.dart' show listPadding;
@@ -27,6 +29,9 @@ class LetterList extends StatefulWidget {
 class _LetterListState extends State<LetterList> {
   final _scroll = ScrollController();
 
+  /// The letter a key went to last.
+  int _at = -1;
+
   @override
   void dispose() {
     _scroll.dispose();
@@ -45,16 +50,16 @@ class _LetterListState extends State<LetterList> {
     }
     final letters = first.keys.toList();
 
-    void jump(double y, double height) {
+    void go(int index) {
       if (letters.isEmpty || !_scroll.hasClients) return;
-      final i = (y / height * letters.length).floor().clamp(
-        0,
-        letters.length - 1,
-      );
+      final i = _at = index.clamp(0, letters.length - 1);
       _scroll.jumpTo(
         min(first[letters[i]]! * extent, _scroll.position.maxScrollExtent),
       );
     }
+
+    void jump(double y, double height) =>
+        go((y / height * letters.length).floor());
 
     return Row(
       children: [
@@ -71,25 +76,37 @@ class _LetterListState extends State<LetterList> {
           LayoutBuilder(
             builder: (context, box) {
               final height = min(box.maxHeight, letters.length * 24.0);
-              return Semantics(
-                label: 'Jump to letter',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) => jump(d.localPosition.dy, height),
-                  onVerticalDragUpdate: (d) => jump(d.localPosition.dy, height),
-                  child: SizedBox(
-                    width: 28,
-                    height: height,
-                    child: Column(
-                      children: [
-                        for (final letter in letters)
-                          Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(letter),
+              // Enter and the arrows go from letter to letter.
+              return CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+                      go(_at + 1),
+                  const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+                      go(_at - 1),
+                },
+                child: AppTap(
+                  label: 'Jump to letter',
+                  onTap: () => go((_at + 1) % letters.length),
+                  child: GestureDetector(
+                    excludeFromSemantics: true,
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (d) => jump(d.localPosition.dy, height),
+                    onVerticalDragUpdate: (d) =>
+                        jump(d.localPosition.dy, height),
+                    child: SizedBox(
+                      width: 28,
+                      height: height,
+                      child: Column(
+                        children: [
+                          for (final letter in letters)
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(letter),
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

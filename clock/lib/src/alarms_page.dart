@@ -68,7 +68,9 @@ class AlarmsPage extends StatelessWidget {
       onTap: () => _edit(context, alarm),
       title: Text(
         alarm.time,
-        style: theme.textTheme.displaySmall?.copyWith(color: alarm.enabled ? null : theme.disabledColor),
+        style: theme.textTheme.displaySmall?.copyWith(
+          color: alarm.enabled ? null : theme.colorScheme.onSurfaceVariant,
+        ),
       ),
       subtitle: Text(
         [
@@ -83,6 +85,7 @@ class AlarmsPage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Checkbox(
+            semanticLabel: 'On: ${alarm.time}',
             value: alarm.enabled,
             onChanged: (on) => channel.switchAlarm(alarm.id, on: on!),
           ),

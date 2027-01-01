@@ -36,9 +36,12 @@ class _DisplayPageState extends State<DisplayPage> {
     if (_shown >= 0 && _shown < _colors.length) {
       return FullScreen(
         device: widget.device,
-        child: AppTap(
-          onTap: _next,
-          child: ColoredBox(color: _colors[_shown], child: const SizedBox.expand()),
+        child: Semantics(
+          label: 'Next colour',
+          child: AppTap(
+            onTap: _next,
+            child: ColoredBox(color: _colors[_shown], child: const SizedBox.expand()),
+          ),
         ),
       );
     }

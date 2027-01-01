@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:kuhy_files/src/entry.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_kit/suite_kit.dart';
@@ -24,8 +25,17 @@ class EntryTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
+  /// A long press selects; these keys do the same for a keyboard.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: {
+      const SingleActivator(LogicalKeyboardKey.contextMenu): onLongPress,
+      const SingleActivator(LogicalKeyboardKey.f10, shift: true): onLongPress,
+    },
+    child: _tile(context),
+  );
+
+  Widget _tile(BuildContext context) {
     if (!grid) {
       final size = entry.isFolder ? '' : '${formatBytes(entry.size)}, ';
       return ListTile(
@@ -56,7 +66,7 @@ class EntryTile extends StatelessWidget {
   }
 
   Widget _picture(BuildContext context, double width) {
-    if (selected) return Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary);
+    if (selected) return const Icon(Icons.check_circle); // The colour the tile gives it.
     final icon = Icon(entry.isFolder ? Icons.folder : entry.kind.icon);
     if (entry.isFolder || entry.kind != FileKind.image) return icon;
     return Image.file(

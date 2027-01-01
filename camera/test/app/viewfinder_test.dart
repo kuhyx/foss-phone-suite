@@ -97,6 +97,13 @@ void main() {
     expect(device.calls, contains('focus 0.50 0.50'));
   });
 
+  testWidgets('a key focuses in the middle', (t) async {
+    await t.openCamera(device);
+    Actions.invoke(t.element(viewfinder), const ActivateIntent());
+    await t.pump();
+    expect(device.calls, contains('focus 0.50 0.50'));
+  });
+
   testWidgets('lens buttons zoom and the active one shows it', (t) async {
     await t.openCamera(device);
     expect(find.text('0.6×'), findsOneWidget);

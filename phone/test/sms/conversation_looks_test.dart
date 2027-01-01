@@ -116,7 +116,7 @@ void main() {
           find.text('Retry').last,
           find.text('Unsent'),
           find.text('Empty'),
-          find.textContaining('See https'),
+          find.textContaining('or call'),
           find.text('Copy 123456'),
           find.textContaining('A long message'),
         ]) {

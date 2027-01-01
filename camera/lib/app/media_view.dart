@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:design_system/design_system.dart';
@@ -160,11 +161,17 @@ class _VideoState extends State<_Video> {
               ),
             ),
           ),
-          VideoProgressIndicator(
-            _player,
-            allowScrubbing: true,
-            // The bar itself is too thin for a finger.
-            padding: const EdgeInsets.symmetric(vertical: 22),
+          // A slider, not a bar to tap: the keyboard can move it too.
+          Slider(
+            max: math.max(1, value.duration.inSeconds).toDouble(),
+            divisions: math.max(1, value.duration.inSeconds),
+            value: math
+                .min(value.position.inSeconds, value.duration.inSeconds)
+                .toDouble(),
+            semanticFormatterCallback: (seconds) =>
+                'Position ${clock(Duration(seconds: seconds.round()))}',
+            onChanged: (seconds) =>
+                unawaited(_player.seekTo(Duration(seconds: seconds.round()))),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

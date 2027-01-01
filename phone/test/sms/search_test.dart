@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:suite_phone/app/when.dart';
 import 'package:suite_phone/sms/conversation_page.dart';
 import 'package:suite_phone/sms/search_results.dart';
 import 'package:suite_phone/sms/thread_row.dart';
@@ -61,7 +62,12 @@ void main() {
     for (final title in ['Anna Nowak, Łukasz', 'Anna Nowak', 'InPost']) {
       expect(find.text(title), findsOneWidget);
     }
-    expect(find.text('Sat 7 Mar'), findsOneWidget);
+    // The day's name depends on how long ago it was when the test runs.
+    // Long ago the three hits, of 1, 2 and 7 March, share the name.
+    String name(int day) =>
+        shortDayName(DateTime(2026, 3, day), DateTime.now());
+    final same = [1, 2, 7].where((day) => name(day) == name(7)).length;
+    expect(find.text(name(7)), findsNWidgets(same));
   });
 
   testWidgets('waits for a pause in typing', (tester) async {

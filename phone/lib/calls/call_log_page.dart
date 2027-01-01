@@ -354,7 +354,11 @@ class _CallLogPageState extends State<CallLogPage> {
       ...people.map(_person),
     ];
     return ListView.builder(
-      padding: listPadding(context),
+      // The rows end left of the corner button: one under it would hide its
+      // call button, also from a keyboard that is on it. Room below would
+      // leave a phone held sideways almost no list.
+      padding: listPadding(context)
+          .copyWith(right: 56 + 2 * kFloatingActionButtonMargin),
       itemCount: top.length + groups.length,
       itemBuilder: (context, row) {
         if (row < top.length) return top[row];

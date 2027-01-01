@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_files/main.dart' as app;
@@ -364,5 +365,77 @@ void main() {
     gate.complete();
     expect(await job, isNull);
     expect(Directory(at('dst')).listSync(), isEmpty);
+  });
+
+  group('WCAG 2.2 AAA', () {
+    testWidgets('the storage page', (tester) async {
+      await open(tester);
+      await expectWcagAaa(tester);
+    });
+
+    testWidgets('a folder: list, grid, menus, search and dialogs', (tester) async {
+      write('a.txt', 'abc');
+      write('b.zip');
+      write('sub/c.txt');
+      await open(tester);
+      await tap(tester, find.text('Phone'));
+      await expectWcagAaa(tester);
+      await tap(tester, find.byTooltip('View'));
+      await expectWcagAaa(tester);
+      // The audit resizes the window under the open menu, so it is opened again.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip('View'));
+      await tap(tester, find.text('Grid'));
+      await expectWcagAaa(tester);
+      await tap(tester, find.byTooltip('Folder'));
+      await expectWcagAaa(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('b.zip'));
+      await expectWcagAaa(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip('Search'));
+      await expectWcagAaa(tester);
+      await tester.enterText(find.byType(TextField), 'nothing has this name');
+      await tester.pumpAndSettle();
+      await expectWcagAaa(tester);
+    });
+
+    testWidgets('a selection, its menu, details, delete and the clipboard', (tester) async {
+      write('a.txt', 'abc');
+      Directory(at('dst')).createSync();
+      await open(tester);
+      await tap(tester, find.text('Phone'));
+      await select(tester, 'a.txt');
+      await expectWcagAaa(tester);
+      await tap(tester, find.byTooltip('Show menu'));
+      await expectWcagAaa(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip('Show menu'));
+      await tap(tester, find.text('Details'));
+      await expectWcagAaa(tester);
+      await tap(tester, find.text('Close'));
+      // Details keeps the selection.
+      await tap(tester, find.byTooltip('Delete'));
+      await expectWcagAaa(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip('Copy'));
+      await expectWcagAaa(tester);
+    });
+
+    testWidgets('a key selects, as a long press does', (tester) async {
+      write('a.txt');
+      await open(tester);
+      await tap(tester, find.text('Phone'));
+      Focus.of(tester.element(find.text('a.txt'))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Cancel'), findsOneWidget);
+    });
   });
 }

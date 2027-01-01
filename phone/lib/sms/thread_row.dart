@@ -52,6 +52,9 @@ class ThreadRow extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final bold = thread.unread ? FontWeight.bold : null;
     final draft = sms.prefs.draft(thread.id);
+    // A selected row is filled with the accent, so its marks take the colour
+    // of its text.
+    final marked = selected ? colors.onPrimary : null;
     return ListTile(
       selected: selected,
       leading: selected
@@ -78,7 +81,7 @@ class ThreadRow extends StatelessWidget {
           Text(
             shortTime(context, thread.date),
             style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(fontWeight: bold),
+                ?.copyWith(color: marked, fontWeight: bold),
           ),
         ],
       ),
@@ -89,7 +92,7 @@ class ThreadRow extends StatelessWidget {
             Icon(
               Icons.error,
               size: 16,
-              color: colors.error,
+              color: marked ?? colors.error,
               semanticLabel: 'Not sent',
             ),
           Expanded(
@@ -109,7 +112,7 @@ class ThreadRow extends StatelessWidget {
             Icon(
               Icons.circle,
               size: 12,
-              color: colors.primary,
+              color: marked ?? colors.primary,
               semanticLabel: 'Unread',
             ),
         ],

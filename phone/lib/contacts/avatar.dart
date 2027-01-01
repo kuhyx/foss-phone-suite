@@ -67,10 +67,13 @@ class _AvatarState extends State<Avatar> {
         child:
             letter == null || !RegExp(r'\p{L}', unicode: true).hasMatch(letter)
             ? Icon(Icons.person, size: widget.radius)
-            : Text(
-                letter,
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(fontSize: widget.radius * 0.9),
+            // Grows with the phone's text size, as far as the circle lets it.
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  letter,
+                  style: TextStyle(fontSize: widget.radius * 0.9),
+                ),
               ),
       ),
     );

@@ -4,7 +4,6 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_camera/core/types.dart';
-import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import '../support/fake_device.dart';
@@ -255,12 +254,12 @@ void main() {
       expect(videos.calls.last, 'play');
       await t.pressTip('Pause');
       expect(videos.calls.last, 'pause');
-      final bar = t.getRect(find.byType(VideoProgressIndicator));
-      expect(bar.height, greaterThanOrEqualTo(48));
-      await t.tapAt(bar.center - const Offset(0, 20));
+      final bar = t.getRect(find.byType(Slider));
+      expect(bar.height, greaterThanOrEqualTo(44));
+      await t.tapAt(bar.center);
       await t.settle();
-      expect(videos.calls, contains('seek 32'));
-      expect(find.text('0:32 / 1:05'), findsOneWidget);
+      expect(videos.calls, contains('seek 33'));
+      expect(find.text('0:33 / 1:05'), findsOneWidget);
     });
 
     testWidgets('that cannot be opened says so', (t) async {

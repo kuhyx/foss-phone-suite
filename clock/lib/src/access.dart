@@ -51,7 +51,7 @@ class AccessCard extends StatelessWidget {
         child: AppCard(
           padding: EdgeInsets.zero,
           child: ListTile(
-            leading: Icon(Icons.warning_amber, color: AppPillTone.warning.color),
+            leading: Icon(Icons.warning_amber, color: context.statusColors.warning),
             title: Text(problem.text),
             trailing: TextButton(onPressed: problem.mend, child: const Text('Allow')),
           ),

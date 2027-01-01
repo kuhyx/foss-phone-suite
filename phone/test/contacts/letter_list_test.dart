@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/contacts/letter_list.dart';
@@ -63,6 +64,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('A10'), findsOneWidget);
     await finger.up();
+  });
+
+  testWidgets('the keyboard goes from letter to letter', (tester) async {
+    await show(tester, names);
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    double top(String name) => tester.getTopLeft(find.text(name)).dy;
+
+    Focus.of(tester.element(find.text('L'))).requestFocus();
+    await tester.pump();
+    // Down to A, past the favourite, then on to L.
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(find.text('Zoe'), findsNothing);
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(top('Ł10'), lessThan(100));
+    await press(LogicalKeyboardKey.arrowUp);
+    expect(top('A10'), lessThan(100));
+    await press(LogicalKeyboardKey.enter);
+    expect(top('Ł10'), lessThan(100));
   });
 
   testWidgets('one letter needs no scroller', (tester) async {

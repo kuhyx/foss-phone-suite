@@ -24,12 +24,19 @@ class _CameraPageState extends State<CameraPage> {
   late final CameraModel _model = CameraModel(widget.device);
   late final AppLifecycleListener _lifecycle;
 
+  /// What is above the shutter: a notice there covers no control of it, and
+  /// takes the viewfinder's dark theme.
+  final GlobalKey<State<StatefulWidget>> _picture = GlobalKey();
+
   @override
   void initState() {
     super.initState();
     _model.onNotice = (text, {required error}) {
       if (!mounted) return;
-      error ? showError(context, text) : showToast(context, text);
+      // Behind the viewer, only the app's own messenger can be seen.
+      final front = ModalRoute.isCurrentOf(context) ?? true;
+      final at = (front ? _picture.currentContext : null) ?? context;
+      error ? showError(at, text) : showToast(at, text);
     };
     _lifecycle = AppLifecycleListener(
       onHide: _model.paused,
@@ -77,11 +84,11 @@ class _CameraPageState extends State<CameraPage> {
   );
 
   Widget _body(BuildContext context) {
-    if (_model.review != null) return ReviewView(model: _model);
+    if (_model.review != null) return _noticed(ReviewView(model: _model));
     final sideways = MediaQuery.orientationOf(context) == Orientation.landscape;
     final children = [
       TopControls(model: _model, vertical: sideways),
-      Expanded(child: PreviewView(model: _model)),
+      Expanded(child: _noticed(PreviewView(model: _model))),
       ShutterControls(
         model: _model,
         vertical: sideways,
@@ -90,4 +97,11 @@ class _CameraPageState extends State<CameraPage> {
     ];
     return sideways ? Row(children: children) : Column(children: children);
   }
+
+  Widget _noticed(Widget child) => ScaffoldMessenger(
+    child: Scaffold(
+      backgroundColor: Colors.black,
+      body: KeyedSubtree(key: _picture, child: child),
+    ),
+  );
 }

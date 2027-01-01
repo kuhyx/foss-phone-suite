@@ -261,7 +261,11 @@ class _BrowserPageState extends State<BrowserPage> {
               const SizedBox(height: AppSpacing.sm),
               Text('Changed ${formatDayTime(single.modified, now: DateTime.now())}'),
               const SizedBox(height: AppSpacing.sm),
-              SelectableText(p.dirname(single.path)),
+              // A long press selects it, so it is a target (WCAG 2.5.5).
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: SelectableText(p.dirname(single.path)),
+              ),
             ],
           ],
         ),

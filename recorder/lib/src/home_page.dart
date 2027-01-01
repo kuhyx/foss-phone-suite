@@ -194,19 +194,29 @@ class _HomePageState extends State<HomePage> {
     PopupMenuButton<RecordingOrder>(
       tooltip: 'Sort',
       icon: const Icon(Icons.sort),
-      initialValue: widget.settings.order,
+      // A tick, not Material's shade behind the chosen row: text on that is under 7:1.
       onSelected: (order) => widget.settings.order = order,
       itemBuilder: (_) => [
-        for (final order in RecordingOrder.values) PopupMenuItem(value: order, child: Text(order.label)),
+        for (final order in RecordingOrder.values)
+          CheckedPopupMenuItem(
+            value: order,
+            checked: order == widget.settings.order,
+            child: Text(order.label),
+          ),
       ],
     ),
     PopupMenuButton<Quality>(
       tooltip: 'Quality',
       icon: const Icon(Icons.tune),
-      initialValue: widget.settings.quality,
+      // A tick, not Material's shade behind the chosen row: text on that is under 7:1.
       onSelected: (quality) => widget.settings.quality = quality,
       itemBuilder: (_) => [
-        for (final quality in Quality.values) PopupMenuItem(value: quality, child: Text(quality.description)),
+        for (final quality in Quality.values)
+          CheckedPopupMenuItem(
+            value: quality,
+            checked: quality == widget.settings.quality,
+            child: Text(quality.description),
+          ),
       ],
     ),
     const AboutButton(appName: 'Recorder'),
