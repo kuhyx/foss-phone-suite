@@ -155,6 +155,6 @@ class ReadFailure extends StatelessWidget {
 
 /// The time today, the day before that.
 String shortTime(BuildContext context, DateTime date) {
-  final day = dayName(date, DateTime.now());
+  final day = shortDayName(date, DateTime.now());
   return day == 'Today' ? timeOf(context, date) : day;
 }

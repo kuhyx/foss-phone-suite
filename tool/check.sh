@@ -7,6 +7,16 @@ cd "$(dirname "$0")/.."
 root=$PWD
 [[ $# -gt 0 ]] || set -- packages/suite_kit packages/suite_site packages/hidden_screen camera recorder phone clock calculator files diagnostics
 
+# Exit 75 is no result: the PC's build queue was busy and the command has not run. Ask again until it has.
+queued() {
+    local rc
+    while :; do
+        rc=0
+        "$@" || rc=$?
+        [[ $rc == 75 ]] || return "$rc"
+    done
+}
+
 # The analysis and the tests take most of the time and do not need each other.
 # The analysis gets a cache of its own: the one all projects share grows so big
 # that reading it takes longer than the work it saves.
@@ -26,13 +36,13 @@ check() {
     # packages/suite_site only talks to the browser, which a test does not have.
     if [[ -d test ]]; then
         dart "$root/tool/one_test.dart" "$part"
-        flutter test --no-pub --coverage --concurrency=2 --reporter=failures-only build/one_test/*.dart || failed=1
+        queued flutter test --no-pub --coverage --concurrency=2 --reporter=failures-only build/one_test/*.dart || failed=1
     fi
     wait $! || failed=1
     # The part of an app that runs on the computer.
-    [[ ! -d pc ]] || python3 -m unittest discover -s pc || failed=1
+    [[ ! -d pc ]] || queued python3 -m unittest discover -s pc || failed=1
     # The part of the phone app that is written in Go.
-    [[ ! -d relay || -n $part && $part != rest ]] || (cd relay && test -z "$(gofmt -l .)" && go vet ./... && go test ./...) || failed=1
+    [[ ! -d relay || -n $part && $part != rest ]] || (cd relay && test -z "$(gofmt -l .)" && queued go vet ./... && queued go test ./...) || failed=1
     cat "$analysis"
     rm "$analysis"
     [[ $failed == 0 ]] || return 1

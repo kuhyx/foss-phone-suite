@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/home_page.dart';
+import 'package:suite_phone/app/when.dart';
 import 'package:suite_phone/contacts/blocked_page.dart';
 import 'package:suite_phone/sms/conversation_page.dart';
 import 'package:suite_phone/sms/new_message_page.dart';
@@ -62,7 +63,10 @@ void main() {
       await tester.openInbox(three());
       expect(names(tester), ['Anna Nowak', 'InPost', 'Łukasz']);
       expect(find.text('See you at six'), findsOneWidget);
-      expect(find.text('Mon 9 Mar'), findsOneWidget);
+      expect(
+        find.text(shortDayName(DateTime(2026, 3, 9), DateTime.now())),
+        findsOneWidget,
+      );
       expect(mark('Unread'), findsOneWidget);
     });
 

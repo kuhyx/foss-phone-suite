@@ -24,6 +24,8 @@ void main() {
           ..addThread(
             7,
             [_longName],
+            // The widest date a row has: a weekday, a day and a month.
+            date: DateTime.now().subtract(const Duration(days: 3)),
             snippet: 'A long message ' * 20,
             unread: true,
           )

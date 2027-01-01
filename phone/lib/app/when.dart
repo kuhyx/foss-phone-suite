@@ -9,15 +9,30 @@ const _months = [
 
 /// "Today", "Yesterday" or "Mon 21 Dec" (with the year when not this one).
 String dayName(DateTime day, DateTime now) {
+  final name = _nameWithoutYear(day, now);
+  final old = day.year != now.year && _daysAgo(day, now) > 1;
+  return old ? '$name ${day.year}' : name;
+}
+
+/// Like [dayName], short enough to stand beside a name: last December stays
+/// "Mon 21 Dec" in January, and only a day long ago is "Mar 2025".
+String shortDayName(DateTime day, DateTime now) => _daysAgo(day, now) > 300
+    ? '${_months[day.month - 1]} ${day.year}'
+    : _nameWithoutYear(day, now);
+
+String _nameWithoutYear(DateTime day, DateTime now) =>
+    switch (_daysAgo(day, now)) {
+      0 => 'Today',
+      1 => 'Yesterday',
+      _ => '${_days[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}',
+    };
+
+int _daysAgo(DateTime day, DateTime now) {
   final difference = DateUtils.dateOnly(now)
       .difference(DateUtils.dateOnly(day))
       .inHours;
   // Rounded: a day around a clock change has 23 or 25 hours.
-  final days = (difference / 24).round();
-  if (days == 0) return 'Today';
-  if (days == 1) return 'Yesterday';
-  final year = day.year == now.year ? '' : ' ${day.year}';
-  return '${_days[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}$year';
+  return (difference / 24).round();
 }
 
 String timeOf(BuildContext context, DateTime time) =>

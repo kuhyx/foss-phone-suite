@@ -13,6 +13,17 @@ void main() {
     expect(dayName(DateTime(2025, 1, 5), now), 'Sun 5 Jan 2025');
   });
 
+  test('a list has no year until a day is long ago', () {
+    final newYear = DateTime(2027, 1, 1, 6);
+    expect(shortDayName(newYear, newYear), 'Today');
+    expect(shortDayName(DateTime(2026, 12, 31), newYear), 'Yesterday');
+    expect(shortDayName(DateTime(2026, 12, 23), newYear), 'Wed 23 Dec');
+    expect(shortDayName(DateTime(2026, 3, 9), newYear), 'Mon 9 Mar');
+    expect(shortDayName(DateTime(2026, 2), newYear), 'Feb 2026');
+    expect(dayName(DateTime(2026, 12, 31), newYear), 'Yesterday');
+    expect(dayName(DateTime(2026, 12, 23), newYear), 'Wed 23 Dec 2026');
+  });
+
   test('yesterday is yesterday when the clocks change', () {
     expect(
       dayName(DateTime(2026, 3, 28), DateTime(2026, 3, 29, 12)),
