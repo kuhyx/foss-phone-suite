@@ -141,7 +141,6 @@ class _DialPadPageState extends State<DialPadPage> {
             const SizedBox(width: 48),
             IconButton.filled(
               tooltip: 'Call',
-              style: AppButton.filled(AppButtonTone.success),
               onPressed: () => _call(_number.text),
               icon: const Icon(Icons.call),
             ),

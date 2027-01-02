@@ -289,12 +289,7 @@ class _HomePageState extends State<HomePage> {
               if (!recording)
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  child: IconButton.filled(
-                    tooltip: 'Record',
-                    style: AppButton.filled(AppButtonTone.danger),
-                    icon: const Icon(Icons.mic),
-                    onPressed: _start,
-                  ),
+                  child: IconButton.filled(tooltip: 'Record', icon: const Icon(Icons.mic), onPressed: _start),
                 ),
             ],
           ),

@@ -219,14 +219,17 @@ class _PreviewViewState extends State<PreviewView> {
         alignment: WrapAlignment.center,
         children: [
           for (final step in steps)
-            FilledButton(
-              // The one in use is gold; the rest sit on the live picture.
-              style: step == active
-                  ? null
-                  : AppButton.filled(AppButtonTone.onImage),
-              onPressed: () => model.zoomTo(step),
-              child: Text(text(step == active ? model.zoom : step)),
-            ),
+            // The one in use is gold; the rest bring their own fill.
+            if (step == active)
+              FilledButton(
+                onPressed: () => model.zoomTo(step),
+                child: Text(text(model.zoom)),
+              )
+            else
+              OutlinedButton(
+                onPressed: () => model.zoomTo(step),
+                child: Text(text(step)),
+              ),
         ],
       ),
     );

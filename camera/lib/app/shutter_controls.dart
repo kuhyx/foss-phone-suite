@@ -59,9 +59,6 @@ class ShutterControls extends StatelessWidget {
           : model.recording
           ? 'Stop'
           : 'Record',
-      style: AppButton.tinted(
-        video ? AppButtonTone.danger : AppButtonTone.onImage,
-      ),
       onPressed: model.info == null ? null : () => unawaited(model.shutter()),
       icon: model.busy && !video
           ? const AppProgress.small()

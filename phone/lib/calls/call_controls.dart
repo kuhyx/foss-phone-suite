@@ -11,7 +11,7 @@ class CallButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.tone,
+    this.main,
     this.selected = false,
     super.key,
   });
@@ -19,17 +19,18 @@ class CallButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
-  final AppButtonTone? tone;
+
+  /// One of the two big buttons of a call: gold, or the quiet one beside it.
+  final bool? main;
   final bool selected;
 
   Widget _button() {
-    final tone = this.tone;
-    if (tone != null) {
-      return IconButton.filled(
-        tooltip: label,
-        style: AppButton.filled(tone),
+    if (main case final gold?) {
+      return AppButton.floating(
+        label: label,
+        icon: icon,
+        quiet: !gold,
         onPressed: onPressed,
-        icon: Icon(icon),
       );
     }
     final button = selected ? IconButton.filled : IconButton.new;
@@ -87,13 +88,13 @@ class RingingControls extends StatelessWidget {
           CallButton(
             icon: Icons.call_end,
             label: 'Decline',
-            tone: AppButtonTone.danger,
+            main: false,
             onPressed: onDecline,
           ),
           CallButton(
             icon: holds ? Icons.phone_paused : Icons.call,
             label: 'Answer',
-            tone: AppButtonTone.success,
+            main: true,
             onPressed: onAnswer,
           ),
         ],
@@ -277,7 +278,7 @@ class _OngoingControlsState extends State<OngoingControls> {
             CallButton(
               icon: Icons.call_end,
               label: 'End',
-              tone: AppButtonTone.danger,
+              main: true,
               onPressed: () => widget.onAction('hangUp', {'id': _call.id}),
             ),
           ],
