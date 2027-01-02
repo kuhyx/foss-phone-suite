@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +75,14 @@ void main() {
     await tester.tap(find.text('made_up'));
     await tester.pumpAndSettle();
     expect(find.text('Do as you like.'), findsOneWidget);
+  });
+
+  // The last licence never comes, so this one stands after the test that reads them all.
+  testWidgets('a bar shows that the licences are read', (tester) async {
+    LicenseRegistry.addLicense(() => Stream.fromFuture(Completer<LicenseEntry>().future));
+    await tester.pumpWidget(const MaterialApp(home: LicencesPage()));
+    await tester.pump();
+    expect(find.byType(AppProgress), findsOneWidget);
   });
 
   testWidgets('text prompt validates, submits and cancels', (tester) async {

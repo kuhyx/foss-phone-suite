@@ -84,7 +84,7 @@ class _LicencesPageState extends State<LicencesPage> {
       future: _texts,
       builder: (context, snapshot) {
         final texts = snapshot.data;
-        if (texts == null) return const Center(child: CircularProgressIndicator());
+        if (texts == null) return const Center(child: AppProgress());
         final packages = texts.keys.toList()..sort();
         return ListView.builder(
           itemCount: packages.length,
