@@ -1,4 +1,3 @@
-import 'package:clear_focus/clear_focus.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 

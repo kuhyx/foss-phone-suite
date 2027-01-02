@@ -8,19 +8,17 @@ environment:
   flutter: '>=3.50.0'
 
 dependencies:
-  clear_focus:
-    path: ../clear_focus
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.14.6
+      ref: design_system-v0.14.7
       path: design_system
   flutter:
     sdk: flutter
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.25
+      ref: kuhy-credit-v0.4.26
       path: kuhy_credit/flutter
   material_ui: 1.14.0
 

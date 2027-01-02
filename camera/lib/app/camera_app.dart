@@ -10,6 +10,7 @@ class CameraApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    builder: ClearFocus.builder,
     title: 'Camera',
     debugShowCheckedModeBanner: false,
     theme: buildLightTheme(),
