@@ -1,3 +1,4 @@
+import 'package:clear_focus/clear_focus.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +54,7 @@ extension Pump on WidgetTester {
     final services = Services(android, messaging: messaging);
     await pumpWidget(
       MaterialApp(
+        builder: ClearFocus.builder,
         theme: buildLightTheme(),
         darkTheme: buildDarkTheme(),
         home: page(services),

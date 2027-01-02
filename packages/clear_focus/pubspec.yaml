@@ -1,0 +1,18 @@
+name: clear_focus
+description: "Keeps what a keyboard is on out from under floating buttons (WCAG 2.4.12)."
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.3
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: 11.1.0

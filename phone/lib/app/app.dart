@@ -1,3 +1,4 @@
+import 'package:clear_focus/clear_focus.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:suite_phone/app/home_page.dart';
@@ -12,6 +13,7 @@ class PhoneApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    builder: ClearFocus.builder,
     title: 'Phone',
     theme: buildLightTheme(),
     darkTheme: buildDarkTheme(),
@@ -27,6 +29,7 @@ class CallApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    builder: ClearFocus.builder,
     title: 'Call',
     theme: buildLightTheme(),
     darkTheme: buildDarkTheme(),

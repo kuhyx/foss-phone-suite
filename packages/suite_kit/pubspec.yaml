@@ -8,6 +8,8 @@ environment:
   flutter: '>=3.50.0'
 
 dependencies:
+  clear_focus:
+    path: ../clear_focus
   design_system:
     git:
       url: https://github.com/kuhyx/utils

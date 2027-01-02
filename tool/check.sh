@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-[[ $# -gt 0 ]] || set -- packages/suite_kit packages/suite_site packages/hidden_screen camera recorder phone clock calculator files diagnostics
+[[ $# -gt 0 ]] || set -- packages/clear_focus packages/suite_kit packages/suite_site packages/hidden_screen camera recorder phone clock calculator files diagnostics
 
 # Exit 75 is no result: the PC's build queue was busy and the command has not run. Ask again until it has.
 queued() {

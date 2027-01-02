@@ -20,6 +20,34 @@ import 'package:suite_kit/suite_kit.dart';
 /// Real isolates never finish under a widget test's fake clock.
 Future<R> runInline<R>(R Function() work) async => work();
 
+/// WCAG 2.4.12: nothing of a row that a keyboard is on lies under a button
+/// that floats over the page.
+Future<void> expectFocusClearOfButton(WidgetTester tester) async {
+  expect(find.byType(FloatingActionButton), findsOneWidget);
+  final under = <String>{};
+  for (var i = 0; i < 100; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    final focus = primaryFocus!;
+    // Only rows of a list: the corner's own buttons are on top.
+    if (Scrollable.maybeOf(focus.context!) == null) {
+      continue;
+    }
+    final corner = tester
+        .widgetList<Scaffold>(find.byType(Scaffold))
+        .map((page) => page.floatingActionButton);
+    final floating = find.byWidgetPredicate(
+      (widget) => widget is FloatingActionButton || corner.contains(widget),
+    );
+    for (var j = 0; j < floating.evaluate().length; j++) {
+      if (focus.rect.overlaps(tester.getRect(floating.at(j)))) {
+        under.add('${focus.rect}');
+      }
+    }
+  }
+  expect(under, isEmpty);
+}
+
 void main() {
   late Directory root;
   late FileJobs jobs;
@@ -438,4 +466,16 @@ void main() {
       expect(find.byTooltip('Cancel'), findsOneWidget);
     });
   });
+
+  for (final grid in [false, true]) {
+    testWidgets('a key never lands under the folder button (grid: $grid)', (tester) async {
+      SharedPreferences.setMockInitialValues({'grid': grid});
+      for (var i = 10; i < 70; i++) {
+        write('file$i.txt');
+      }
+      await open(tester);
+      await tap(tester, find.text('Phone'));
+      await expectFocusClearOfButton(tester);
+    });
+  }
 }

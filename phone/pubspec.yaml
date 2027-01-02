@@ -7,6 +7,8 @@ environment:
   sdk: ^3.14.3
 
 dependencies:
+  clear_focus:
+    path: ../packages/clear_focus
   design_system:
     git:
       url: https://github.com/kuhyx/utils
